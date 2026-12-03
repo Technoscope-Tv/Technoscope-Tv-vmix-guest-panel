@@ -31,7 +31,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 ## Gäste {#konuklar}
 
 - Die drei Zeilen entsprechen den drei Kamerarahmen von links nach rechts.
-- **Name** wird in Großbuchstaben geschrieben. **Funktion** ist optional.
+- **Name** und **Funktion** erscheinen genau wie eingegeben (Groß- oder Kleinschreibung). **Funktion** ist optional.
 - **Zeigen** blendet die Bauchbinde des Gastes ein oder sanft aus. Ohne Name und Funktion blendet sie sich selbst aus.
 - **Gästeliste:** regelmäßige Gäste speichern.
   - **+** speichert Name und Funktion der Zeile (bei gleichem Namen wird die Funktion aktualisiert).

@@ -200,7 +200,7 @@ namespace Technoscope
         public string CanliEtiketi = "CANLI";
         public bool CanliGoster = true, SaatGoster = true;
         public string Yer = "";
-        public bool YerGoster;
+        public bool YerGoster = true;
         public int Logo;              // 0 yuvarlak, 1 banner, 2 kendi logom
         public string OzelLogo = "";  // kaynak dosyanın tam yolu
         public int OzelSekil;         // 0 yuvarlak, 1 yatay
@@ -260,7 +260,7 @@ namespace Technoscope
             a.KayanSure = sayi("kayanSure", 28, 5, 300);
             a.UstEtiket = al("ust", a.UstEtiket); a.UstGoster = ev("ustGoster", true);
             a.CanliEtiketi = al("canli", a.CanliEtiketi); a.CanliGoster = ev("canliGoster", true);
-            a.SaatGoster = ev("saat", true); a.Yer = al("yer", ""); a.YerGoster = ev("yerGoster", false);
+            a.SaatGoster = ev("saat", true); a.Yer = al("yer", ""); a.YerGoster = ev("yerGoster", true);
             a.Logo = sayi("logo", 0, 0, 2); a.OzelLogo = al("ozelLogo", ""); a.OzelSekil = sayi("ozelSekil", 0, 0, 1);
             a.Cozunurluk = sayi("cozunurluk", 0, 0, 1); a.Klasor = al("klasor", ""); a.Otomatik = ev("otomatik", false);
             return a;
@@ -994,7 +994,7 @@ namespace Technoscope
             {
                 int k = i, y = 46 + i * 40;
                 grpK.Controls.Add(new Label { Text = (i + 1).ToString(), Location = new Point(16, y + 3), AutoSize = true, Font = new Font("Segoe UI Semibold", 10f) });
-                txtAd[i] = new TextBox { Location = new Point(40, y), Size = new Size(268, 26), CharacterCasing = CharacterCasing.Upper };
+                txtAd[i] = new TextBox { Location = new Point(40, y), Size = new Size(268, 26) };
                 txtUnvan[i] = new TextBox { Location = new Point(316, y), Size = new Size(268, 26) };
                 cmbListe[i] = new ComboBox { Location = new Point(592, y), Size = new Size(216, 26), DropDownStyle = ComboBoxStyle.DropDownList };
                 var bEkle = new Button { Text = "+", Location = new Point(812, y - 1), Size = new Size(30, 28), FlatStyle = FlatStyle.System };
@@ -1014,7 +1014,7 @@ namespace Technoscope
             Controls.Add(grpY);
             Func<string, int, Label> etiket = (t, y) => { var l = new Label { Text = t, Location = new Point(14, y + 3), Size = new Size(150, 22) }; grpY.Controls.Add(l); return l; };
             etiket(Dil.T("Gündem etiketi", "Topic label", "Themen-Label"), 26);
-            txtEtiket = new TextBox { Location = new Point(170, 26), Size = new Size(130, 26), CharacterCasing = CharacterCasing.Upper };
+            txtEtiket = new TextBox { Location = new Point(170, 26), Size = new Size(130, 26) };
             etiket(Dil.T("Gündem başlığı", "Topic", "Thema"), 58);
             txtBaslik = new TextBox { Location = new Point(170, 58), Size = new Size(414, 26) };
             etiket(Dil.T("Kayan yazı", "Ticker", "Laufschrift"), 90);
@@ -1026,11 +1026,11 @@ namespace Technoscope
             txtUst = new TextBox { Location = new Point(170, 154), Size = new Size(330, 26) };
             chkUst = new CheckBox { Text = Dil.T("Göster", "Show", "Zeigen"), Location = new Point(510, 156), AutoSize = true };
             etiket(Dil.T("CANLI rozeti", "LIVE badge", "LIVE-Badge"), 186);
-            txtCanli = new TextBox { Location = new Point(170, 186), Size = new Size(120, 26), CharacterCasing = CharacterCasing.Upper };
+            txtCanli = new TextBox { Location = new Point(170, 186), Size = new Size(120, 26) };
             chkCanli = new CheckBox { Text = Dil.T("Göster", "Show", "Zeigen"), Location = new Point(298, 188), AutoSize = true };
             chkSaat = new CheckBox { Text = Dil.T("Saat ve tarihi göster", "Show clock and date", "Uhr und Datum zeigen"), Location = new Point(400, 188), AutoSize = true };
             etiket(Dil.T("Yer bilgisi", "Location", "Ort"), 218);
-            txtYer = new TextBox { Location = new Point(170, 218), Size = new Size(330, 26), CharacterCasing = CharacterCasing.Upper };
+            txtYer = new TextBox { Location = new Point(170, 218), Size = new Size(330, 26) };
             chkYer = new CheckBox { Text = Dil.T("Göster", "Show", "Zeigen"), Location = new Point(510, 220), AutoSize = true };
             ipucu.SetToolTip(txtYer, Dil.T("Saatin altında görünür, örn. İSTANBUL ya da STÜDYO 2", "Shown under the clock, e.g. ISTANBUL or STUDIO 2", "Erscheint unter der Uhr, z. B. MAINZ oder STUDIO 2"));
             grpY.Controls.AddRange(new Control[] { txtEtiket, txtBaslik, txtKayan, nudSure, txtUst, chkUst, txtCanli, chkCanli, chkSaat, txtYer, chkYer });
@@ -1089,6 +1089,8 @@ namespace Technoscope
             foreach (var t in txtAd.Concat(txtUnvan).Concat(new[] { txtEtiket, txtBaslik, txtKayan, txtUst, txtCanli, txtYer })) t.TextChanged += degis;
             foreach (var c in chkGoster.Concat(new[] { chkUst, chkCanli, chkSaat, chkYer })) c.CheckedChanged += degis;
             nudSure.ValueChanged += degis;
+            // Yer yazılınca "Göster" kendiliğinden açılır (yazdığı halde görünmüyor şaşkınlığı olmasın)
+            txtYer.TextChanged += (o, e) => { if (!yukleniyor && txtYer.Text.Trim() != "" && !chkYer.Checked) chkYer.Checked = true; };
             cmbLogo.SelectedIndexChanged += (o, e) => { LogoDurumu(); Degisti(); };
             cmbSekil.SelectedIndexChanged += degis;
             cmbCoz.SelectedIndexChanged += (o, e) => { Degisti(); lblAltDurum.Text = Dil.T("vMix'te bu girişin Width / Height değerleri de ", "Also set Width / Height of this input in vMix to ", "In vMix auch Width / Height dieses Eingangs auf ") + CozYazi() + Dil.T(" olmalı.", ".", " stellen."); };

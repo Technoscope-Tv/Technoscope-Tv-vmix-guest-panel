@@ -31,7 +31,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 ## Guests {#konuklar}
 
 - The three rows match the three camera frames from left to right.
-- **Name** is written in capitals. **Title** is optional.
+- **Name** and **title** appear exactly as typed (upper or lower case). **Title** is optional.
 - **Show** shows or smoothly hides that guest's strap. If name and title are empty the strap hides itself.
 - **Guest list:** save regular guests.
   - **+** saves the row's name and title (updates the title if the name exists).

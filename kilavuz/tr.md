@@ -31,7 +31,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 ## Konuklar {#konuklar}
 
 - Üç satır soldan sağa üç kamera çerçevesine karşılık gelir.
-- **İsim** büyük harfle yazılır. **Unvan** isteğe bağlıdır.
+- **İsim** ve **unvan** ekranda yazdığınız gibi görünür (büyük ya da küçük harf). **Unvan** isteğe bağlıdır.
 - **Göster** kutusu o konuğun isim bandını gösterir ya da yumuşakça gizler. İsim ve unvan boşsa bant kendiliğinden gizlenir.
 - **Konuk listesi:** sık gelen konukları kaydedin.
   - **+** satırdaki isim ve unvanı listeye ekler (aynı isim varsa unvanını günceller).
