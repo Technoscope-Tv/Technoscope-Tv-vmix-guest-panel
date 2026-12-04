@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.18.0.0")]
+[assembly: AssemblyVersion("1.19.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -3300,6 +3300,13 @@ namespace Technoscope
             var btnTarayici = new Button { Text = Dil.T("Tarayıcıda aç", "Open in browser", "Im Browser öffnen"), Location = new Point(546, 260), Size = new Size(160, 32), FlatStyle = FlatStyle.System };
             ipucu.SetToolTip(btnTarayici, Dil.T("Grafiği varsayılan tarayıcıda (Chrome, Edge…) aç. Boyut uyarısı burada çıkmaz; o yalnızca vMix adresinde.", "Open the graphic in the default browser (Chrome, Edge…). The size warning does not appear here; only with the vMix address.", "Grafik im Standardbrowser öffnen (Chrome, Edge…). Der Größenhinweis erscheint hier nicht, nur mit der vMix-Adresse."));
             btnTarayici.Click += (o, e) => TarayicidaAc();
+            var btnAgAdres = new Button { Text = Dil.T("Ağ adresini kopyala ▾", "Copy network address ▾", "Netzwerkadresse kopieren ▾"), Location = new Point(714, 260), Size = new Size(230, 32), FlatStyle = FlatStyle.System };
+            ipucu.SetToolTip(btnAgAdres, Dil.T("Ağdaki başka bir bilgisayar, tablet ya da vMix için grafiğin adresini (http://192.168…) panoya kopyala", "Copy the graphic's address (http://192.168…) for another computer, tablet or vMix on the network", "Adresse der Grafik (http://192.168…) für einen anderen Rechner, Tablet oder vMix im Netzwerk kopieren"));
+            var agMenu = new ContextMenuStrip();
+            agMenu.Items.Add(Dil.T("vMix için (Web Browser girişi)", "For vMix (Web Browser input)", "Für vMix (Web-Browser-Eingang)"), null, (o, e) => AgAdresiKopyala(true));
+            agMenu.Items.Add(Dil.T("Tarayıcıda bakmak için (Chrome, tablet, telefon)", "For viewing in a browser (Chrome, tablet, phone)", "Zum Ansehen im Browser (Chrome, Tablet, Handy)"), null, (o, e) => AgAdresiKopyala(false));
+            btnAgAdres.Click += (o, e) => agMenu.Show(btnAgAdres, new Point(0, btnAgAdres.Height));
+            p.Controls.Add(btnAgAdres);
             p.Controls.AddRange(new Control[] { cmbCoz, txtKlasor, btnKlasor, btnKur, btnUrl, btnTarayici, txtUrl });
 
             p.Controls.Add(new Label { Text = Dil.T("Ayarlar", "Settings", "Einstellungen"), Location = new Point(12, 366), AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f) });
@@ -3341,6 +3348,30 @@ namespace Technoscope
                 lblAltDurum.Text = Dil.T("Grafik tarayıcıda açıldı. Değişiklikleri görmek için önce \"Yayına gönder\"; tarayıcı kendiliğinden yenilenir.", "Graphic opened in the browser. Press \"Send to air\" to see changes; the browser updates by itself.", "Grafik im Browser geöffnet. Für Änderungen \"Auf Sendung\"; der Browser aktualisiert sich selbst.");
             }
             catch (Exception ex) { lblAltDurum.Text = ex.Message; }
+        }
+
+        // Ağ adresi: gerekirse ağdan erişimi açar, adresi panoya kopyalar
+        void AgAdresiKopyala(bool vmix)
+        {
+            if (!A.KontrolAcik || !A.KontrolAg || !KontrolSunucu.Calisiyor)
+            {
+                if (MessageBox.Show(this, Dil.T("Grafiğin ağdan açılabilmesi için \"Ağdan erişim\" açılacak. Ağdaki herkes grafiği görebilir ve Stream Deck komutlarını kullanabilir. Windows güvenlik duvarı izin isterse \"Özel ağ\" için izin verin.\n\nAçılsın mı?",
+                        "\"Network access\" will be turned on so the graphic can be opened from the network. Anyone on the network can see the graphic and use the Stream Deck commands. If Windows Firewall asks, allow \"Private networks\".\n\nTurn it on?",
+                        "\"Netzwerkzugriff\" wird eingeschaltet, damit die Grafik im Netzwerk geöffnet werden kann. Alle im Netzwerk können die Grafik sehen und die Stream-Deck-Befehle nutzen. Fragt die Windows-Firewall, \"Private Netzwerke\" zulassen.\n\nEinschalten?"),
+                        Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                A.KontrolAcik = true; A.KontrolAg = true;
+                Kaydet();
+                KontrolBaslat();
+                if (!KontrolSunucu.Calisiyor) { lblAltDurum.Text = Dil.T("Ağ adresi açılamadı: ", "Network address could not open: ", "Netzwerkadresse nicht verfügbar: ") + KontrolSunucu.Durum; return; }
+            }
+            if (string.IsNullOrEmpty(A.Klasor)) { KlasorSec(); if (string.IsNullOrEmpty(A.Klasor)) return; }
+            if (!Cikti.Kurulu(A.Klasor)) Gonder();
+            string ip = KontrolSunucu.YerelIp();
+            if (ip == "") { lblAltDurum.Text = Dil.T("Bu bilgisayarın ağ adresi bulunamadı (ağa bağlı mı?).", "Could not find this computer's network address (is it connected?).", "Netzwerkadresse dieses Rechners nicht gefunden (verbunden?)."); return; }
+            string adres = "http://" + ip + ":" + A.KontrolPort + "/grafik/" + (vmix ? "?vmix" : "");
+            try { Clipboard.SetText(adres); } catch { }
+            lblAltDurum.Text = Dil.T("Kopyalandı: ", "Copied: ", "Kopiert: ") + adres + (vmix ? Dil.T("  ·  vMix → Web Browser → URL; Width / Height: ", "  ·  vMix → Web Browser → URL; Width / Height: ", "  ·  vMix → Web Browser → URL; Width / Height: ") + CozYazi()
+                : Dil.T("  ·  yalnızca aynı ağdaki cihazlarda, program açıkken çalışır", "  ·  works only on the same network while the program runs", "  ·  nur im selben Netzwerk, solange das Programm läuft"));
         }
 
         string CozYazi() { return cmbCoz.SelectedIndex == 1 ? "1920 × 1080" : "3840 × 2160"; }

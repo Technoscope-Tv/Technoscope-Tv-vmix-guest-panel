@@ -24,6 +24,8 @@ by **Kamil Özgen · Technoscope**
 - **Konuk listesi:** sık gelen konukları kaydedin, listeden seçin.
 - **Hazır yayın ayarları:** yayınları adla saklayıp tek tuşla yükleyin (Stream Deck: `hazir/1`). **Dışa / içe aktar:** ayarlar ve logo tek dosyada.
 - **İsimlik yeri:** pencerenin altında ya da çerçevenin içinde (otomatik: 5+ konukta içeride).
+- **Ağdan grafik:** **Ağ adresini kopyala** ile grafiği ağdaki başka bir bilgisayarda, tablette ya da vMix'te açın (`http://192.168…:8090/grafik/`); dosya paylaşımı gerekmez. **Tarayıcıda aç** ile Chrome'da bakın.
+- **Stream Deck / Companion:** `http://localhost:8090/` ile isimlikleri, soru kartını, hazır ayarları tuşlardan yönetin.
 - **Alt bant:** logo, gündem etiketi ve başlığı, kayan yazı (hızı ayarlanır), saat, tarih ve **yer bilgisi**.
 - **Üstte:** CANLI rozeti ve etiket; yazıları değiştirilebilir, ikisi de gizlenebilir.
 - **Logo:** technoscope yuvarlak, yatay banner ya da **kendi logonuz** (PNG, JPG, WEBP, SVG).
@@ -54,6 +56,8 @@ A ready-made vMix graphic for live shows with 1 to 9 guests and a small Windows 
 - **Guest list** for regular guests
 - **Presets:** save shows by name and load them with one click (Stream Deck: `hazir/1`); **export / import** settings and logo in one file
 - **Name strap position:** below the window or inside the frame (automatic: inside with 5+ guests)
+- **Graphic over the network:** **Copy network address** opens the graphic on another computer, tablet or vMix (`http://192.168…:8090/grafik/`), no file sharing; **Open in browser** to view it in Chrome
+- **Stream Deck / Companion:** control straps, question card and presets via `http://localhost:8090/`
 - **Bottom bar:** logo, topic label and topic, ticker (adjustable speed), clock, date and **location**
 - **Top:** LIVE badge and label, text editable, both can be hidden
 - **Logo:** technoscope round, wide banner or **your own logo** (PNG, JPG, WEBP, SVG)
@@ -78,6 +82,8 @@ Eine fertige vMix-Grafik für Live-Sendungen mit 1 bis 9 Gästen und ein kleines
 - **Gästeliste** für regelmäßige Gäste
 - **Vorlagen:** Sendungen unter einem Namen speichern und mit einem Klick laden (Stream Deck: `hazir/1`); **Export / Import** von Einstellungen und Logo in einer Datei
 - **Bauchbinde:** unter dem Fenster oder im Rahmen (automatisch: ab 5 Gästen im Rahmen)
+- **Grafik im Netzwerk:** mit **Netzwerkadresse kopieren** die Grafik auf einem anderen Rechner, Tablet oder in vMix öffnen (`http://192.168…:8090/grafik/`), ohne Dateifreigabe; **Im Browser öffnen** zum Ansehen in Chrome
+- **Stream Deck / Companion:** Bauchbinden, Fragekarte und Vorlagen über `http://localhost:8090/` steuern
 - **Untere Leiste:** Logo, Themen-Label und Thema, Laufschrift (Tempo einstellbar), Uhr, Datum und **Ort**
 - **Oben:** LIVE-Badge und Label, Texte änderbar, beide ausblendbar
 - **Logo:** technoscope rund, breites Banner oder **eigenes Logo** (PNG, JPG, WEBP, SVG)
