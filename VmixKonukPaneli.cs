@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.17.0.0")]
+[assembly: AssemblyVersion("1.18.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -233,7 +233,9 @@ namespace Technoscope
         public int KartSure = 15;     // sn; 0 = kaldırana kadar
         // Stream Deck / Companion kontrol adresi
         public bool KontrolAcik = true, KontrolAg;
-        public int KontrolPort = 8099;
+        public int KontrolPort = 8090;       // 8088 ve 8099 vMix'in kendi API portları: kullanılmaz
+        public bool PortTasindi;             // eski ayardaki 8099 / 8088 bu açılışta 8090'a taşındı (dosyaya yazılmaz)
+        public static bool VmixPortu(int p) { return p == 8088 || p == 8099; }
         public int CerceveKalinlik = 2, CerceveRadius = 14;   // pencere çerçevesi (px, 1080p ölçeğinde)
         public bool KoseVurgu = true, Parlama = true;
         public string Klasor = "";
@@ -487,7 +489,8 @@ namespace Technoscope
             a.IsimFont = al("isimFont", "Chakra Petch").Trim(); a.UnvanFont = al("unvanFont", "Inter").Trim(); a.IsimBoyutu = sayi("isimBoyutu", 100, 50, 200);
             a.KayanBoyutu = sayi("kayanBoyutu", 100, 60, 150); a.KayanGoster = ev("kayanGoster", true); a.KartSure = sayi("kartSure", 15, 0, 600);
             a.IsimlikYeri = sayi("isimlikYeri", 0, 0, 2); a.GundemBoyutu = sayi("gundemBoyutu", 100, 60, 150);
-            a.KontrolAcik = ev("kontrolAcik", true); a.KontrolAg = ev("kontrolAg", false); a.KontrolPort = sayi("kontrolPort", 8099, 1024, 65535);
+            a.KontrolAcik = ev("kontrolAcik", true); a.KontrolAg = ev("kontrolAg", false); a.KontrolPort = sayi("kontrolPort", 8090, 1024, 65535);
+            if (Ayar.VmixPortu(a.KontrolPort)) { a.KontrolPort = 8090; a.PortTasindi = true; }
             a.Klasor = al("klasor", ""); a.Otomatik = ev("otomatik", false);
             a.YtAdres = al("ytAdres", ""); a.YtAnahtar = al("ytAnahtar", "").Trim(); a.YorumGoster = ev("yorumGoster", true); a.YorumSayisi = sayi("yorumSayisi", 5, 1, 20); a.YorumVideo = al("yorumVideo", "");
         }
@@ -1856,6 +1859,8 @@ namespace Technoscope
                 kontrol(Cikti.AyarlarJs(ka, null).Contains("\"soruKarti\": { \"goster\": false,"), "Boş soru kartı gösterilmez");
                 Depo.Kaydet(ayarDosya, ka);
                 var kb = Depo.Yukle(ayarDosya);
+                kontrol(new Ayar().KontrolPort == 8090 && Depo.Coz(new[] { "N|kontrolPort|8099" }).KontrolPort == 8090 && Depo.Coz(new[] { "N|kontrolPort|8099" }).PortTasindi
+                    && Depo.Coz(new[] { "N|kontrolPort|8088" }).KontrolPort == 8090 && !Depo.Coz(new[] { "N|kontrolPort|9100" }).PortTasindi, "Kontrol portu: 8099 / 8088 (vMix) 8090'a taşınır");
                 kontrol(kb.KayanBoyutu == 130 && !kb.KayanGoster && kb.KontrolPort == 9100 && kb.KontrolAg && !kb.KontrolAcik && kb.KartSure == 0 && !kb.KartGoster, "Ayar kaydet / yükle: kart, kayan yazı, kontrol");
                 string ky; Dictionary<string, string> kq;
                 KontrolSunucu.AdresAyir("/Kart/Goster?ad=Ay%C5%9Fe&metin=Merhaba+d%C3%BCnya&youtube", out ky, out kq);
@@ -2210,6 +2215,14 @@ namespace Technoscope
             gecikme.Tick += (o, e) => { gecikme.Stop(); Gonder(); };
 
             if (!Demo) { A = Depo.Yukle(AyarDosyasi); Doldur(); }
+            if (A.PortTasindi && !Guncelleme.TestModu())
+            {
+                A.PortTasindi = false;
+                Kaydet();
+                Shown += (o, e) => MessageBox.Show(this, Dil.T("Kontrol adresinin portu 8099'dan 8090'a taşındı. 8099 vMix'in kendi TCP API portu ve onunla çakışıyordu.\n\nCompanion'daki Generic HTTP bağlantısında adresi http://localhost:8090/ olarak değiştirin.",
+                    "The control address port moved from 8099 to 8090. 8099 is vMix's own TCP API port and clashed with it.\n\nChange the Generic HTTP connection in Companion to http://localhost:8090/.",
+                    "Der Port der Steueradresse wurde von 8099 auf 8090 verlegt. 8099 ist der eigene TCP-API-Port von vMix und kollidierte damit.\n\nIn Companion die Generic-HTTP-Verbindung auf http://localhost:8090/ ändern."), Baslik, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
             Etkin = this;
             FormClosed += (o, e) => { if (Etkin == this) Etkin = null; };
             if (KontrolSunucu.Klasor == null)
@@ -2856,6 +2869,12 @@ namespace Technoscope
                 var iptal = new Button { Text = Dil.T("İptal", "Cancel", "Abbrechen"), Location = new Point(656, 422), Size = new Size(90, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel };
                 f.Controls.AddRange(new Control[] { chkAcik, nudPort, chkAg, aciklama, lv, btnKopya, btnDene, tamam, iptal });
                 f.AcceptButton = tamam; f.CancelButton = iptal;
+                f.FormClosing += (o, e) =>
+                {
+                    if (f.DialogResult != DialogResult.OK || !Ayar.VmixPortu((int)nudPort.Value)) return;
+                    MessageBox.Show(f, Dil.T("8088 ve 8099 vMix'in kendi portları (Web ve TCP API). Başka bir port seçin, örn. 8090.", "8088 and 8099 are vMix's own ports (Web and TCP API). Choose another port, e.g. 8090.", "8088 und 8099 sind die eigenen Ports von vMix (Web- und TCP-API). Bitte einen anderen Port wählen, z. B. 8090."), Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    e.Cancel = true;
+                };
                 Tema.Uygula(f);
                 if (f.ShowDialog(this) != DialogResult.OK) return;
                 A.KontrolAcik = chkAcik.Checked; A.KontrolPort = (int)nudPort.Value; A.KontrolAg = chkAg.Checked;

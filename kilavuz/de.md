@@ -135,7 +135,7 @@ Zeigt eine Zuschauerfrage oder eigenen Text in der unteren Leiste: solange die K
 
 Das Programm lässt sich über Stream Deck oder Bitfocus Companion steuern. Im Reiter **Logo und vMix** zeigt **Stream Deck / Companion…** Adressen und Einstellungen.
 
-1. In Companion eine **Generic HTTP**-Verbindung mit `http://localhost:8099/` als Basis-URL anlegen.
+1. In Companion eine **Generic HTTP**-Verbindung mit `http://localhost:8090/` als Basis-URL anlegen.
 2. Jeder Taste eine **GET**-Aktion mit einem Befehl geben. Befehle gehen sofort auf Sendung.
 
 | Befehl | Funktion |
@@ -151,10 +151,10 @@ Das Programm lässt sich über Stream Deck oder Bitfocus Companion steuern. Im R
 | `gonder` | Auf Sendung (F5) |
 
 - Standardmäßig erreicht nur dieser Rechner die Adresse. Läuft Companion woanders, **Andere Rechner im Netzwerk zulassen** ankreuzen und in Companion die IP dieses Rechners statt `localhost` verwenden; die Windows-Firewall fragt eventuell einmal.
-- Ist der Port belegt, erscheint ein roter Hinweis; anderen Port wählen.
-- `http://localhost:8099/` im Browser zeigt alle Befehle als anklickbare Liste.
+- Ist der Port belegt, erscheint ein roter Hinweis; anderen Port wählen. Standardport ist **8090**. 8088 und 8099 sind die eigenen Ports von vMix (Web- und TCP-API) und nicht wählbar; eine alte Einstellung 8099 wird beim Start auf 8090 verlegt, mit einmaligem Hinweis.
+- `http://localhost:8090/` im Browser zeigt alle Befehle als anklickbare Liste.
 
-**Grafik auf einem anderen Rechner öffnen** (z. B. vMix läuft auf einem anderen PC, oder zum Anschauen auf dem Tablet): im Fenster **Stream Deck / Companion…** **Andere Rechner im Netzwerk zulassen** ankreuzen. Ganz oben in der Liste steht dann `http://<IP dieses Rechners>:8099/grafik/?vmix`, ebenso unten im Reiter Logo und vMix. Diese Adresse in vMix auf dem anderen Rechner als URL eines **Web Browser**-Eingangs einfügen (Width / Height wie die Auflösung). Die Grafik wird ohne Dateifreigabe von diesem Programm aktualisiert. Zum bloßen Ansehen im Browser `?vmix` am Ende entfernen. Die Windows-Firewall fragt eventuell einmal; für **Private Netzwerke** zulassen. Die Adresse funktioniert nur, solange das Programm läuft.
+**Grafik auf einem anderen Rechner öffnen** (z. B. vMix läuft auf einem anderen PC, oder zum Anschauen auf dem Tablet): im Fenster **Stream Deck / Companion…** **Andere Rechner im Netzwerk zulassen** ankreuzen. Ganz oben in der Liste steht dann `http://<IP dieses Rechners>:8090/grafik/?vmix`, ebenso unten im Reiter Logo und vMix. Diese Adresse in vMix auf dem anderen Rechner als URL eines **Web Browser**-Eingangs einfügen (Width / Height wie die Auflösung). Die Grafik wird ohne Dateifreigabe von diesem Programm aktualisiert. Zum bloßen Ansehen im Browser `?vmix` am Ende entfernen. Die Windows-Firewall fragt eventuell einmal; für **Private Netzwerke** zulassen. Die Adresse funktioniert nur, solange das Programm läuft.
 
 ## Vorlagen {#hazir}
 

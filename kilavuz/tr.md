@@ -136,7 +136,7 @@ Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir
 
 Program, Stream Deck ya da Bitfocus Companion tuşlarından kontrol edilebilir. **Logo ve vMix** sekmesinde **Stream Deck / Companion…** düğmesi adresleri ve ayarları gösterir.
 
-1. Companion'da **Generic HTTP** bağlantısı ekleyin, temel adres olarak `http://localhost:8099/` yazın.
+1. Companion'da **Generic HTTP** bağlantısı ekleyin, temel adres olarak `http://localhost:8090/` yazın.
 2. Her tuşa bir **GET** eylemi koyup komutu yazın. Komutlar yayına hemen gider.
 
 | Komut | Ne yapar |
@@ -152,10 +152,10 @@ Program, Stream Deck ya da Bitfocus Companion tuşlarından kontrol edilebilir. 
 | `gonder` | Yayına gönder (F5) |
 
 - Varsayılan olarak adrese sadece bu bilgisayar erişir. Companion başka bir bilgisayardaysa **Ağdaki diğer bilgisayarlar da erişebilsin** kutusunu işaretleyin ve Companion'da `localhost` yerine bu bilgisayarın IP adresini yazın; Windows güvenlik duvarı bir kez izin isteyebilir.
-- Port doluysa (başka bir program kullanıyorsa) sekmede kırmızı uyarı çıkar; farklı bir port seçin.
-- `http://localhost:8099/` adresini tarayıcıda açınca bütün komutlar tıklanabilir liste olarak görünür.
+- Port doluysa (başka bir program kullanıyorsa) sekmede kırmızı uyarı çıkar; farklı bir port seçin. Varsayılan port **8090**. 8088 ve 8099 vMix'in kendi portları (Web ve TCP API) olduğu için seçilemez; eski ayarlarda 8099 varsa program açılışta 8090'a taşır ve bir kez haber verir.
+- `http://localhost:8090/` adresini tarayıcıda açınca bütün komutlar tıklanabilir liste olarak görünür.
 
-**Grafiği ağdaki başka bilgisayarda açmak** (örn. vMix başka bilgisayardaysa ya da tablette izlemek için): **Stream Deck / Companion…** penceresinde **Ağdaki diğer bilgisayarlar da erişebilsin** kutusunu işaretleyin. Listenin en üstünde `http://<bu bilgisayarın IP'si>:8099/grafik/?vmix` adresi çıkar; aynı adres Logo ve vMix sekmesinin altında da yazar. Bu adresi diğer bilgisayardaki vMix'te **Web Browser** girişinin URL'sine yapıştırın (Width / Height çözünürlükle aynı). Grafik dosya paylaşımı gerekmeden, bu programdan güncellenir. Tarayıcıda sadece bakmak için adresin sonundaki `?vmix`'i silin. Windows güvenlik duvarı ilk seferde izin isteyebilir; **Özel ağ** için izin verin. Program kapalıyken bu adres çalışmaz.
+**Grafiği ağdaki başka bilgisayarda açmak** (örn. vMix başka bilgisayardaysa ya da tablette izlemek için): **Stream Deck / Companion…** penceresinde **Ağdaki diğer bilgisayarlar da erişebilsin** kutusunu işaretleyin. Listenin en üstünde `http://<bu bilgisayarın IP'si>:8090/grafik/?vmix` adresi çıkar; aynı adres Logo ve vMix sekmesinin altında da yazar. Bu adresi diğer bilgisayardaki vMix'te **Web Browser** girişinin URL'sine yapıştırın (Width / Height çözünürlükle aynı). Grafik dosya paylaşımı gerekmeden, bu programdan güncellenir. Tarayıcıda sadece bakmak için adresin sonundaki `?vmix`'i silin. Windows güvenlik duvarı ilk seferde izin isteyebilir; **Özel ağ** için izin verin. Program kapalıyken bu adres çalışmaz.
 
 ## Hazır yayın ayarları {#hazir}
 
