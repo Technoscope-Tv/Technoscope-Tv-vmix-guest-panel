@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.13.0.0")]
+[assembly: AssemblyVersion("1.14.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -1996,6 +1996,11 @@ namespace Technoscope
         ComboBox cmbIsimlik, cmbHazir;
         NumericUpDown nudGundemBoyut;
         bool sonIcerde;
+        // İsimlik yeri değişince: "vMix'e kopyala"ya basılana kadar alt satırda kalan turuncu uyarı
+        bool konumUyarisi;
+        string uyariMetni = "";
+        Color altRenk;
+        System.Windows.Forms.Timer uyariZaman;
 
         public AnaForm()
         {
@@ -2091,6 +2096,19 @@ namespace Technoscope
                              "Angaben eintragen und \"Auf Sendung\" drücken. Die Grafik in vMix ändert sich nach etwa 1 Sekunde; kein Reload nötig.")
             };
             Controls.Add(lblAltDurum);
+            altRenk = lblAltDurum.ForeColor;
+            // Uyarı varken başka bir bilgi yazılırsa birkaç saniye sonra uyarı geri gelir
+            uyariZaman = new System.Windows.Forms.Timer { Interval = 6000 };
+            uyariZaman.Tick += (o, e) => { uyariZaman.Stop(); if (konumUyarisi) lblAltDurum.Text = uyariMetni; };
+            lblAltDurum.TextChanged += (o, e) =>
+            {
+                bool uyari = konumUyarisi && lblAltDurum.Text == uyariMetni;
+                if (uyari) { if (lblAltDurum.ForeColor != Turuncu) altRenk = lblAltDurum.ForeColor; lblAltDurum.ForeColor = Turuncu; }
+                else if (lblAltDurum.ForeColor == Turuncu) lblAltDurum.ForeColor = altRenk;
+                lblAltDurum.Cursor = uyari ? Cursors.Hand : Cursors.Default;
+                if (konumUyarisi && !uyari) { uyariZaman.Stop(); uyariZaman.Start(); }
+            };
+            lblAltDurum.Click += (o, e) => { if (konumUyarisi) KonumlariGoster(); };
 
             gecikme = new System.Windows.Forms.Timer { Interval = 500 };
             gecikme.Tick += (o, e) => { gecikme.Stop(); Gonder(); };
@@ -2360,6 +2378,7 @@ namespace Technoscope
                     {
                         if (xml == null) return;
                         try { Clipboard.SetText(xml); } catch { return; }
+                        UyariKaldir();
                         btnVmix.Text = "✓ " + Dil.T("kopyalandı", "copied", "kopiert");
                         var t = new System.Windows.Forms.Timer { Interval = 1100 };
                         t.Tick += (o2, e2) => { t.Stop(); t.Dispose(); if (!btnVmix.IsDisposed) btnVmix.Text = vmixYazi; };
@@ -2645,7 +2664,7 @@ namespace Technoscope
                 string ad = p.Length == 2 ? p[1] : q["ad"];
                 var h = Depo.HazirBul(A.Hazirlar, ad);
                 if (h == null) return "hazir ayar yok: " + ad;
-                HazirYukle(h);
+                HazirYukle(h, false);
                 Gonder();
                 return "OK";
             }
@@ -2836,13 +2855,34 @@ namespace Technoscope
         }
 
         // ---- İsimlik yeri değişince vMix'teki kamera değerleri de değişir ----
-        void IsimlikKontrol()
+        // sor: değişince "Pencere konumlarını şimdi açayım mı?" diye sorar (Stream Deck'ten gelince sormaz)
+        void IsimlikKontrol(bool sor = true)
         {
             bool icerde = Yerlesim.Icerde(Math.Max(0, cmbIsimlik.SelectedIndex), (int)nudSayi.Value);
             if (icerde == sonIcerde) return;
             sonIcerde = icerde;
-            lblAltDurum.Text = "⚠ " + (icerde ? Dil.T("İsimlikler artık çerçevenin içinde", "Name straps are now inside the frame", "Bauchbinden jetzt im Rahmen") : Dil.T("İsimlikler artık pencerenin altında", "Name straps are now below the window", "Bauchbinden jetzt unter dem Fenster"))
-                + Dil.T(": kamera pencereleri değişti. Konuklar → \"Pencere konumları…\" → \"vMix'e kopyala\" ile vMix'e yeniden yapıştırın.", ": camera windows changed. Guests → \"Window positions…\" → \"Copy for vMix\" and paste into vMix again.", ": Kamerafenster geändert. Gäste → \"Fensterpositionen…\" → \"Für vMix kopieren\" und in vMix neu einfügen.");
+            string ne = icerde ? Dil.T("İsimlikler artık çerçevenin içinde", "Name straps are now inside the frame", "Bauchbinden jetzt im Rahmen")
+                               : Dil.T("İsimlikler artık pencerenin altında", "Name straps are now below the window", "Bauchbinden jetzt unter dem Fenster");
+            konumUyarisi = true;
+            uyariMetni = "⚠ " + ne + Dil.T(": vMix'teki kamera değerlerini yeniden yapıştırın. Tıklayın → Pencere konumları → \"vMix'e kopyala\".",
+                ": paste the camera values into vMix again. Click → Window positions → \"Copy for vMix\".",
+                ": Kamerawerte in vMix neu einfügen. Klicken → Fensterpositionen → \"Für vMix kopieren\".");
+            uyariZaman.Stop();
+            lblAltDurum.Text = uyariMetni;
+            if (!sor || Demo || !Visible) return;
+            if (MessageBox.Show(this, ne + ".\n\n" + Dil.T("Kamera pencerelerinin boyutu değişti. vMix'teki kamera değerlerini (Position / Crop) yeniden yapıştırmanız gerekiyor.\n\nPencere konumlarını şimdi açayım mı?",
+                    "The camera windows changed size. You need to paste the camera values (Position / Crop) into vMix again.\n\nOpen the window positions now?",
+                    "Die Kamerafenster haben sich geändert. Die Kamerawerte (Position / Crop) müssen in vMix neu eingefügt werden.\n\nFensterpositionen jetzt öffnen?"),
+                    Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                BeginInvoke((Action)KonumlariGoster);
+        }
+
+        void UyariKaldir()
+        {
+            if (!konumUyarisi) return;
+            konumUyarisi = false;
+            uyariZaman.Stop();
+            lblAltDurum.Text = Dil.T("vMix değerleri kopyalandı. Her kamera için vMix'te yapıştırın.", "vMix values copied. Paste them in vMix for each camera.", "vMix-Werte kopiert. In vMix für jede Kamera einfügen.");
         }
 
         // ---- Hazır yayın ayarları ----
@@ -2867,13 +2907,13 @@ namespace Technoscope
             if (h == null) { lblAltDurum.Text = Dil.T("Önce \"Kaydet…\" ile bir hazır ayar oluşturun.", "Create a preset first with \"Save…\".", "Zuerst mit \"Speichern…\" eine Vorlage anlegen."); return; }
             if (degisti && !chkOto.Checked && MessageBox.Show(this, Dil.T("Gönderilmemiş değişiklikler var. Yerine \"", "There are unsent changes. Replace them with \"", "Es gibt nicht gesendete Änderungen. Durch \"") + h.Ad + Dil.T("\" yüklensin mi?", "\"?", "\" ersetzen?"),
                     Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-            HazirYukle(h);
+            HazirYukle(h, true);
             Degisti();
             lblAltDurum.Text = Dil.T("Hazır ayar yüklendi: ", "Preset loaded: ", "Vorlage geladen: ") + h.Ad + (chkOto.Checked ? "" : Dil.T(" · yayına göndermek için F5", " · press F5 to send to air", " · F5 zum Senden"));
         }
 
         // Forma yükler (yayına göndermez); isimlik yeri değiştiyse hatırlatır
-        void HazirYukle(Hazir h)
+        void HazirYukle(Hazir h, bool sor)
         {
             Topla();
             bool once = A.Icerde;
@@ -2881,7 +2921,7 @@ namespace Technoscope
             Doldur();
             HazirlariYenile(h.Ad);
             sonIcerde = once;
-            IsimlikKontrol();
+            IsimlikKontrol(sor);
             Kaydet();
         }
 
@@ -3247,7 +3287,8 @@ namespace Technoscope
                 Kaydet();
                 degisti = false;
                 Durum("✓ " + Dil.T("Gönderildi ", "Sent ", "Gesendet ") + DateTime.Now.ToString("HH:mm:ss"), Tema.Yesil);
-                lblAltDurum.Text = yeniKurulum
+                if (konumUyarisi && !yeniKurulum && !Cikti.Eski(A.Klasor)) lblAltDurum.Text = uyariMetni;   // gönderince uyarı silinmez
+                else lblAltDurum.Text = yeniKurulum
                     ? Dil.T("Şablon kuruldu. vMix'e eklemek için \"Logo ve vMix → vMix adresini kopyala\"ya basın.", "Template installed. Use \"Logo and vMix → Copy vMix address\" to add it to vMix.", "Vorlage installiert. Mit \"Logo und vMix → vMix-Adresse kopieren\" in vMix einfügen.")
                     : Cikti.Eski(A.Klasor)
                     ? Dil.T("Gönderildi, ama klasördeki şablon eski: yeni özellikler için \"Şablonu kur / yenile\" ve vMix'te bir kez Reload.", "Sent, but the template in the folder is outdated: \"Install / refresh template\" and Reload once in vMix.", "Gesendet, aber die Vorlage ist veraltet: \"Vorlage installieren\" und in vMix einmal Reload.")

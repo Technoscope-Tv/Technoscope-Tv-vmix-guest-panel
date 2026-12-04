@@ -76,7 +76,8 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 - **Unter dem Fenster:** die Bauchbinde liegt unter der Kamera, außerhalb des Rahmens (wie bisher).
 - **Im Rahmen:** der Rahmen umschließt Kamera und Bauchbinde; die Kamera füllt den oberen Teil, die Bauchbinde liegt im unteren Streifen des Rahmens. Die Kamera verdeckt die Bauchbinde nie: da die Kamera in vMix über der Grafik liegt, endet das Fenster direkt über der Bauchbinde. Wirkt bei vielen Gästen aufgeräumter.
 - **Automatisch:** bis 4 Gäste darunter, ab 5 Gästen im Rahmen.
-- Da sich die Größe der Kamerafenster ändert, zeigt das Programm beim Umstellen (bzw. im Automatikmodus beim Wechsel 4 ↔ 5 Gäste) einen Hinweis: die Werte mit **Gäste → Fensterpositionen… → Für vMix kopieren** in vMix neu einfügen.
+- Da sich die Größe der Kamerafenster ändert, fragt das Programm beim Umstellen (bzw. im Automatikmodus beim Wechsel 4 ↔ 5 Gäste): **Fensterpositionen jetzt öffnen?** Dort mit **Für vMix kopieren** die Werte holen und in vMix für jede Kamera neu einfügen.
+- Bei **Nein** bleibt unten ein oranger Hinweis stehen; Senden löscht ihn nicht. Ein Klick darauf öffnet die Fensterpositionen; mit **Für vMix kopieren** verschwindet er. Beim Laden einer Vorlage oder beim Import erscheint derselbe Hinweis.
 
 **Schriften:** eigene Schrift für Name und Funktion; **Namensgröße** skaliert die Namen, **Laufschriftgröße** die Laufschrift in der unteren Leiste (60–150 %). **Themengröße** skaliert Thema und THEMA-Label gemeinsam (60–150 %). Passen Thema und Laufschrift nicht zusammen in die untere Leiste, werden beide anteilig kleiner.
 

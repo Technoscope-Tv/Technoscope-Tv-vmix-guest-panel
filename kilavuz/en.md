@@ -76,7 +76,8 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 - **Below the window:** the strap sits under the camera, outside the frame (as in earlier versions).
 - **Inside the frame:** the frame wraps camera and name strap together; the camera fills the upper part, the strap sits in the frame's bottom band. The camera never covers the strap: since the camera is on top of the graphic in vMix, the window ends right above the strap. Looks tidier with many guests.
 - **Automatic:** below with up to 4 guests, inside with 5 or more.
-- Because the camera windows change size, the program shows a note when you change this (or, in automatic mode, go from 4 to 5 guests): paste the values into vMix again with **Guests → Window positions… → Copy for vMix**.
+- Because the camera windows change size, the program asks when you change this (or, in automatic mode, go from 4 to 5 guests): **Open the window positions now?** Use **Copy for vMix** there and paste the values into vMix again for each camera.
+- If you answer **No**, an orange note stays in the bottom line; sending to air does not clear it. Click it to open the window positions; it disappears when you press **Copy for vMix**. Loading a preset or importing settings shows the same note.
 
 **Fonts:** separate fonts for name and title; **Name size** scales the names, **Ticker size** the ticker in the bottom bar (60–150 %). **Topic size** scales the topic and the TOPIC label together (60–150 %). If topic and ticker don't fit the bottom bar together, both shrink proportionally.
 

@@ -76,7 +76,8 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 - **Pencerenin altında:** isimlik kameranın altında, çerçevenin dışında durur (önceki sürümlerdeki gibi).
 - **Çerçevenin içinde:** çerçeve kamerayı ve isimliği birlikte sarar; kamera üst kısmı doldurur, isimlik çerçevenin alt şeridinde durur. Kamera isimliğin üstüne inmez: vMix'te kamera grafiğin üstünde durduğu için pencere isimliğin hemen üstünde biter. Çok konuklu yayınlarda daha toplu görünür.
 - **Otomatik:** 4 konuğa kadar altta, 5 ve daha fazla konukta içeride.
-- Kamera pencerelerinin boyutu değiştiği için seçimi (ya da otomatik modda konuk sayısını 4 ↔ 5) değiştirince program alt satırda uyarır: **Konuklar → Pencere konumları… → vMix'e kopyala** ile vMix'teki değerleri yeniden yapıştırın.
+- Kamera pencerelerinin boyutu değiştiği için seçimi (ya da otomatik modda konuk sayısını 4 ↔ 5) değiştirince program sorar: **Pencere konumlarını şimdi açayım mı?** Açılan pencerede **vMix'e kopyala** ile değerleri alıp vMix'te her kameraya yeniden yapıştırın.
+- **Sonra** derseniz alt satırda turuncu bir uyarı kalır; yayına göndermek onu silmez. Uyarıya tıklayınca Pencere konumları açılır; **vMix'e kopyala**'ya basınca uyarı kalkar. Hazır ayar yükleyince ya da ayarları içe aktarınca da aynı uyarı çıkar.
 
 **Yazı tipleri:** isim ve unvan için ayrı yazı tipi seçilir; **İsim boyutu** ile isim, **Kayan yazı boyutu** ile alt banttaki kayan yazı büyütülüp küçültülür (60–150 %). **Gündem boyutu** gündem başlığını ve GÜNDEM etiketini birlikte büyütür ya da küçültür (60–150 %). Gündem ve kayan yazı birlikte alt banda sığmazsa ikisi de orantılı küçülür.
 
