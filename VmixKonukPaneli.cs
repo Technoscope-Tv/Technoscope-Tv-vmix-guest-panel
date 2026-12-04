@@ -21,8 +21,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
 namespace Technoscope
 {
@@ -213,6 +213,7 @@ namespace Technoscope
         public int OzelSekil;         // 0 yuvarlak, 1 yatay
         public int Cozunurluk;        // 0 2160p, 1 1080p
         public string[] Renk = (string[])RenkVarsayilan.Clone();
+        public string[] Kamera = Enumerable.Range(0, EnFazla).Select(i => "1920x1080").ToArray(); // vMix'teki kamera girişlerinin çözünürlüğü
         public string IsimFont = "Chakra Petch", UnvanFont = "Inter";
         public int IsimBoyutu = 100;  // %
         public string Klasor = "";
@@ -312,6 +313,7 @@ namespace Technoscope
             n("saat", a.SaatGoster ? 1 : 0); n("yer", a.Yer); n("yerGoster", a.YerGoster ? 1 : 0);
             n("logo", a.Logo); n("ozelLogo", a.OzelLogo); n("ozelSekil", a.OzelSekil); n("cozunurluk", a.Cozunurluk);
             for (int i = 0; i < Ayar.RenkAnahtar.Length; i++) n("renk_" + Ayar.RenkAnahtar[i], a.Renk[i]);
+            for (int i = 0; i < Ayar.EnFazla; i++) n("k" + i + "kamera", a.Kamera[i]);
             n("isimFont", a.IsimFont); n("unvanFont", a.UnvanFont); n("isimBoyutu", a.IsimBoyutu);
             n("klasor", a.Klasor); n("otomatik", a.Otomatik ? 1 : 0);
             foreach (var k in a.Liste) l.Add("L|" + Tek(k.Ad).Replace("|", "/") + "|" + Tek(k.Unvan));
@@ -354,6 +356,7 @@ namespace Technoscope
             a.Logo = sayi("logo", 0, 0, 2); a.OzelLogo = al("ozelLogo", ""); a.OzelSekil = sayi("ozelSekil", 0, 0, 1);
             a.Cozunurluk = sayi("cozunurluk", 0, 0, 1);
             for (int i = 0; i < Ayar.RenkAnahtar.Length; i++) a.Renk[i] = Cikti.Hex(al("renk_" + Ayar.RenkAnahtar[i], ""), Ayar.RenkVarsayilan[i]);
+            for (int i = 0; i < Ayar.EnFazla; i++) { int w, h; var kc = al("k" + i + "kamera", ""); if (Cikti.KameraCoz(kc, out w, out h)) a.Kamera[i] = w + "x" + h; }
             a.IsimFont = al("isimFont", a.IsimFont).Trim(); a.UnvanFont = al("unvanFont", a.UnvanFont).Trim(); a.IsimBoyutu = sayi("isimBoyutu", 100, 50, 200);
             a.Klasor = al("klasor", ""); a.Otomatik = ev("otomatik", false);
             return a;
@@ -524,20 +527,57 @@ namespace Technoscope
             try { return new Uri(Path.Combine(klasor, SablonAdi)).AbsoluteUri; } catch { return ""; }
         }
 
-        // vMix'te kameraları yerleştirmek için pencerelerin çıkış piksellerindeki konumu
+        // "1920x1080", "1920 × 1080", "3840*2160" → genişlik, yükseklik
+        public static bool KameraCoz(string s, out int w, out int h)
+        {
+            w = h = 0;
+            var m = Regex.Match(s ?? "", @"(\d{3,5})\s*[x×X*]\s*(\d{3,5})");
+            if (!m.Success) return false;
+            w = int.Parse(m.Groups[1].Value); h = int.Parse(m.Groups[2].Value);
+            return w >= 160 && h >= 90 && w <= 16384 && h <= 16384;
+        }
+
+        // vMix katmanı: Layers → Move (X, Y, Width, Height = kırpılmamış görüntü) ve Position → Crop (kamera pikseli)
+        public struct VmixKatman { public double X, Y, W, H, Zoom; public int CX1, CY1, CX2, CY2; public double FX, FY, FW, FH; }
+
+        // Kamerayı pencereyi tamamen dolduracak kadar büyütür, taşan kısmı ortadan eşit kırpar
+        public static VmixKatman Katman(Pencere p, int olcek, int kw, int kh)
+        {
+            var v = new VmixKatman { FX = p.X * olcek, FY = p.Y * olcek, FW = p.W * olcek, FH = p.H * olcek };
+            double z = Math.Max(v.FW / kw, v.FH / kh), gw = v.FW / z, gh = v.FH / z;
+            double x1 = (kw - gw) / 2, y1 = (kh - gh) / 2;
+            v.Zoom = z;
+            v.CX1 = (int)Math.Round(x1); v.CY1 = (int)Math.Round(y1);
+            v.CX2 = (int)Math.Round(x1 + gw); v.CY2 = (int)Math.Round(y1 + gh);
+            v.X = v.FX - x1 * z; v.Y = v.FY - y1 * z; v.W = kw * z; v.H = kh * z;
+            return v;
+        }
+
+        // vMix'e yazılacak sayılar Windows'un ondalık işaretiyle (Almanca/Türkçe: virgül)
+        public static string Sayi(double d) { return d.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture); }
+
+        public static string KatmanMetni(VmixKatman v)
+        {
+            return string.Format("   Layers → Move:     X {0}   Y {1}   Width {2}   Height {3}\n   Position → Crop:   X1 {4}   Y1 {5}   X2 {6}   Y2 {7}",
+                Sayi(v.X), Sayi(v.Y), Sayi(v.W), Sayi(v.H), v.CX1, v.CY1, v.CX2, v.CY2);
+        }
+
+        // vMix'te kameraları yerleştirmek için pencerelerin konumu ve her kamera için katman değerleri
         public static string Konumlar(Ayar a)
         {
             int k = a.Cozunurluk == 1 ? 1 : 2;
             var sb = new StringBuilder();
-            sb.AppendLine(Dil.T("Çıkış: ", "Output: ", "Ausgabe: ") + (k == 2 ? "3840 × 2160" : "1920 × 1080") + "   ·   X, Y = " + Dil.T("sol üst köşe", "top-left corner", "linke obere Ecke"));
-            sb.AppendLine();
+            sb.Append(Dil.T("Çıkış: ", "Output: ", "Ausgabe: ") + (k == 2 ? "3840 × 2160" : "1920 × 1080") + "\n\n");
             var p = Yerlesim.Hesapla(a.Siralar, a.Oran);
             for (int i = 0; i < p.Count; i++)
             {
-                string ad = a.K[i].Ad.Trim() != "" ? "  (" + a.K[i].Ad.Trim() + ")" : "";
-                sb.AppendLine(Dil.T("Konuk ", "Guest ", "Gast ") + (i + 1) + ad);
-                sb.AppendLine(string.Format(Inv, "   X {0}   Y {1}   {2} {3}   {4} {5}", Math.Round(p[i].X * k), Math.Round(p[i].Y * k),
-                    Dil.T("Genişlik", "Width", "Breite"), Math.Round(p[i].W * k), Dil.T("Yükseklik", "Height", "Höhe"), Math.Round(p[i].H * k)));
+                int kw, kh;
+                if (!KameraCoz(a.Kamera[i], out kw, out kh)) { kw = 1920; kh = 1080; }
+                var v = Katman(p[i], k, kw, kh);
+                string ad = a.K[i].Ad.Trim() != "" ? " (" + a.K[i].Ad.Trim() + ")" : "";
+                sb.Append(Dil.T("Konuk ", "Guest ", "Gast ") + (i + 1) + ad + " · " + Dil.T("kamera ", "camera ", "Kamera ") + kw + "×" + kh + "\n");
+                sb.Append("   " + Dil.T("Pencere", "Window", "Fenster") + ":            X " + Sayi(v.FX) + "   Y " + Sayi(v.FY) + "   " + Dil.T("Genişlik ", "Width ", "Breite ") + Sayi(v.FW) + "   " + Dil.T("Yükseklik ", "Height ", "Höhe ") + Sayi(v.FH) + "\n");
+                sb.Append(KatmanMetni(v) + "\n\n");
             }
             return sb.ToString();
         }
@@ -1006,16 +1046,28 @@ namespace Technoscope
                 kontrol(Cikti.Eski(tmp), "Eski şablon fark edilir");
                 kontrol(Cikti.Url(tmp).StartsWith("file:///") && Cikti.Url(tmp).EndsWith(Cikti.SablonAdi), "vMix adresi");
                 kontrol(Cikti.Konumlar(a).Contains("X 48   Y 86") && Cikti.Konumlar(new Ayar()).Contains("X 96   Y 172"), "Pencere konumları (çıkış pikseli)");
+                // vMix katmanı: kırpılan görüntü pencereye tam oturur (4K, 3 konuk, 1. pencere 96,172 · 1178,67 × 1454)
+                var pk = Yerlesim.Hesapla(new[] { 3 }, 0)[0];
+                bool katmanOk = true;
+                foreach (var kc in new[] { new[] { 1920, 1080 }, new[] { 3840, 2160 }, new[] { 4096, 2160 }, new[] { 1280, 720 }, new[] { 1080, 1920 } })
+                {
+                    var v = Cikti.Katman(pk, 2, kc[0], kc[1]);
+                    double sol = v.X + v.CX1 * v.Zoom, ust = v.Y + v.CY1 * v.Zoom, sag = v.X + v.CX2 * v.Zoom, alt = v.Y + v.CY2 * v.Zoom;
+                    if (Math.Abs(sol - 96) > 1.5 || Math.Abs(ust - 172) > 1.5 || Math.Abs(sag - (96 + 1178.67)) > 1.5 || Math.Abs(alt - (172 + 1454)) > 1.5
+                        || v.CX1 < 0 || v.CY1 < 0 || v.CX2 > kc[0] || v.CY2 > kc[1] || Math.Abs(v.W / v.H - (double)kc[0] / kc[1]) > 0.001) katmanOk = false;
+                }
+                int kw0, kh0;
+                kontrol(katmanOk && Cikti.KameraCoz("4096 × 2160", out kw0, out kh0) && kw0 == 4096 && kh0 == 2160 && !Cikti.KameraCoz("abc", out kw0, out kh0), "vMix katman değerleri (Move + Crop)");
 
                 a.Liste.Add(new Konuk { Ad = "AYŞE DEMİR", Unvan = "Ses Mühendisi" });
                 a.Liste.Add(new Konuk { Ad = "A|B", Unvan = "x|y" });
-                a.Otomatik = true; a.Baslik = "çok\nsatır"; a.Sayi = 5; a.Duzen = "2,3"; a.Oran = 1; a.K[8].Ad = "DOKUZ";
+                a.Otomatik = true; a.Baslik = "çok\nsatır"; a.Kamera[2] = "4096x2160"; a.Sayi = 5; a.Duzen = "2,3"; a.Oran = 1; a.K[8].Ad = "DOKUZ";
                 string ayarDosya = Path.Combine(tmp, "ayar.txt");
                 Depo.Kaydet(ayarDosya, a);
                 var b = Depo.Yukle(ayarDosya);
                 kontrol(b.K[0].Ad == "DEĞİŞTİ" && b.K[0].Unvan == "Ses \"Mühendisi\"" && !b.K[1].Goster && b.K[8].Ad == "DOKUZ" && b.KayanSure == 40, "Ayar kaydet / yükle: konuklar");
                 kontrol(b.Sayi == 5 && b.Duzen == "2,3" && b.Oran == 1, "Ayar kaydet / yükle: yerleşim");
-                kontrol(b.Renk[3] == "#3B0A2A" && b.IsimFont == "Montserrat" && b.IsimBoyutu == 120, "Ayar kaydet / yükle: görünüm");
+                kontrol(b.Renk[3] == "#3B0A2A" && b.IsimFont == "Montserrat" && b.IsimBoyutu == 120 && b.Kamera[2] == "4096x2160" && b.Kamera[0] == "1920x1080", "Ayar kaydet / yükle: görünüm ve kameralar");
                 kontrol(b.Liste.Count == 2 && b.Liste[0].Ad == "AYŞE DEMİR" && b.Liste[1].Ad == "A/B" && b.Liste[1].Unvan == "x|y", "Ayar kaydet / yükle: konuk listesi");
                 kontrol(b.Otomatik && b.Logo == 2 && b.OzelSekil == 1 && b.Cozunurluk == 1 && b.Baslik == "çok satır" && b.Klasor == tmp, "Ayar kaydet / yükle: diğerleri");
                 // v1.0 ayar dosyası (3 konuk, renk / yerleşim yok) sorunsuz açılır
@@ -1378,27 +1430,62 @@ namespace Technoscope
         void KonumlariGoster()
         {
             Topla();
+            int n = A.Sayi, olcek = A.Cozunurluk == 1 ? 1 : 2, satirH = 64, ust = 70;
+            var p = Yerlesim.Hesapla(A.Siralar, A.Oran);
             using (var f = new Form
             {
-                Text = Dil.T("Pencere konumları", "Window positions", "Fensterpositionen"), StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog,
-                MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false, ClientSize = new Size(520, 420), Font = Font
+                Text = Dil.T("Pencere konumları · vMix katman değerleri", "Window positions · vMix layer values", "Fensterpositionen · vMix-Ebenenwerte"),
+                StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false, ClientSize = new Size(900, ust + n * satirH + 96), Font = Font
             })
             {
-                var t = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Location = new Point(12, 12), Size = new Size(496, 320), Font = new Font("Consolas", 10f), Text = Cikti.Konumlar(A).Replace("\n", "\r\n").Replace("\r\r", "\r") };
-                var bilgi = new Label
+                f.Controls.Add(new Label
                 {
-                    Location = new Point(12, 338), Size = new Size(496, 36), ForeColor = Color.FromArgb(60, 70, 85),
-                    Text = Dil.T("Kameraları vMix'te bu kutuların içine yerleştirin (katman konumu / kırpma). Değerler programdaki çözünürlüğe göredir.",
-                                 "Place the cameras inside these boxes in vMix (layer position / crop). Values follow the resolution set in the program.",
-                                 "Kameras in vMix in diese Felder setzen (Ebenenposition / Beschnitt). Werte gelten für die eingestellte Auflösung.")
-                };
-                var kopya = new Button { Text = Dil.T("Kopyala", "Copy", "Kopieren"), Location = new Point(296, 380), Size = new Size(100, 30), FlatStyle = FlatStyle.System };
-                var kapat = new Button { Text = Dil.T("Kapat", "Close", "Schließen"), Location = new Point(408, 380), Size = new Size(100, 30), FlatStyle = FlatStyle.System, DialogResult = DialogResult.OK };
-                kopya.Click += (o, e) => { try { Clipboard.SetText(t.Text); } catch { } };
-                f.Controls.AddRange(new Control[] { t, bilgi, kopya, kapat });
+                    Location = new Point(12, 10), Size = new Size(876, 54), ForeColor = Color.FromArgb(60, 70, 85),
+                    Text = Dil.T("Her konuğun kamerasının çözünürlüğünü seçin. vMix'te grafik girişinin Layers sekmesinde katmanı seçip Move'a bu X, Y, Width, Height değerlerini; Position sekmesinde Cropping'i açıp Crop X1, Y1, X2, Y2 değerlerini yazın. Kamera pencereye tam oturur. Çıkış: ",
+                                 "Choose the resolution of each guest's camera. In vMix, on the graphic input's Layers tab select the layer and enter X, Y, Width, Height under Move; on the Position tab enable Cropping and enter Crop X1, Y1, X2, Y2. The camera fits the window exactly. Output: ",
+                                 "Auflösung jeder Gastkamera wählen. In vMix im Reiter Layers des Grafik-Eingangs die Ebene wählen und bei Move X, Y, Width, Height eintragen; im Reiter Position Cropping aktivieren und Crop X1, Y1, X2, Y2 eintragen. Die Kamera passt genau ins Fenster. Ausgabe: ")
+                           + (olcek == 2 ? "3840 × 2160" : "1920 × 1080")
+                });
+                var satirMetin = new Label[n];
+                for (int i = 0; i < n; i++)
+                {
+                    int k = i, y = ust + i * satirH;
+                    string ad = A.K[i].Ad.Trim();
+                    f.Controls.Add(new Label { Text = (i + 1) + (ad != "" ? "  " + ad : ""), Location = new Point(12, y + 4), Size = new Size(190, 22), Font = new Font("Segoe UI Semibold", 9.5f), AutoEllipsis = true });
+                    var cmb = new ComboBox { Location = new Point(12, y + 28), Size = new Size(150, 26), DropDownStyle = ComboBoxStyle.DropDown, Text = A.Kamera[i].Replace("x", " × ") };
+                    cmb.Items.AddRange(new object[] { "1920 × 1080", "3840 × 2160", "4096 × 2160", "1280 × 720", "2560 × 1440", "1080 × 1920" });
+                    ipucu.SetToolTip(cmb, Dil.T("vMix'teki kamera girişinin çözünürlüğü (listede yoksa yazın, örn. 2048 × 1080)", "Resolution of the camera input in vMix (type it if not listed, e.g. 2048 × 1080)", "Auflösung des Kameraeingangs in vMix (eintippen, falls nicht in der Liste, z. B. 2048 × 1080)"));
+                    satirMetin[i] = new Label { Location = new Point(210, y + 4), Size = new Size(680, 56), Font = new Font("Consolas", 9.5f) };
+                    Action yaz = () =>
+                    {
+                        int kw, kh;
+                        if (!Cikti.KameraCoz(cmb.Text, out kw, out kh)) { satirMetin[k].Text = Dil.T("Çözünürlüğü genişlik × yükseklik olarak yazın, örn. 1920 × 1080", "Type the resolution as width × height, e.g. 1920 × 1080", "Auflösung als Breite × Höhe eingeben, z. B. 1920 × 1080"); satirMetin[k].ForeColor = Tema.Kirmizi; return; }
+                        A.Kamera[k] = kw + "x" + kh;
+                        var v = Cikti.Katman(p[k], olcek, kw, kh);
+                        satirMetin[k].ForeColor = Tema.Metin;
+                        satirMetin[k].Text = Dil.T("Pencere", "Window", "Fenster") + "            X " + Cikti.Sayi(v.FX) + "   Y " + Cikti.Sayi(v.FY) + "   " + Cikti.Sayi(v.FW) + " × " + Cikti.Sayi(v.FH) + "\r\n" + Cikti.KatmanMetni(v).Replace("\n", "\r\n").Replace("   Layers", "Layers").Replace("\r\n   Position", "\r\nPosition");
+                    };
+                    cmb.TextChanged += (o, e) => yaz();
+                    yaz();
+                    f.Controls.Add(cmb); f.Controls.Add(satirMetin[i]);
+                }
+                int alt = ust + n * satirH + 8;
+                f.Controls.Add(new Label
+                {
+                    Location = new Point(12, alt), Size = new Size(640, 40), ForeColor = Color.FromArgb(60, 70, 85),
+                    Text = Dil.T("Taşan kısım kenarlardan eşit kırpılır. Katman sırası: Layers 1 = Konuk 1 olmak zorunda değil; doğru kameranın katmanını seçin.",
+                                 "The overflow is cropped equally from the edges. Layer 1 doesn't have to be Guest 1; pick the layer that holds the right camera.",
+                                 "Der Überstand wird an den Rändern gleichmäßig beschnitten. Ebene 1 muss nicht Gast 1 sein; die Ebene mit der richtigen Kamera wählen.")
+                });
+                var kopya = new Button { Text = Dil.T("Hepsini kopyala", "Copy all", "Alles kopieren"), Location = new Point(668, alt + 44), Size = new Size(110, 30), FlatStyle = FlatStyle.System };
+                var kapat = new Button { Text = Dil.T("Kapat", "Close", "Schließen"), Location = new Point(788, alt + 44), Size = new Size(100, 30), FlatStyle = FlatStyle.System, DialogResult = DialogResult.OK };
+                kopya.Click += (o, e) => { try { Clipboard.SetText(Cikti.Konumlar(A).Replace("\n", "\r\n")); } catch { } };
+                f.Controls.AddRange(new Control[] { kopya, kapat });
                 f.AcceptButton = kapat;
                 Tema.Uygula(f);
                 f.ShowDialog(this);
+                Kaydet();
             }
         }
 
