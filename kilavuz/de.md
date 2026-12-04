@@ -6,7 +6,7 @@ Windows 10 / 11 · by Kamil Özgen · Technoscope
 
 ## Wofür ist es? {#ne}
 
-Eine fertige vMix-Grafik für Live-Sendungen mit drei Gästen und ein kleines Programm, das sie steuert. Die Grafik hat drei Kamerarahmen, eine Namens- und Funktionsbauchbinde pro Gast, unten eine Leiste mit Logo, Thema, Laufschrift, Uhr, Datum und Ort sowie oben ein LIVE-Badge und ein Label.
+Eine fertige vMix-Grafik für Live-Sendungen mit 1 bis 9 Gästen und ein kleines Programm, das sie steuert. Die Grafik hat einen Kamerarahmen pro Gast, eine Namens- und Funktionsbauchbinde pro Gast, unten eine Leiste mit Logo, Thema, Laufschrift, Uhr, Datum und Ort sowie oben ein LIVE-Badge und ein Label.
 
 Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte werden im Programm eingegeben; nach **Auf Sendung** ändert sich die Grafik in vMix in etwa 1 Sekunde. Kein Reload in vMix, kein Flackern.
 
@@ -16,7 +16,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 2. Unter **Logo und vMix** auf **…** klicken und einen Ordner für die Vorlage wählen (z. B. `D:\vMix\Technoscope`). Das Programm installiert die Vorlage dort.
 3. **vMix-Adresse kopieren** drücken.
 4. In vMix **Add Input → Web Browser** öffnen. Adresse in **URL** einfügen, **Width 3840**, **Height 2160** eintragen (im 1080p-Projekt 1920 × 1080), **OK**.
-5. Namen und weitere Angaben im Programm eintragen und **Auf Sendung** (F5) drücken.
+5. Im Reiter **Gäste** Anzahl und Anordnung wählen, Namen eintragen und **Auf Sendung** (F5) drücken.
 
 > Zeigt Windows „Unbekannter Herausgeber“: **Weitere Informationen → Trotzdem ausführen**.
 
@@ -30,7 +30,11 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 
 ## Gäste {#konuklar}
 
-- Die drei Zeilen entsprechen den drei Kamerarahmen von links nach rechts.
+- **Gäste:** 1 bis 9. Beim Ändern der Zahl ordnen sich die Fenster automatisch an.
+- **Anordnung:** verschiedene Varianten für dieselbe Zahl (z. B. 5 Gäste: eine Reihe, 3 + 2 oder 2 + 3). Das kleine Bild rechts zeigt die Auswahl.
+- **Rahmen:** *Fläche füllen* nutzt den ganzen Bildschirm; *16:9 Kameraformat* passt die Rahmen dem Kamerabild an, kein Beschneiden in vMix nötig.
+- **Fensterpositionen…** zeigt die Position jedes Fensters in Ausgabepixeln (X, Y, Breite, Höhe). Kameras in vMix in diese Felder setzen.
+- Die Zeilen entsprechen den Fenstern von links nach rechts, oben nach unten.
 - **Name** und **Funktion** erscheinen genau wie eingegeben (Groß- oder Kleinschreibung). **Funktion** ist optional.
 - **Zeigen** blendet die Bauchbinde des Gastes ein oder sanft aus. Ohne Name und Funktion blendet sie sich selbst aus.
 - **Gästeliste:** regelmäßige Gäste speichern.
@@ -56,6 +60,19 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 - Ein oranger Hinweis unten rechts bedeutet: nicht gesendete Änderungen.
 - Das Datum wird in der Programmsprache geschrieben (Türkçe, English, Deutsch).
 
+## Aussehen {#gorunum}
+
+**Farben:** neun Farben sind einzeln einstellbar: Akzent (Ecken, Uhr), Rahmen und Linien, Leistenhintergrund, Bauchbinden-Hintergrund, Bauchbinden-Streifen, Namensschrift, Funktionsschrift, Laufschrift und LIVE-Punkt.
+
+- Farbcode eingeben (z. B. `#00A8FF`) oder auf das Farbfeld klicken. Ein ungültiger Code wird rot.
+- Die dunkleren Töne der Hintergründe berechnet das Programm automatisch.
+- **Standardfarben** stellt die technoscope-Farben wieder her.
+
+**Schriften:** eigene Schrift für Name und Funktion; mit **Namensgröße** werden Namen größer oder kleiner.
+
+- Schriften aus der Liste werden aus dem Internet geladen (Google Fonts) und unterstützen Umlaute und türkische Zeichen.
+- Sie können auch den Namen einer installierten Schrift eingeben (z. B. Segoe UI, Bahnschrift). Dann ist kein Internet nötig; die Schrift muss auf dem vMix-Rechner installiert sein.
+
 ## Logo {#logo}
 
 - **technoscope · rund** und **technoscope · breites Banner** sind in der Vorlage enthalten.
@@ -65,6 +82,8 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 ## Probleme {#sorunlar}
 
 **Die Grafik in vMix ändert sich nicht.** Zeigen Ordner im Programm und URL in vMix auf denselben Ordner? Adresse mit **vMix-Adresse kopieren** neu holen und vergleichen. Steht unten rechts „Gesendet“?
+
+**Neue Funktionen (Gästezahl, Farben) erscheinen nicht in vMix.** Die Vorlage im Ordner ist veraltet; das Programm zeigt das unten rechts. **Vorlage installieren** drücken und in vMix einmal **Reload**.
 
 **Die Grafik ist verschoben oder abgeschnitten.** Width / Height des vMix-Eingangs müssen zur Auflösung im Programm passen (3840 × 2160 oder 1920 × 1080).
 

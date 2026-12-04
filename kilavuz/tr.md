@@ -6,7 +6,7 @@ Windows 10 / 11 · by Kamil Özgen · Technoscope
 
 ## Ne işe yarar? {#ne}
 
-3 konuklu canlı yayınlar için hazır bir vMix grafiği ve onu yöneten küçük bir program. Grafikte üç kamera çerçevesi, her konuğun isim ve unvan bandı, alt bantta logo, gündem başlığı, kayan yazı, saat, tarih ve yer bilgisi, üstte CANLI rozeti ve bir etiket var.
+1 ile 9 arası konuklu canlı yayınlar için hazır bir vMix grafiği ve onu yöneten küçük bir program. Grafikte konuk sayısı kadar kamera çerçevesi, her konuğun isim ve unvan bandı, alt bantta logo, gündem başlığı, kayan yazı, saat, tarih ve yer bilgisi, üstte CANLI rozeti ve bir etiket var.
 
 Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları programdan girersiniz; **Yayına gönder** deyince vMix'teki grafik yaklaşık 1 saniyede değişir. vMix'te Reload'a basmanız gerekmez, grafik titremez.
 
@@ -16,7 +16,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 2. **Logo ve vMix** bölümünde **…** düğmesine basıp şablon için bir klasör seçin (örn. `D:\vMix\Technoscope`). Program şablonu oraya kurar.
 3. **vMix adresini kopyala**'ya basın.
 4. vMix'te **Add Input → Web Browser** açın. Adresi **URL** kutusuna yapıştırın, **Width 3840**, **Height 2160** yazın (1080p projede 1920 × 1080), **OK**'e basın.
-5. Programda isimleri ve diğer bilgileri yazın, **Yayına gönder**'e (F5) basın.
+5. **Konuklar** sekmesinde konuk sayısını ve yerleşimi seçin, isimleri yazın, **Yayına gönder**'e (F5) basın.
 
 > Windows "bilinmeyen yayıncı" uyarısı verirse: **Ek bilgi → Yine de çalıştır**.
 
@@ -30,7 +30,11 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 
 ## Konuklar {#konuklar}
 
-- Üç satır soldan sağa üç kamera çerçevesine karşılık gelir.
+- **Konuk sayısı** 1 ile 9 arasıdır. Sayıyı değiştirince pencereler kendiliğinden yerleşir.
+- **Yerleşim:** aynı sayı için farklı düzenler (örn. 5 konuk: tek sıra, 3 + 2 ya da 2 + 3). Sağdaki küçük resim seçimi gösterir.
+- **Çerçeve:** *Alanı doldur* ekranı tam kullanır; *16:9 kamera oranı* çerçeveleri kamera görüntüsüyle aynı orana getirir, vMix'te kırpma gerekmez.
+- **Pencere konumları…** her pencerenin çıkış pikselindeki yerini (X, Y, genişlik, yükseklik) gösterir. Kameraları vMix'te bu kutulara oturtun.
+- Satırlar soldan sağa, yukarıdan aşağıya pencerelere karşılık gelir.
 - **İsim** ve **unvan** ekranda yazdığınız gibi görünür (büyük ya da küçük harf). **Unvan** isteğe bağlıdır.
 - **Göster** kutusu o konuğun isim bandını gösterir ya da yumuşakça gizler. İsim ve unvan boşsa bant kendiliğinden gizlenir.
 - **Konuk listesi:** sık gelen konukları kaydedin.
@@ -56,6 +60,19 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 - Gönderilmemiş değişiklik varsa sağ altta turuncu uyarı görünür.
 - Tarih, programın diliyle yazılır (Türkçe, English, Deutsch).
 
+## Görünüm {#gorunum}
+
+**Renkler:** dokuz rengin her biri ayrı değiştirilir: vurgu (köşeler, saat), çerçeveler ve çizgiler, bant arka planı, isim bandı arka planı, isim bandı şeridi, isim yazısı, unvan yazısı, kayan yazı ve CANLI noktası.
+
+- Renk kodunu yazın (örn. `#00A8FF`) ya da renkli kutuya tıklayıp seçin. Hatalı kod kırmızı görünür.
+- Bant ve isim bandı arka planlarının koyu tonu program tarafından kendiliğinden hesaplanır.
+- **Varsayılan renkler** technoscope renklerine döner.
+
+**Yazı tipleri:** isim ve unvan için ayrı yazı tipi seçilir; **İsim boyutu** ile isim büyütülüp küçültülür.
+
+- Listedeki yazı tipleri internetten (Google Fonts) yüklenir ve Türkçe karakterleri destekler.
+- Bilgisayarda kurulu bir yazı tipinin adını da yazabilirsiniz (örn. Segoe UI, Bahnschrift). O zaman internet gerekmez; yazı tipi vMix'in çalıştığı bilgisayarda kurulu olmalı.
+
 ## Logo {#logo}
 
 - **technoscope · yuvarlak** ve **technoscope · yatay banner** şablonun içinde hazırdır.
@@ -65,6 +82,8 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 ## Sorunlar {#sorunlar}
 
 **Grafik vMix'te hiç değişmiyor.** Programdaki klasör ile vMix'teki URL aynı klasörü mü gösteriyor? **vMix adresini kopyala** ile adresi yeniden alıp karşılaştırın. Sağ altta "Gönderildi" yazıyor mu?
+
+**Yeni özellikler (konuk sayısı, renkler) vMix'te görünmüyor.** Klasördeki şablon eski sürümdür; program bunu sağ altta yazar. **Şablonu kur / yenile**'ye basın ve vMix'te bir kez **Reload** deyin.
 
 **Grafik kaymış ya da kesik.** vMix'te girişin Width / Height değerleri programdaki çözünürlükle aynı olmalı (3840 × 2160 ya da 1920 × 1080).
 

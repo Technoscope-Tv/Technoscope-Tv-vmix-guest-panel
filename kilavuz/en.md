@@ -6,7 +6,7 @@ Windows 10 / 11 · by Kamil Özgen · Technoscope
 
 ## What does it do? {#ne}
 
-A ready-made vMix graphic for live shows with three guests, plus a small program that controls it. The graphic has three camera frames, a name and title strap for each guest, a bottom bar with logo, topic, ticker, clock, date and location, and a LIVE badge and a label at the top.
+A ready-made vMix graphic for live shows with 1 to 9 guests, plus a small program that controls it. The graphic has one camera frame per guest, a name and title strap for each guest, a bottom bar with logo, topic, ticker, clock, date and location, and a LIVE badge and a label at the top.
 
 The graphic is added to vMix as a **Web Browser** input. You type everything in the program; after **Send to air** the graphic in vMix changes in about 1 second. No Reload in vMix, no flicker.
 
@@ -16,7 +16,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 2. In **Logo and vMix**, press **…** and choose a folder for the template (e.g. `D:\vMix\Technoscope`). The program installs the template there.
 3. Press **Copy vMix address**.
 4. In vMix open **Add Input → Web Browser**. Paste the address into **URL**, set **Width 3840**, **Height 2160** (1920 × 1080 in a 1080p project) and press **OK**.
-5. Type the names and other details in the program and press **Send to air** (F5).
+5. On the **Guests** tab choose the number of guests and the layout, type the names and press **Send to air** (F5).
 
 > If Windows shows "unknown publisher": **More info → Run anyway**.
 
@@ -30,7 +30,11 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 
 ## Guests {#konuklar}
 
-- The three rows match the three camera frames from left to right.
+- **Guests:** 1 to 9. Changing the number arranges the windows automatically.
+- **Layout:** different arrangements for the same number (e.g. 5 guests: one row, 3 + 2 or 2 + 3). The small picture on the right shows the choice.
+- **Frames:** *Fill the area* uses the whole screen; *16:9 camera ratio* makes the frames match the camera picture, so no cropping in vMix.
+- **Window positions…** shows each window's position in output pixels (X, Y, width, height). Place the cameras into these boxes in vMix.
+- The rows match the windows left to right, top to bottom.
 - **Name** and **title** appear exactly as typed (upper or lower case). **Title** is optional.
 - **Show** shows or smoothly hides that guest's strap. If name and title are empty the strap hides itself.
 - **Guest list:** save regular guests.
@@ -56,6 +60,19 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 - An orange note at the bottom right means there are unsent changes.
 - The date is written in the program's language (Türkçe, English, Deutsch).
 
+## Appearance {#gorunum}
+
+**Colours:** nine colours can be changed separately: accent (corners, clock), frames and lines, bar background, name strap background, name strap stripe, name text, title text, ticker text and LIVE dot.
+
+- Type the colour code (e.g. `#00A8FF`) or click the colour box to pick. An invalid code turns red.
+- The darker shades of the bar and strap backgrounds are calculated automatically.
+- **Default colours** returns to the technoscope colours.
+
+**Fonts:** separate fonts for name and title; **Name size** makes names larger or smaller.
+
+- Fonts in the list are loaded from the internet (Google Fonts) and support Turkish and German characters.
+- You can also type the name of an installed font (e.g. Segoe UI, Bahnschrift). No internet needed then; the font must be installed on the vMix computer.
+
 ## Logo {#logo}
 
 - **technoscope · round** and **technoscope · wide banner** are built into the template.
@@ -65,6 +82,8 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 ## Problems {#sorunlar}
 
 **The graphic in vMix does not change.** Do the folder in the program and the URL in vMix point to the same folder? Copy the address again with **Copy vMix address** and compare. Does the bottom right say "Sent"?
+
+**New features (number of guests, colours) don't show in vMix.** The template in the folder is an older version; the program says so at the bottom right. Press **Install / refresh template** and **Reload** once in vMix.
 
 **The graphic is shifted or cut off.** Width / Height of the vMix input must match the program's resolution (3840 × 2160 or 1920 × 1080).
 
