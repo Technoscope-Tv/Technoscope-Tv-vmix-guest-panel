@@ -33,7 +33,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 - **Konuk sayısı** 1 ile 9 arasıdır. Sayıyı değiştirince pencereler kendiliğinden yerleşir.
 - **Yerleşim:** aynı sayı için farklı düzenler (örn. 5 konuk: tek sıra, 3 + 2 ya da 2 + 3). Sağdaki küçük resim seçimi gösterir.
 - **Çerçeve:** *Alanı doldur* ekranı tam kullanır; *16:9 kamera oranı* çerçeveleri kamera görüntüsüyle aynı orana getirir, vMix'te kırpma gerekmez.
-- **Pencere konumları…** her konuğun kamera çözünürlüğünü seçmenizi ister ve vMix'e yazılacak değerleri verir: grafik girişinin **Layers** sekmesinde katmanı seçip **Move**'a X, Y, Width, Height; **Position** sekmesinde **Cropping**'i açıp Crop X1, Y1, X2, Y2. Kamera pencereye tam oturur, taşan kısım kenarlardan eşit kırpılır. Sayılar Windows'un ondalık işaretiyle (virgül) yazılır.
+- **Pencere konumları…** her konuğun kamera çözünürlüğünü seçmenizi ister ve vMix'e yazılacak değerleri verir: grafik girişinin **Layers** sekmesinde katmanı seçip **Move**'a X, Y, Width, Height; **Position** sekmesinde **Cropping**'i açıp Crop X1, Y1, X2, Y2. Her sayı ayrı bir düğmedir: tıklayınca sadece o sayı kopyalanır, vMix'te ilgili kutuya yapıştırırsınız (Ctrl+V). Kamera pencereye tam oturur, taşan kısım kenarlardan eşit kırpılır. Sayılar Windows'un ondalık işaretiyle (virgül) yazılır.
 - Satırlar soldan sağa, yukarıdan aşağıya pencerelere karşılık gelir.
 - **İsim** ve **unvan** ekranda yazdığınız gibi görünür (büyük ya da küçük harf). **Unvan** isteğe bağlıdır.
 - **Göster** kutusu o konuğun isim bandını gösterir ya da yumuşakça gizler. İsim ve unvan boşsa bant kendiliğinden gizlenir.

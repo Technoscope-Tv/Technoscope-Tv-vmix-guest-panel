@@ -33,7 +33,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 - **Guests:** 1 to 9. Changing the number arranges the windows automatically.
 - **Layout:** different arrangements for the same number (e.g. 5 guests: one row, 3 + 2 or 2 + 3). The small picture on the right shows the choice.
 - **Frames:** *Fill the area* uses the whole screen; *16:9 camera ratio* makes the frames match the camera picture, so no cropping in vMix.
-- **Window positions…** asks for each guest's camera resolution and gives the values to enter in vMix: on the graphic input's **Layers** tab select the layer and enter X, Y, Width, Height under **Move**; on the **Position** tab enable **Cropping** and enter Crop X1, Y1, X2, Y2. The camera fits the window exactly; the overflow is cropped equally from the edges.
+- **Window positions…** asks for each guest's camera resolution and gives the values to enter in vMix: on the graphic input's **Layers** tab select the layer and enter X, Y, Width, Height under **Move**; on the **Position** tab enable **Cropping** and enter Crop X1, Y1, X2, Y2. Each number is a button: clicking it copies just that number, which you paste into the matching box in vMix (Ctrl+V). The camera fits the window exactly; the overflow is cropped equally from the edges.
 - The rows match the windows left to right, top to bottom.
 - **Name** and **title** appear exactly as typed (upper or lower case). **Title** is optional.
 - **Show** shows or smoothly hides that guest's strap. If name and title are empty the strap hides itself.

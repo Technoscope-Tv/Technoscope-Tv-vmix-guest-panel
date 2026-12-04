@@ -33,7 +33,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 - **Gäste:** 1 bis 9. Beim Ändern der Zahl ordnen sich die Fenster automatisch an.
 - **Anordnung:** verschiedene Varianten für dieselbe Zahl (z. B. 5 Gäste: eine Reihe, 3 + 2 oder 2 + 3). Das kleine Bild rechts zeigt die Auswahl.
 - **Rahmen:** *Fläche füllen* nutzt den ganzen Bildschirm; *16:9 Kameraformat* passt die Rahmen dem Kamerabild an, kein Beschneiden in vMix nötig.
-- **Fensterpositionen…** fragt nach der Auflösung jeder Gastkamera und liefert die Werte für vMix: im Reiter **Layers** des Grafik-Eingangs die Ebene wählen und bei **Move** X, Y, Width, Height eintragen; im Reiter **Position** **Cropping** aktivieren und Crop X1, Y1, X2, Y2 eintragen. Die Kamera passt genau ins Fenster; der Überstand wird an den Rändern gleichmäßig beschnitten.
+- **Fensterpositionen…** fragt nach der Auflösung jeder Gastkamera und liefert die Werte für vMix: im Reiter **Layers** des Grafik-Eingangs die Ebene wählen und bei **Move** X, Y, Width, Height eintragen; im Reiter **Position** **Cropping** aktivieren und Crop X1, Y1, X2, Y2 eintragen. Jede Zahl ist eine Schaltfläche: ein Klick kopiert nur diese Zahl, die Sie in vMix ins passende Feld einfügen (Strg+V). Die Kamera passt genau ins Fenster; der Überstand wird an den Rändern gleichmäßig beschnitten.
 - Die Zeilen entsprechen den Fenstern von links nach rechts, oben nach unten.
 - **Name** und **Funktion** erscheinen genau wie eingegeben (Groß- oder Kleinschreibung). **Funktion** ist optional.
 - **Zeigen** blendet die Bauchbinde des Gastes ein oder sanft aus. Ohne Name und Funktion blendet sie sich selbst aus.
