@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.21.0.0")]
+[assembly: AssemblyVersion("1.22.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -235,7 +235,7 @@ namespace Technoscope
         public bool KontrolAcik = true, KontrolAg;
         public int KontrolPort = 8090;       // 8088 ve 8099 vMix'in kendi API portları: kullanılmaz
         public bool PortTasindi;
-        public bool CompanionAcik = true;                    // durumu Companion değişkenlerine bildir (tuş renkleri)
+        public bool CompanionAcik;                           // durumu Companion değişkenlerine bildir (tuş renkleri; Companion kuruluysa açılır)
         public string CompanionAdres = "http://127.0.0.1:8000";             // eski ayardaki 8099 / 8088 bu açılışta 8090'a taşındı (dosyaya yazılmaz)
         public static bool VmixPortu(int p) { return p == 8088 || p == 8099; }
         public int CerceveKalinlik = 2, CerceveRadius = 14;   // pencere çerçevesi (px, 1080p ölçeğinde)
@@ -371,14 +371,14 @@ namespace Technoscope
             n("isimFont", a.IsimFont); n("unvanFont", a.UnvanFont); n("isimBoyutu", a.IsimBoyutu); n("kayanBoyutu", a.KayanBoyutu); n("kayanGoster", a.KayanGoster ? 1 : 0); n("kartSure", a.KartSure);
             n("isimlikYeri", a.IsimlikYeri); n("gundemBoyutu", a.GundemBoyutu);
             n("kontrolAcik", a.KontrolAcik ? 1 : 0); n("kontrolAg", a.KontrolAg ? 1 : 0); n("kontrolPort", a.KontrolPort);
-            n("companionAcik", a.CompanionAcik ? 1 : 0); n("companionAdres", a.CompanionAdres);
+            n("companionBildir", a.CompanionAcik ? 1 : 0); n("companionAdres", a.CompanionAdres);
             n("klasor", a.Klasor); n("otomatik", a.Otomatik ? 1 : 0);
             n("ytAdres", a.YtAdres); n("ytAnahtar", a.YtAnahtar); n("yorumGoster", a.YorumGoster ? 1 : 0); n("yorumSayisi", a.YorumSayisi); n("yorumVideo", a.YorumVideo);
             return l;
         }
 
         // Hazır ayara girmeyenler: bu bilgisayara / vMix kurulumuna / YouTube'a ait olanlar
-        static readonly string[] HazirDisi = { "cozunurluk", "kartSure", "kontrolAcik", "kontrolAg", "kontrolPort", "companionAcik", "companionAdres", "klasor", "otomatik", "ytAdres", "ytAnahtar", "yorumGoster", "yorumSayisi", "yorumVideo" };
+        static readonly string[] HazirDisi = { "cozunurluk", "kartSure", "kontrolAcik", "kontrolAg", "kontrolPort", "companionBildir", "companionAdres", "klasor", "otomatik", "ytAdres", "ytAnahtar", "yorumGoster", "yorumSayisi", "yorumVideo" };
         public static bool HazirAnahtari(string k) { return !HazirDisi.Contains(k) && !Regex.IsMatch(k, @"^k\d+kamera$"); }
 
         public static Hazir HazirOlustur(Ayar a, string ad)
@@ -494,7 +494,7 @@ namespace Technoscope
             a.IsimlikYeri = sayi("isimlikYeri", 0, 0, 2); a.GundemBoyutu = sayi("gundemBoyutu", 100, 60, 150);
             a.KontrolAcik = ev("kontrolAcik", true); a.KontrolAg = ev("kontrolAg", false); a.KontrolPort = sayi("kontrolPort", 8090, 1024, 65535);
             if (Ayar.VmixPortu(a.KontrolPort)) { a.KontrolPort = 8090; a.PortTasindi = true; }
-            a.CompanionAcik = ev("companionAcik", true); a.CompanionAdres = al("companionAdres", "http://127.0.0.1:8000").Trim();
+            a.CompanionAcik = ev("companionBildir", false); a.CompanionAdres = al("companionAdres", "http://127.0.0.1:8000").Trim();
             if (a.CompanionAdres == "") a.CompanionAdres = "http://127.0.0.1:8000";
             a.Klasor = al("klasor", ""); a.Otomatik = ev("otomatik", false);
             a.YtAdres = al("ytAdres", ""); a.YtAnahtar = al("ytAnahtar", "").Trim(); a.YorumGoster = ev("yorumGoster", true); a.YorumSayisi = sayi("yorumSayisi", 5, 1, 20); a.YorumVideo = al("yorumVideo", "");
@@ -2007,10 +2007,16 @@ namespace Technoscope
                     kontrol(gizli == 4, "Ağ grafiği: klasör dışına çıkılamaz");
                 }
                 catch (Exception ex) { kontrol(false, "Kontrol sunucusu: " + ex.Message); }
+                // ---- Kontrol paneli ----
+                var pa = new Ayar { Sayi = 2 }; pa.K[0].Ad = "Ayşe \"D\""; pa.K[1].Goster = false; pa.Hazirlar.Add(new Hazir { Ad = "Pazar" });
+                string dj = AnaForm.DurumJson(pa, true, 3), panel = AnaForm.KontrolPaneli();
+                kontrol(dj.Contains("\"konuklar\":[{\"ad\":\"Ayşe \\\"D\\\"\",\"goster\":true},{\"ad\":\"\",\"goster\":false}]") && dj.Contains("\"kart\":true") && dj.Contains("\"hazirlar\":[\"Pazar\"]") && dj.Contains("\"onayliYorum\":3"), "Kontrol paneli durum bilgisi");
+                kontrol(panel.StartsWith("<!doctype html>") && panel.Contains("fetch('/durum'") && panel.Contains("isimlik/'+(i+1)+'/degistir") && panel.Contains("button.acik{background:#d62d3a}"), "Kontrol paneli sayfası");
+
                 // ---- Companion tuş renkleri: durum değişkenlere gider ----
                 try
                 {
-                    var ca = new Ayar { Sayi = 3, CanliGoster = false };
+                    var ca = new Ayar { Sayi = 3, CanliGoster = false, CompanionAcik = true };
                     ca.K[1].Goster = false;
                     var cd = CompanionDurum.Degerler(ca, true);
                     kontrol(cd["isimlik1"] == "1" && cd["isimlik2"] == "0" && cd["isimlik3"] == "1" && cd["isimlik4"] == "0" && cd["canli"] == "0" && cd["kart"] == "1" && cd.Count == CompanionDurum.Adlar.Length && CompanionDurum.Adlar.All(cd.ContainsKey), "Companion değişkenleri");
@@ -2062,7 +2068,7 @@ namespace Technoscope
                 catch (Exception ex) { kontrol(false, "Companion: " + ex.Message); }
                 var cmp = new Ayar { CompanionAcik = false, CompanionAdres = "http://10.0.0.5:8000" };
                 Depo.Kaydet(ayarDosya, cmp); var cmp2 = Depo.Yukle(ayarDosya);
-                kontrol(!cmp2.CompanionAcik && cmp2.CompanionAdres == "http://10.0.0.5:8000" && new Ayar().CompanionAcik && !Depo.HazirAnahtari("companionAdres"), "Companion ayarları kaydedilir, hazır ayara girmez");
+                kontrol(!cmp2.CompanionAcik && cmp2.CompanionAdres == "http://10.0.0.5:8000" && !new Ayar().CompanionAcik && !Depo.HazirAnahtari("companionAdres"), "Companion ayarları kaydedilir, hazır ayara girmez");
 
                 // ---- Sıfırlama ve yeni yayında yorum temizliği ----
                 var ty = new Ayar(); ty.Yorumlar.Add(new Yorum { Ad = "a", Metin = "eski" }); ty.YorumVideo = "AAAAAAAAAAA";
@@ -2908,10 +2914,9 @@ namespace Technoscope
             var p = yol.Split('/');
             Func<bool, string, bool> durum = (simdiki, islem) => islem == "goster" ? true : islem == "gizle" ? false : !simdiki;
             Func<string, bool> gecerli = islem => islem == "goster" || islem == "gizle" || islem == "degistir";
-            if (yol == "") return KontrolSayfasi();
-            if (yol == "durum")
-                return "{\"konukSayisi\":" + A.Sayi + ",\"canli\":" + (A.CanliGoster ? "true" : "false") + ",\"kayan\":" + (A.KayanGoster ? "true" : "false") +
-                       ",\"yorumlar\":" + (A.YorumGoster ? "true" : "false") + ",\"kart\":" + (KartAcik() ? "true" : "false") + "}";
+            if (yol == "") return KontrolPaneli();
+            if (yol == "komutlar") return KontrolSayfasi();
+            if (yol == "durum") return DurumJson(A, KartAcik(), yorumKuyrugu());
             if (yol == "gonder") { Gonder(); return "OK"; }
             if (p.Length == 3 && p[0] == "isimlik" && gecerli(p[2]))
             {
@@ -2954,6 +2959,65 @@ namespace Technoscope
 
         string KontrolAdresi() { return "http://localhost:" + A.KontrolPort + "/"; }
 
+        int yorumKuyrugu() { return A.Yorumlar.Count; }
+
+        // Kontrol panelinin her saniye okuduğu durum (Companion'ın eski "durum" alanları da korunur)
+        internal static string DurumJson(Ayar a, bool kartAcik, int yorumSayisi)
+        {
+            var sb = new StringBuilder("{\"konukSayisi\":").Append(a.Sayi)
+                .Append(",\"canli\":").Append(a.CanliGoster ? "true" : "false").Append(",\"kayan\":").Append(a.KayanGoster ? "true" : "false")
+                .Append(",\"yorumlar\":").Append(a.YorumGoster ? "true" : "false").Append(",\"kart\":").Append(kartAcik ? "true" : "false")
+                .Append(",\"onayliYorum\":").Append(yorumSayisi).Append(",\"konuklar\":[");
+            for (int i = 0; i < a.Sayi; i++)
+                sb.Append(i > 0 ? "," : "").Append("{\"ad\":").Append(Cikti.Js(a.K[i].Ad)).Append(",\"goster\":").Append(a.K[i].Goster ? "true" : "false").Append("}");
+            sb.Append("],\"hazirlar\":[");
+            for (int i = 0; i < a.Hazirlar.Count; i++) sb.Append(i > 0 ? "," : "").Append(Cikti.Js(a.Hazirlar[i].Ad));
+            return sb.Append("]}").ToString();
+        }
+
+        // Telefon / tablet / bilgisayar için dokunmatik kontrol paneli: açık = kırmızı (ekranda), kapalı = yeşil
+        internal static string KontrolPaneli()
+        {
+            Func<string, string, string, string> t = (tr, en, de) => Cikti.Js(Dil.T(tr, en, de));
+            return "<!doctype html><html><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1,user-scalable=no\">"
+                + "<meta name=apple-mobile-web-app-capable content=yes><title>vMix Guest Panel</title><style>"
+                + "*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font:16px 'Segoe UI',system-ui,sans-serif;background:#0b1424;color:#e6eef8}"
+                + "header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#08101c;position:sticky;top:0;z-index:2}header b{font-size:18px}#baglanti{margin-left:auto;font-size:13px;color:#7f8fa6}"
+                + "h2{font-size:13px;letter-spacing:1.5px;color:#7f8fa6;margin:18px 16px 8px;text-transform:uppercase}"
+                + ".izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0 16px}"
+                + "button{border:0;border-radius:14px;min-height:96px;padding:10px;color:#fff;font:600 17px 'Segoe UI',system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .08s,filter .2s}"
+                + "button:active{transform:scale(.96)}button small{font-size:12px;font-weight:700;letter-spacing:1.2px;opacity:.9}button.acik{background:#d62d3a}button.kapali{background:#1f9d55}button.notr{background:#2a4a7a}button.bekle{filter:brightness(.6)}"
+                + "button .ad{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}footer{padding:20px 16px;font-size:12px;color:#7f8fa6}footer a{color:#4fc3ff}"
+                + "</style></head><body><header><b>vMix Guest Panel</b><span id=baglanti>…</span></header>"
+                + "<h2 id=h1></h2><div class=izgara id=konuklar></div><h2 id=h2></h2><div class=izgara id=diger></div><h2 id=h3></h2><div class=izgara id=hazir></div>"
+                + "<footer><span id=not></span> · <a href=/komutlar id=kom></a></footer><script>"
+                + "var T={konuklar:" + t("Konuklar", "Guests", "Gäste") + ",diger:" + t("Yayın", "Show", "Sendung") + ",hazir:" + t("Hazır ayarlar", "Presets", "Vorlagen")
+                + ",ekranda:" + t("EKRANDA", "ON AIR", "AUF SENDUNG") + ",kapali:" + t("KAPALI", "OFF", "AUS") + ",hepsiGoster:" + t("Hepsini göster", "Show all", "Alle zeigen")
+                + ",hepsiGizle:" + t("Hepsini gizle", "Hide all", "Alle ausblenden") + ",canli:" + t("CANLI rozeti", "LIVE badge", "LIVE-Badge") + ",kayan:" + t("Kayan yazı", "Ticker", "Laufschrift")
+                + ",yorumlar:" + t("YouTube yorumları", "YouTube comments", "YouTube-Kommentare") + ",kart:" + t("Soru kartı", "Question card", "Fragekarte")
+                + ",sonraki:" + t("Sıradaki yorum", "Next comment", "Nächster Kommentar") + ",yuklensin:" + t("yüklenip yayına gönderilsin mi?", "load and send to air?", "laden und senden?")
+                + ",bagli:" + t("● bağlı", "● connected", "● verbunden") + ",kopuk:" + t("● program kapalı ya da ağ yok", "● program closed or no network", "● Programm geschlossen oder kein Netz")
+                + ",not:" + t("Kırmızı = ekranda, yeşil = kapalı. Dokununca değişir.", "Red = on air, green = off. Tap to toggle.", "Rot = auf Sendung, grün = aus. Antippen schaltet um.")
+                + ",kom:" + t("Komut adresleri", "Command addresses", "Befehlsadressen") + "};"
+                + "['h1','h2','h3'].forEach(function(id,i){document.getElementById(id).textContent=[T.konuklar,T.diger,T.hazir][i]});"
+                + "document.getElementById('not').textContent=T.not;document.getElementById('kom').textContent=T.kom;"
+                + "var son='',mesgul=false;"
+                + "function el(tag,cls,ust,alt,komut,onay){var b=document.createElement('button');b.className=cls;var a=document.createElement('span');a.className='ad';a.textContent=ust;b.appendChild(a);"
+                + "if(alt){var s=document.createElement('small');s.textContent=alt;b.appendChild(s)}b.onclick=function(){if(onay&&!confirm(onay))return;gonder(komut,b)};return b}"
+                + "function gonder(k,b){if(b)b.classList.add('bekle');mesgul=true;fetch('/'+k,{cache:'no-store'}).catch(function(){}).then(function(){mesgul=false;oku(true)})}"
+                + "function ac(x,ad,k){return el('button',x?'acik':'kapali',ad,x?T.ekranda:T.kapali,k)}"
+                + "function ciz(d){var k=document.getElementById('konuklar'),o=document.getElementById('diger'),h=document.getElementById('hazir');k.innerHTML='';o.innerHTML='';h.innerHTML='';"
+                + "d.konuklar.forEach(function(x,i){k.appendChild(ac(x.goster,(i+1)+' · '+(x.ad||'—'),'isimlik/'+(i+1)+'/degistir'))});"
+                + "k.appendChild(el('button','notr',T.hepsiGoster,'','isimlik/hepsi/goster'));k.appendChild(el('button','notr',T.hepsiGizle,'','isimlik/hepsi/gizle'));"
+                + "o.appendChild(ac(d.canli,T.canli,'canli/degistir'));o.appendChild(ac(d.kayan,T.kayan,'kayan/degistir'));o.appendChild(ac(d.yorumlar,T.yorumlar,'yorumlar/degistir'));"
+                + "o.appendChild(ac(d.kart,T.kart,d.kart?'kart/kaldir':'kart/goster'));if(d.onayliYorum>0)o.appendChild(el('button','notr',T.sonraki,'('+d.onayliYorum+')','kart/sonraki'));"
+                + "d.hazirlar.forEach(function(x,i){h.appendChild(el('button','notr',x,(i+1)+'','hazir/'+(i+1),'\u201c'+x+'\u201d '+T.yuklensin))});"
+                + "document.getElementById('h3').style.display=d.hazirlar.length?'':'none'}"
+                + "function oku(zorla){if(mesgul&&!zorla)return;fetch('/durum',{cache:'no-store'}).then(function(r){return r.text()}).then(function(m){var b=document.getElementById('baglanti');b.textContent=T.bagli;b.style.color='#3ddc84';"
+                + "if(m!==son||zorla){son=m;ciz(JSON.parse(m))}}).catch(function(){var b=document.getElementById('baglanti');b.textContent=T.kopuk;b.style.color='#ff6b6b'})}"
+                + "oku(true);setInterval(oku,1000);</script></body></html>";
+        }
+
         string KontrolSayfasi()
         {
             var sb = new StringBuilder("<!doctype html><meta charset=utf-8><title>vMix Guest Panel</title><style>body{font:15px Segoe UI,sans-serif;background:#0b1424;color:#e6eef8;margin:24px}a{color:#4fc3ff}td{padding:4px 14px 4px 0}</style><h2>vMix Guest Panel · Stream Deck / Companion</h2><table>");
@@ -2992,7 +3056,7 @@ namespace Technoscope
 
         void KontrolAyarlari()
         {
-            using (var f = new Form { Text = "Stream Deck / Bitfocus Companion", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(760, 548), Font = Font, ShowInTaskbar = false })
+            using (var f = new Form { Text = Dil.T("Uzaktan kontrol", "Remote control", "Fernsteuerung") + " · " + Dil.T("kontrol paneli, Stream Deck / Companion", "control panel, Stream Deck / Companion", "Steuerpanel, Stream Deck / Companion"), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(760, 548), Font = Font, ShowInTaskbar = false })
             {
                 var chkAcik = new CheckBox { Text = Dil.T("Kontrol adresini aç", "Enable control address", "Steueradresse aktivieren"), Location = new Point(16, 16), AutoSize = true, Checked = A.KontrolAcik };
                 f.Controls.Add(new Label { Text = "Port", Location = new Point(260, 18), AutoSize = true });
@@ -3022,7 +3086,7 @@ namespace Technoscope
                 var btnKopya = new Button { Text = Dil.T("Seçili adresi kopyala", "Copy selected address", "Gewählte Adresse kopieren"), Location = new Point(16, 500), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
                 btnKopya.Click += (o, e) => { if (lv.SelectedItems.Count > 0) try { Clipboard.SetText(lv.SelectedItems[0].Text); } catch { } };
                 lv.DoubleClick += (o, e) => { if (lv.SelectedItems.Count > 0) try { Clipboard.SetText(lv.SelectedItems[0].Text); } catch { } };
-                var btnDene = new Button { Text = Dil.T("Tarayıcıda aç", "Open in browser", "Im Browser öffnen"), Location = new Point(224, 500), Size = new Size(160, 32), FlatStyle = FlatStyle.System };
+                var btnDene = new Button { Text = Dil.T("Kontrol panelini aç", "Open control panel", "Steuerpanel öffnen"), Location = new Point(224, 500), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
                 btnDene.Click += (o, e) => { try { Process.Start("http://localhost:" + nudPort.Value + "/"); } catch { } };
                 var tamam = new Button { Text = Dil.T("Kaydet", "Save", "Speichern"), Location = new Point(560, 500), Size = new Size(90, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.OK };
                 var iptal = new Button { Text = Dil.T("İptal", "Cancel", "Abbrechen"), Location = new Point(656, 500), Size = new Size(90, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel };
@@ -3491,7 +3555,7 @@ namespace Technoscope
             btnSifirla.Click += (o, e) => AyarlariSifirla();
             p.Controls.AddRange(new Control[] { btnDisa, btnIce, btnSifirla });
             ipucu.SetToolTip(btnSifirla, Dil.T("İsimleri, listeyi, API anahtarını ve diğer bütün ayarları siler. Dil ve tema kalır.", "Clears names, list, API key and all other settings. Language and theme stay.", "Löscht Namen, Liste, API-Schlüssel und alle anderen Einstellungen. Sprache und Thema bleiben."));
-            var btnKontrol = new Button { Text = Dil.T("Stream Deck / Companion…", "Stream Deck / Companion…", "Stream Deck / Companion…"), Location = new Point(130, 398), Size = new Size(220, 32), FlatStyle = FlatStyle.System };
+            var btnKontrol = new Button { Text = Dil.T("Uzaktan kontrol…", "Remote control…", "Fernsteuerung…"), Location = new Point(130, 398), Size = new Size(220, 32), FlatStyle = FlatStyle.System };
             btnKontrol.Click += (o, e) => KontrolAyarlari();
             p.Controls.Add(btnKontrol);
             lblKontrol = new Label { Location = new Point(358, 406), Size = new Size(590, 20), Tag = "sabit", ForeColor = Tema.Ikincil, AutoEllipsis = true };
@@ -3563,6 +3627,8 @@ namespace Technoscope
                       "Width / Height: " + CozYazi());
                 satir(Dil.T("Tarayıcıda bakmak için (Chrome, tablet, telefon)", "For viewing in a browser (Chrome, tablet, phone)", "Zum Ansehen im Browser (Chrome, Tablet, Handy)"), temel,
                       Dil.T("Paylaşacağınız kişiye bunu gönderin.", "Send this one to the person you share with.", "Diese Adresse weitergeben."));
+                satir(Dil.T("Kontrol paneli (telefon / tablet: isimlikleri aç / kapat)", "Control panel (phone / tablet: straps on / off)", "Steuerpanel (Handy / Tablet: Bauchbinden an / aus)"), "http://" + ip + ":" + A.KontrolPort + "/",
+                      Dil.T("Bunu sadece yayını yöneten kişiye verin.", "Give this only to the person running the show.", "Nur an die Person geben, die die Sendung steuert."));
                 f.Controls.Add(new Label { Text = Dil.T("Yalnızca aynı ağdaki (aynı modem / Wi-Fi) cihazlarda ve bu programı açıkken çalışır.", "Works only on the same network (same router / Wi-Fi) while this program is running.", "Funktioniert nur im selben Netzwerk (gleicher Router / WLAN), solange dieses Programm läuft."), Location = new Point(16, y + 2), AutoSize = true });
                 var kapat = new Button { Text = Dil.T("Kapat", "Close", "Schließen"), Location = new Point(524, y - 4), Size = new Size(100, 30), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel };
                 f.Controls.Add(kapat);

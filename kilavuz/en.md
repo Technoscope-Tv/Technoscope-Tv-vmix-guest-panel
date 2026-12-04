@@ -131,9 +131,13 @@ Shows a viewer question or your own text in the bottom bar: while the card is on
 - **Next approved comment** cycles through the comments you added to the ticker.
 - When **Time on screen** runs out the card closes by itself (0 = stays until you press **Remove card**). The remaining time is shown on the tab.
 
-## Stream Deck / Companion {#companion}
+## Remote control: phone, tablet, Stream Deck {#companion}
 
-The program can be controlled from Stream Deck or Bitfocus Companion buttons. On the **Logo and vMix** tab, **Stream Deck / Companion…** shows the addresses and settings.
+On the **Logo and vMix** tab, **Remote control…** shows the addresses and settings.
+
+**Control panel** (no extra device needed): open `http://localhost:8090/` in a browser (**Open control panel** in the window). Each guest gets a big button: **red = strap on air**, **green = off**; tap to toggle. There are also buttons for the LIVE badge, ticker, YouTube comments, question card and presets. The status refreshes every second; changes made in the program show up too. On a phone or tablet open the **Control panel** address from the **Network address…** window (same network, program running). Give it only to the person running the show.
+
+**Stream Deck / Bitfocus Companion** (if you have one):
 
 1. In Companion add a **Generic HTTP** connection with `http://localhost:8090/` as base URL.
 2. Give each button a **GET** action with a command. Commands go to air immediately.
@@ -167,11 +171,11 @@ The program can be controlled from Stream Deck or Bitfocus Companion buttons. On
 1. In Companion create these variables once under **Variables → Custom Variables** (start value 0).
 2. Set the button background to the "off" colour (e.g. green).
 3. Add the Internal feedback that checks a variable's value (**Variable: Check value**): if `$(custom:isimlik1)` = `1`, background red.
-4. In the program's **Stream Deck / Companion…** window keep **Report status to Companion** ticked (on by default). The default Companion address is `http://127.0.0.1:8000`; enter its address if Companion runs on another computer.
+4. In the program's **Remote control…** window keep **Report status to Companion** ticked (off by default). The default Companion address is `http://127.0.0.1:8000`; enter its address if Companion runs on another computer.
 
 The window shows the connection status and lists variables missing in Companion. If Companion is closed, the program carries on silently.
 
-**Opening the graphic on another computer** (e.g. vMix runs on a different PC, or to watch on a tablet): the easiest way is the **Network address…** button on the Logo and vMix tab. The program turns on network access if needed (it asks first) and shows two addresses, **For vMix** and **For viewing in a browser**, each with a **Copy** button, ready to paste into an e-mail or message. Manually: in the **Stream Deck / Companion…** window tick **Allow other computers on the network**. The address `http://<this computer's IP>:8090/grafik/?vmix` appears at the top of the list and under the Logo and vMix tab. Paste it as the URL of a **Web Browser** input in vMix on the other computer (Width / Height as the resolution). The graphic updates from this program without any file sharing. To just look at it in a browser, remove `?vmix` at the end. Windows Firewall may ask once; allow it for **Private networks**. The address only works while the program is running.
+**Opening the graphic on another computer** (e.g. vMix runs on a different PC, or to watch on a tablet): the easiest way is the **Network address…** button on the Logo and vMix tab. The program turns on network access if needed (it asks first) and shows two addresses, **For vMix** and **For viewing in a browser**, each with a **Copy** button, ready to paste into an e-mail or message. Manually: in the **Remote control…** window tick **Allow other computers on the network**. The address `http://<this computer's IP>:8090/grafik/?vmix` appears at the top of the list and under the Logo and vMix tab. Paste it as the URL of a **Web Browser** input in vMix on the other computer (Width / Height as the resolution). The graphic updates from this program without any file sharing. To just look at it in a browser, remove `?vmix` at the end. Windows Firewall may ask once; allow it for **Private networks**. The address only works while the program is running.
 
 ## Presets {#hazir}
 
@@ -181,7 +185,7 @@ For shows that repeat every week, save all broadcast settings under a name and l
 - Pick one and press **Apply** to load it into the form; it goes to air with **Send to air** (F5), or at once if "Send automatically on every change" is on.
 - **Delete** removes the selected preset.
 - A preset contains: guests (number, layout, frame ratio, names and titles), topic label and topic, ticker, top label, LIVE badge, clock and location, colours, logo, fonts and sizes, window frame, name strap position.
-- Not included (they belong to this computer): template folder, resolution, camera resolutions, YouTube link and API key, Stream Deck / Companion settings.
+- Not included (they belong to this computer): template folder, resolution, camera resolutions, YouTube link and API key, remote control settings.
 - Stream Deck / Companion: `hazir/1` (position in the list) or `hazir/Sunday talk` (name) loads the preset and sends it to air immediately.
 
 ## Export / import settings {#yedek}

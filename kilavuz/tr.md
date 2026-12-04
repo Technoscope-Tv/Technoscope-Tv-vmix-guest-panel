@@ -132,9 +132,13 @@ Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir
 - **Ekranda kalma süresi** dolunca kart kendiliğinden kapanır (0 = siz **Kartı kaldır**'a basana kadar kalır). Kalan süre sekmede görünür.
 - Kart ekrandayken diğer değişiklikleri gönderseniz de süre sıfırlanmaz.
 
-## Stream Deck / Companion {#companion}
+## Uzaktan kontrol: telefon, tablet, Stream Deck {#companion}
 
-Program, Stream Deck ya da Bitfocus Companion tuşlarından kontrol edilebilir. **Logo ve vMix** sekmesinde **Stream Deck / Companion…** düğmesi adresleri ve ayarları gösterir.
+**Logo ve vMix** sekmesindeki **Uzaktan kontrol…** düğmesi adresleri ve ayarları gösterir.
+
+**Kontrol paneli** (ek cihaz gerekmez): tarayıcıda `http://localhost:8090/` adresini açın (pencerede **Kontrol panelini aç**). Her konuk için büyük bir tuş çıkar: **kırmızı = isimlik ekranda**, **yeşil = kapalı**; dokununca değişir. CANLI rozeti, kayan yazı, YouTube yorumları, soru kartı ve hazır ayarlar için de tuşlar vardır. Durum her saniye güncellenir; programdan yapılan değişiklikler de panelde görünür. Telefonda ya da tablette kullanmak için **Ağ adresi…** penceresindeki **Kontrol paneli** adresini açın (aynı ağda, program açıkken). Bu adresi sadece yayını yöneten kişiye verin.
+
+**Stream Deck / Bitfocus Companion** (varsa):
 
 1. Companion'da **Generic HTTP** bağlantısı ekleyin, temel adres olarak `http://localhost:8090/` yazın.
 2. Her tuşa bir **GET** eylemi koyup komutu yazın. Komutlar yayına hemen gider.
@@ -168,11 +172,11 @@ Program, Stream Deck ya da Bitfocus Companion tuşlarından kontrol edilebilir. 
 1. Companion'da **Variables → Custom Variables** bölümünde bu adlarla değişkenleri bir kez oluşturun (başlangıç değeri 0).
 2. Tuşun arka planını kapalı rengine (örn. yeşil) ayarlayın.
 3. Tuşa **Feedbacks** altından Internal'daki değişken değerini kontrol eden geri bildirimi ekleyin (**Variable: Check value**): `$(custom:isimlik1)` = `1` ise arka plan kırmızı.
-4. Programda **Stream Deck / Companion…** penceresinde **Durumu Companion'a bildir** işaretli olsun (varsayılan açık). Companion adresi varsayılan `http://127.0.0.1:8000`; Companion başka bilgisayardaysa onun adresini yazın.
+4. Programda **Uzaktan kontrol…** penceresinde **Durumu Companion'a bildir** işaretleyin (varsayılan kapalı). Companion adresi varsayılan `http://127.0.0.1:8000`; Companion başka bilgisayardaysa onun adresini yazın.
 
 Pencerenin altında bağlantı durumu yazar; Companion'da olmayan değişkenler de orada listelenir. Companion kapalıysa program sessizce devam eder.
 
-**Grafiği ağdaki başka bilgisayarda açmak** (örn. vMix başka bilgisayardaysa ya da tablette izlemek için): en kolayı Logo ve vMix sekmesinde **Ağ adresi…** düğmesi. Program gerekirse ağdan erişimi açar (önce sorar) ve iki adresi gösterir: **vMix için** ve **Tarayıcıda bakmak için**, her birinin yanında **Kopyala** düğmesiyle; e-postaya ya da mesaja yapıştırıp paylaşabilirsiniz. Elle açmak için: **Stream Deck / Companion…** penceresinde **Ağdaki diğer bilgisayarlar da erişebilsin** kutusunu işaretleyin. Listenin en üstünde `http://<bu bilgisayarın IP'si>:8090/grafik/?vmix` adresi çıkar; aynı adres Logo ve vMix sekmesinin altında da yazar. Bu adresi diğer bilgisayardaki vMix'te **Web Browser** girişinin URL'sine yapıştırın (Width / Height çözünürlükle aynı). Grafik dosya paylaşımı gerekmeden, bu programdan güncellenir. Tarayıcıda sadece bakmak için adresin sonundaki `?vmix`'i silin. Windows güvenlik duvarı ilk seferde izin isteyebilir; **Özel ağ** için izin verin. Program kapalıyken bu adres çalışmaz.
+**Grafiği ağdaki başka bilgisayarda açmak** (örn. vMix başka bilgisayardaysa ya da tablette izlemek için): en kolayı Logo ve vMix sekmesinde **Ağ adresi…** düğmesi. Program gerekirse ağdan erişimi açar (önce sorar) ve iki adresi gösterir: **vMix için** ve **Tarayıcıda bakmak için**, her birinin yanında **Kopyala** düğmesiyle; e-postaya ya da mesaja yapıştırıp paylaşabilirsiniz. Elle açmak için: **Uzaktan kontrol…** penceresinde **Ağdaki diğer bilgisayarlar da erişebilsin** kutusunu işaretleyin. Listenin en üstünde `http://<bu bilgisayarın IP'si>:8090/grafik/?vmix` adresi çıkar; aynı adres Logo ve vMix sekmesinin altında da yazar. Bu adresi diğer bilgisayardaki vMix'te **Web Browser** girişinin URL'sine yapıştırın (Width / Height çözünürlükle aynı). Grafik dosya paylaşımı gerekmeden, bu programdan güncellenir. Tarayıcıda sadece bakmak için adresin sonundaki `?vmix`'i silin. Windows güvenlik duvarı ilk seferde izin isteyebilir; **Özel ağ** için izin verin. Program kapalıyken bu adres çalışmaz.
 
 ## Hazır yayın ayarları {#hazir}
 
@@ -182,7 +186,7 @@ Her hafta tekrarlanan yayınlar için bütün yayın ayarlarını bir adla sakla
 - Listeden seçip **Uygula**'ya basınca ayarlar forma yüklenir; yayına **Yayına gönder** (F5) ile gider. "Her değişiklikte otomatik gönder" açıksa hemen gider.
 - **Sil** seçili hazır ayarı siler.
 - Hazır ayara girenler: konuklar (sayı, yerleşim, çerçeve oranı, isim ve unvanlar), gündem etiketi ve başlığı, kayan yazı, üst etiket, CANLI rozeti, saat ve yer bilgisi, renkler, logo, yazı tipleri ve boyutlar, pencere çerçevesi, isimlik yeri.
-- Girmeyenler (bu bilgisayara ait olanlar): şablon klasörü, çözünürlük, kamera çözünürlükleri, YouTube bağlantısı ve API anahtarı, Stream Deck / Companion ayarları.
+- Girmeyenler (bu bilgisayara ait olanlar): şablon klasörü, çözünürlük, kamera çözünürlükleri, YouTube bağlantısı ve API anahtarı, uzaktan kontrol ayarları.
 - Stream Deck / Companion: `hazir/1` (listedeki sıra) ya da `hazir/Pazar sohbeti` (ad) hazır ayarı yükler ve hemen yayına gönderir.
 
 ## Ayarları dışa / içe aktar {#yedek}

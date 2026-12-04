@@ -131,9 +131,13 @@ Zeigt eine Zuschauerfrage oder eigenen Text in der unteren Leiste: solange die K
 - **Nächster freigegebener Kommentar** zeigt nacheinander die Kommentare aus der Laufschrift.
 - Nach Ablauf der **Anzeigedauer** schließt sich die Karte selbst (0 = bis **Karte entfernen**). Die Restzeit steht im Reiter.
 
-## Stream Deck / Companion {#companion}
+## Fernsteuerung: Handy, Tablet, Stream Deck {#companion}
 
-Das Programm lässt sich über Stream Deck oder Bitfocus Companion steuern. Im Reiter **Logo und vMix** zeigt **Stream Deck / Companion…** Adressen und Einstellungen.
+Im Reiter **Logo und vMix** zeigt **Fernsteuerung…** Adressen und Einstellungen.
+
+**Steuerpanel** (kein Zusatzgerät nötig): `http://localhost:8090/` im Browser öffnen (**Steuerpanel öffnen** im Fenster). Jeder Gast bekommt eine große Taste: **rot = Bauchbinde auf Sendung**, **grün = aus**; Antippen schaltet um. Dazu Tasten für LIVE-Badge, Laufschrift, YouTube-Kommentare, Fragekarte und Vorlagen. Der Status wird jede Sekunde aktualisiert, auch bei Änderungen im Programm. Auf Handy oder Tablet die Adresse **Steuerpanel** aus dem Fenster **Netzwerkadresse…** öffnen (gleiches Netz, Programm läuft). Nur an die Person geben, die die Sendung steuert.
+
+**Stream Deck / Bitfocus Companion** (falls vorhanden):
 
 1. In Companion eine **Generic HTTP**-Verbindung mit `http://localhost:8090/` als Basis-URL anlegen.
 2. Jeder Taste eine **GET**-Aktion mit einem Befehl geben. Befehle gehen sofort auf Sendung.
@@ -167,11 +171,11 @@ Das Programm lässt sich über Stream Deck oder Bitfocus Companion steuern. Im R
 1. In Companion diese Variablen einmal unter **Variables → Custom Variables** anlegen (Startwert 0).
 2. Tastenhintergrund auf die "Aus"-Farbe setzen (z. B. grün).
 3. Das interne Feedback hinzufügen, das einen Variablenwert prüft (**Variable: Check value**): wenn `$(custom:isimlik1)` = `1`, Hintergrund rot.
-4. Im Fenster **Stream Deck / Companion…** **Status an Companion melden** angekreuzt lassen (standardmäßig an). Standardadresse ist `http://127.0.0.1:8000`; läuft Companion auf einem anderen Rechner, dessen Adresse eintragen.
+4. Im Fenster **Fernsteuerung…** **Status an Companion melden** ankreuzen (standardmäßig aus). Standardadresse ist `http://127.0.0.1:8000`; läuft Companion auf einem anderen Rechner, dessen Adresse eintragen.
 
 Unten im Fenster stehen der Verbindungsstatus und in Companion fehlende Variablen. Ist Companion geschlossen, läuft das Programm still weiter.
 
-**Grafik auf einem anderen Rechner öffnen** (z. B. vMix läuft auf einem anderen PC, oder zum Anschauen auf dem Tablet): am einfachsten im Reiter Logo und vMix die Schaltfläche **Netzwerkadresse…**. Das Programm schaltet bei Bedarf den Netzwerkzugriff ein (fragt vorher) und zeigt zwei Adressen, **Für vMix** und **Zum Ansehen im Browser**, jeweils mit **Kopieren**, bereit zum Einfügen in E-Mail oder Nachricht. Von Hand: im Fenster **Stream Deck / Companion…** **Andere Rechner im Netzwerk zulassen** ankreuzen. Ganz oben in der Liste steht dann `http://<IP dieses Rechners>:8090/grafik/?vmix`, ebenso unten im Reiter Logo und vMix. Diese Adresse in vMix auf dem anderen Rechner als URL eines **Web Browser**-Eingangs einfügen (Width / Height wie die Auflösung). Die Grafik wird ohne Dateifreigabe von diesem Programm aktualisiert. Zum bloßen Ansehen im Browser `?vmix` am Ende entfernen. Die Windows-Firewall fragt eventuell einmal; für **Private Netzwerke** zulassen. Die Adresse funktioniert nur, solange das Programm läuft.
+**Grafik auf einem anderen Rechner öffnen** (z. B. vMix läuft auf einem anderen PC, oder zum Anschauen auf dem Tablet): am einfachsten im Reiter Logo und vMix die Schaltfläche **Netzwerkadresse…**. Das Programm schaltet bei Bedarf den Netzwerkzugriff ein (fragt vorher) und zeigt zwei Adressen, **Für vMix** und **Zum Ansehen im Browser**, jeweils mit **Kopieren**, bereit zum Einfügen in E-Mail oder Nachricht. Von Hand: im Fenster **Fernsteuerung…** **Andere Rechner im Netzwerk zulassen** ankreuzen. Ganz oben in der Liste steht dann `http://<IP dieses Rechners>:8090/grafik/?vmix`, ebenso unten im Reiter Logo und vMix. Diese Adresse in vMix auf dem anderen Rechner als URL eines **Web Browser**-Eingangs einfügen (Width / Height wie die Auflösung). Die Grafik wird ohne Dateifreigabe von diesem Programm aktualisiert. Zum bloßen Ansehen im Browser `?vmix` am Ende entfernen. Die Windows-Firewall fragt eventuell einmal; für **Private Netzwerke** zulassen. Die Adresse funktioniert nur, solange das Programm läuft.
 
 ## Vorlagen {#hazir}
 
@@ -181,7 +185,7 @@ Für wöchentlich wiederkehrende Sendungen alle Sendungseinstellungen unter eine
 - Auswählen und **Anwenden** lädt die Vorlage ins Formular; auf Sendung geht sie mit **Auf Sendung** (F5), oder sofort, wenn "Bei jeder Änderung automatisch senden" an ist.
 - **Löschen** entfernt die gewählte Vorlage.
 - Eine Vorlage enthält: Gäste (Zahl, Anordnung, Rahmenformat, Namen und Funktionen), Themen-Label und Thema, Laufschrift, oberes Label, LIVE-Badge, Uhr und Ort, Farben, Logo, Schriften und Größen, Fensterrahmen, Position der Bauchbinde.
-- Nicht enthalten (gehört zu diesem Rechner): Vorlagenordner, Auflösung, Kameraauflösungen, YouTube-Link und API-Schlüssel, Stream Deck / Companion.
+- Nicht enthalten (gehört zu diesem Rechner): Vorlagenordner, Auflösung, Kameraauflösungen, YouTube-Link und API-Schlüssel, Fernsteuerung.
 - Stream Deck / Companion: `hazir/1` (Position in der Liste) oder `hazir/Sonntagsrunde` (Name) lädt die Vorlage und sendet sie sofort.
 
 ## Einstellungen exportieren / importieren {#yedek}
