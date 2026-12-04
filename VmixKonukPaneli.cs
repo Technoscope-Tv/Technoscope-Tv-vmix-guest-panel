@@ -2816,9 +2816,9 @@ namespace Technoscope
             p.Controls.Add(new Label
             {
                 Location = new Point(x, 170), Size = new Size(516, 66), ForeColor = Color.FromArgb(60, 70, 85),
-                Text = Dil.T("Listedeki yazı tipleri internetten (Google Fonts) yüklenir ve Türkçe karakterleri destekler. Bilgisayarınızda kurulu bir yazı tipinin adını da yazabilirsiniz (örn. Segoe UI, Arial, Bahnschrift); o zaman internet gerekmez, ama vMix'in çalıştığı bilgisayarda kurulu olmalı.",
-                             "Fonts in the list are loaded from the internet (Google Fonts) and support Turkish and German characters. You can also type the name of a font installed on your computer (e.g. Segoe UI, Arial, Bahnschrift); no internet needed then, but it must be installed on the vMix computer.",
-                             "Die Schriften in der Liste werden aus dem Internet geladen (Google Fonts) und unterstützen Umlaute und türkische Zeichen. Sie können auch eine installierte Schrift eingeben (z. B. Segoe UI, Arial, Bahnschrift); dann ist kein Internet nötig, sie muss aber auf dem vMix-Rechner installiert sein.")
+                Text = Dil.T("Listedeki yazı tipleri internetten (Google Fonts) yüklenir. Bilgisayarınızda kurulu bir yazı tipinin adını da yazabilirsiniz (örn. Segoe UI, Arial); o zaman internet gerekmez, ama vMix bilgisayarında da kurulu olmalı.",
+                             "Fonts in the list load from the internet (Google Fonts). You can also type an installed font (e.g. Segoe UI, Arial); then no internet is needed, but it must also be installed on the vMix computer.",
+                             "Schriften aus der Liste werden aus dem Internet geladen (Google Fonts). Auch eine installierte Schrift ist möglich (z. B. Segoe UI, Arial); dann ohne Internet, sie muss aber auf dem vMix-Rechner installiert sein.")
             });
             p.Controls.AddRange(new Control[] { cmbIsimFont, cmbUnvanFont, nudBoyut });
 
