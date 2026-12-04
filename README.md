@@ -31,7 +31,7 @@ by **Kamil Özgen · Technoscope**
 - **Türkçe, English, Deutsch** · koyu / açık tema
 
 ### İndirme ve kullanım
-1. [**Releases**](https://github.com/Technoscope-Tv/vmix-guest-panel/releases/latest) sayfasından son sürümün zip dosyasını indirin, açın, exe'ye çift tıklayın.
+1. [**Releases**](https://github.com/Technoscope-Tv/Technoscope-Tv-vmix-guest-panel/releases/latest) sayfasından son sürümün zip dosyasını indirin, açın, exe'ye çift tıklayın.
 2. **Logo ve vMix → …** ile şablon için bir klasör seçin; program şablonu oraya kurar.
 3. **vMix adresini kopyala**'ya basın. vMix'te **Add Input → Web Browser** açın, adresi **URL**'ye yapıştırın, **Width 3840 / Height 2160** yazın.
 4. İsimleri girin, **Yayına gönder**'e basın.
@@ -58,7 +58,7 @@ A ready-made vMix graphic for live shows with 1 to 9 guests and a small Windows 
 - **User manual** (**?** or **F1**, offline) · [English](kilavuz/en.md)
 - **Türkçe, English, Deutsch** · dark / light theme
 
-Download the zip from [**Releases**](https://github.com/Technoscope-Tv/vmix-guest-panel/releases/latest), unzip, run the exe, choose a template folder, press **Copy vMix address** and add a **Web Browser** input in vMix (Width 3840, Height 2160). No installation needed. Windows 10/11.
+Download the zip from [**Releases**](https://github.com/Technoscope-Tv/Technoscope-Tv-vmix-guest-panel/releases/latest), unzip, run the exe, choose a template folder, press **Copy vMix address** and add a **Web Browser** input in vMix (Width 3840, Height 2160). No installation needed. Windows 10/11.
 
 ---
 
@@ -80,7 +80,7 @@ Eine fertige vMix-Grafik für Live-Sendungen mit 1 bis 9 Gästen und ein kleines
 - **Handbuch** (**?** oder **F1**, offline) · [Deutsch](kilavuz/de.md)
 - **Türkçe, English, Deutsch** · dunkles / helles Design
 
-Zip unter [**Releases**](https://github.com/Technoscope-Tv/vmix-guest-panel/releases/latest) herunterladen, entpacken, exe starten, Vorlagenordner wählen, **vMix-Adresse kopieren** drücken und in vMix einen **Web Browser**-Eingang hinzufügen (Width 3840, Height 2160). Keine Installation nötig. Windows 10/11.
+Zip unter [**Releases**](https://github.com/Technoscope-Tv/Technoscope-Tv-vmix-guest-panel/releases/latest) herunterladen, entpacken, exe starten, Vorlagenordner wählen, **vMix-Adresse kopieren** drücken und in vMix einen **Web Browser**-Eingang hinzufügen (Width 3840, Height 2160). Keine Installation nötig. Windows 10/11.
 
 ---
 

@@ -21,8 +21,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace Technoscope
 {
@@ -691,7 +691,7 @@ namespace Technoscope
     // yeni programı açar ve eski exe'yi sildirir. Ayarlar (%APPDATA%) olduğu gibi kalır.
     static class Guncelleme
     {
-        const string Repo = "Technoscope-Tv/vmix-guest-panel";
+        const string Repo = "Technoscope-Tv/Technoscope-Tv-vmix-guest-panel";
         static readonly object kilit = new object();
         static bool soruldu, indiriliyor;
         static string yeniSurum, zipAdres, sayfaAdres;
@@ -1091,7 +1091,7 @@ namespace Technoscope
         const string YouTubeAdres = "https://www.youtube.com/@Technoscope_Tv";
         const string InstagramAdres = "https://www.instagram.com/technoscope_tv/";
         const string FacebookAdres = "https://www.facebook.com/profile.php?id=61595733611951";
-        const string GitHubAdres = "https://github.com/Technoscope-Tv/vmix-guest-panel";
+        const string GitHubAdres = "https://github.com/Technoscope-Tv/Technoscope-Tv-vmix-guest-panel";
         const string MailAdres = "info@technoscopetv.com";
 
         Ayar A = new Ayar();
