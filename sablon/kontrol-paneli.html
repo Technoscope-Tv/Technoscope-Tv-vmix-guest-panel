@@ -35,13 +35,13 @@
   input:focus, textarea:focus { outline: 2px solid #4fc3ff; border-color: transparent; }
   input.degisti, textarea.degisti { border-color: #f0b429; }
   .ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .konuk { display: grid; grid-template-columns: 28px 1fr 1fr; gap: 8px; align-items: center; }
-  .konuk span { color: #7f8fa6; font-weight: 700; text-align: center; }
   .hiz { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
   input[type=range] { padding: 0; border: 0; background: none; accent-color: #4fc3ff; }
   .gonder { min-height: 56px; background: #1e88e5; width: 100%; }
   .gonder.tamam { background: #1f9d55; }
-  #konukForm { display: grid; gap: 8px; }
+  label.tik { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #e6eef8; }
+  label.tik input { width: 24px; height: 24px; accent-color: #4fc3ff; }
+  .gonder.kaldir { background: #5b6b82; }
   footer { padding: 24px 16px; font-size: 12px; color: #7f8fa6; }
   footer a { color: #4fc3ff; }
   @media (min-width: 900px) { .ikiSutun { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; } }
@@ -71,14 +71,24 @@
       <label><span data-t="hiz"></span>
         <div class="hiz"><input type="range" data-k="kayanSure" min="5" max="120" step="1"><b id="hizYazi"></b></div>
       </label>
-      <div id="konukForm"></div>
+      <div class="ikili">
+        <label><span data-t="ust"></span><input data-k="ust" maxlength="80"></label>
+        <label><span data-t="canliEtiketi"></span><input data-k="canliEtiketi" maxlength="20"></label>
+      </div>
       <button class="gonder" id="gonder"></button>
     </div>
     <h2 data-t="kart"></h2>
     <div class="form">
       <label><span data-t="kartAd"></span><input id="kartAd" maxlength="80"></label>
       <label><span data-t="kartMetin"></span><textarea id="kartMetin" maxlength="500"></textarea></label>
-      <button class="gonder" id="kartGoster"></button>
+      <div class="ikili">
+        <label class="tik"><input type="checkbox" id="kartYt" checked><span data-t="kartYoutube"></span></label>
+        <label><span data-t="kartSure"></span><input type="number" id="kartSure" min="0" max="600" step="5"></label>
+      </div>
+      <div class="ikili">
+        <button class="gonder" id="kartGoster"></button>
+        <button class="gonder kaldir" id="kartKaldir"></button>
+      </div>
     </div>
   </div>
 </div>
@@ -89,8 +99,12 @@ var T = /*T*/{};
 document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = T[e.getAttribute("data-t")] || ""; });
 document.getElementById("gonder").textContent = T.gonder;
 document.getElementById("kartGoster").textContent = T.kartGoster;
+document.getElementById("kartKaldir").textContent = T.kartKaldir;
+document.getElementById("kartKaldir").onclick = function () { istek("kart/kaldir", this, function () { document.getElementById("kartKaldir").classList.remove("bekle"); }); };
+var kartSureDegisti = false;
+document.getElementById("kartSure").addEventListener("input", function () { kartSureDegisti = true; });
 
-var son = "", mesgul = false, sonSayi = -1, durum = null;
+var son = "", mesgul = false, durum = null;
 
 function dugme(cls, ust, alt, komut, onay) {
   var b = document.createElement("button");
@@ -120,26 +134,14 @@ function doldur(d) {
   alanlar().forEach(function (e) {
     var k = e.getAttribute("data-k");
     if (e.classList.contains("degisti") || document.activeElement === e) return;
-    var v = null, m = /^k(\d+)(ad|unvan)$/.exec(k);
-    if (m) { var x = d.konuklar[+m[1] - 1]; if (x) v = m[2] === "ad" ? x.ad : x.unvan; }
-    else if (k in d) v = d[k];
+    var v = k in d ? d[k] : null;
     if (v === null || v === undefined) return;
     if (k === "kayanSure") { e.max = Math.max(120, +v); }
     if (String(e.value) !== String(v)) e.value = v;
   });
   hizYaz();
-}
-function konukFormu(n) {
-  var f = document.getElementById("konukForm");
-  f.innerHTML = "";
-  for (var i = 1; i <= n; i++) {
-    var r = document.createElement("div"); r.className = "konuk";
-    var s = document.createElement("span"); s.textContent = i; r.appendChild(s);
-    [["ad", T.isim], ["unvan", T.unvan]].forEach(function (p) {
-      var g = document.createElement("input"); g.setAttribute("data-k", "k" + i + p[0]); g.placeholder = p[1]; g.maxLength = 120; r.appendChild(g);
-    });
-    f.appendChild(r);
-  }
+  var ks = document.getElementById("kartSure");
+  if (!kartSureDegisti && document.activeElement !== ks && "kartSure" in d) ks.value = d.kartSure;
 }
 
 document.getElementById("gonder").onclick = function () {
@@ -158,7 +160,9 @@ document.getElementById("gonder").onclick = function () {
 document.getElementById("kartGoster").onclick = function () {
   var b = this, ad = document.getElementById("kartAd").value.trim(), metin = document.getElementById("kartMetin").value.trim();
   if (!metin) { document.getElementById("kartMetin").focus(); return; }
-  istek("kart/goster?" + new URLSearchParams({ ad: ad, metin: metin }).toString(), b, function (c) {
+  var q = { ad: ad, metin: metin, sure: document.getElementById("kartSure").value || "0" };
+  if (document.getElementById("kartYt").checked) q.youtube = "1";
+  istek("kart/goster?" + new URLSearchParams(q).toString(), b, function (c) {
     b.classList.remove("bekle");
     b.textContent = c === "OK" ? "✓ " + T.ekranda : "✗ " + (c || T.hata);
     setTimeout(function () { b.textContent = T.kartGoster; }, 1800);
@@ -172,13 +176,15 @@ function ciz(d) {
   k.appendChild(dugme("notr", T.hepsiGoster, "", "isimlik/hepsi/goster"));
   k.appendChild(dugme("notr", T.hepsiGizle, "", "isimlik/hepsi/gizle"));
   o.appendChild(acKapa(d.canli, T.canli, "canli/degistir"));
+  o.appendChild(acKapa(d.ustGoster, T.ustGoster, "ust/degistir"));
+  o.appendChild(acKapa(d.yerGoster, T.yerGoster, "yer/degistir"));
+  o.appendChild(acKapa(d.saat, T.saat, "saat/degistir"));
   o.appendChild(acKapa(d.kayanGoster, T.kayan, "kayan/degistir"));
   o.appendChild(acKapa(d.yorumlar, T.yorumlar, "yorumlar/degistir"));
   o.appendChild(acKapa(d.kart, T.kart, d.kart ? "kart/kaldir" : "kart/goster"));
   if (d.onayliYorum > 0) o.appendChild(dugme("notr", T.sonraki, "(" + d.onayliYorum + ")", "kart/sonraki"));
   d.hazirlar.forEach(function (x, i) { h.appendChild(dugme("notr", x, String(i + 1), "hazir/" + (i + 1), "“" + x + "” " + T.yuklensin)); });
   document.getElementById("hazirBaslik").style.display = d.hazirlar.length ? "" : "none";
-  if (d.konukSayisi !== sonSayi) { sonSayi = d.konukSayisi; konukFormu(d.konukSayisi); }
   doldur(d);
 }
 function oku(zorla) {

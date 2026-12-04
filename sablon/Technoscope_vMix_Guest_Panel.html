@@ -232,6 +232,12 @@
   }
   .kj-card.icerde.hidden { transform: none; }
 
+  /* Unvan ismin sağında, aynı satırda (ince ayraçla); ikisi sığmazsa unvan "…" ile kısalır */
+  .kj-card.unvan-sag { flex-direction: row; align-items: center; justify-content: flex-start; }
+  .kj-card.unvan-sag .kj-name { flex: 0 0 auto; max-width: 72%; }
+  .kj-card.unvan-sag .kj-title { flex: 0 1 auto; min-width: 0; margin: 0 0 0 calc(var(--kh) * 0.16); padding-left: calc(var(--kh) * 0.16);
+                                 border-left: 2px solid rgba(var(--frame-rgb), 0.7); line-height: 1.3; }
+
   .kj-card::after {
     content: "";
     position: absolute;
@@ -682,6 +688,7 @@
       if (sl.isim.textContent !== (k.isim || "")) sl.isim.textContent = k.isim || "";
       if (sl.unvan.textContent !== (k.unvan || "")) sl.unvan.textContent = k.unvan || "";
       sl.kj.classList.toggle("bos", !k.unvan);
+      sl.kj.classList.toggle("unvan-sag", cfg.unvanYeri === "sag");
       sl.kj.classList.toggle("hidden", k.goster === false || !(k.isim || k.unvan));
     }
   }
@@ -708,7 +715,19 @@
   }
   window.addEventListener("resize", boyutKontrol);
 
+  // Program yeni şablon kurduğunda (ayarlar.js'teki sürüm farklı) sayfa kendini bir kez yeniden yükler: vMix'te Reload gerekmez
+  var SABLON_SURUM = "__SABLON_SURUM__";
+  function surumKontrol(cfg) {
+    if (!cfg || !cfg.sablonSurum || SABLON_SURUM.charAt(0) === "_" || cfg.sablonSurum === SABLON_SURUM) return false;
+    var isaret = "tgp-yenile:" + cfg.sablonSurum;
+    if (window.name === isaret) return false;   // bir kez denendi; dosya hâlâ eskiyse döngüye girme
+    window.name = isaret;
+    location.reload();
+    return true;
+  }
+
   function uygula(cfg) {
+    if (surumKontrol(cfg)) return;
     sonCfg = cfg; boyutKontrol();
     degisken("--olcek", String(cfg.cozunurluk).indexOf("1080") !== -1 ? 1 : 2);
     ay = AYLAR[cfg.dil] || AYLAR.tr;

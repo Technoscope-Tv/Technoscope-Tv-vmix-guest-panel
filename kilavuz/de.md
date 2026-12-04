@@ -79,7 +79,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 - Da sich die Größe der Kamerafenster ändert, fragt das Programm beim Umstellen (bzw. im Automatikmodus beim Wechsel 4 ↔ 5 Gäste): **Fensterpositionen jetzt öffnen?** Dort mit **Für vMix kopieren** die Werte holen und in vMix für jede Kamera neu einfügen.
 - Bei **Nein** bleibt unten ein oranger Hinweis stehen; Senden löscht ihn nicht. Ein Klick darauf öffnet die Fensterpositionen; mit **Für vMix kopieren** verschwindet er. Beim Laden einer Vorlage oder beim Import erscheint derselbe Hinweis.
 
-**Schriften:** eigene Schrift für Name und Funktion; **Namensgröße** skaliert die Namen, **Laufschriftgröße** die Laufschrift in der unteren Leiste (60–150 %). **Funktionsgröße** skaliert die Funktionszeile der Bauchbinde (50–200 %); die Farbe steht links in der Farbliste. **Themengröße** skaliert Thema und THEMA-Label gemeinsam (60–150 %). Passen Thema und Laufschrift nicht zusammen in die untere Leiste, werden beide anteilig kleiner.
+**Schriften:** eigene Schrift für Name und Funktion; **Namensgröße** skaliert die Namen, **Laufschriftgröße** die Laufschrift in der unteren Leiste (60–150 %). **Position der Funktion:** unter dem Namen oder rechts daneben (eine Zeile, mit dünnem Trenner; passt beides nicht, wird die Funktion mit "…" gekürzt). **Funktionsgröße** skaliert die Funktionszeile der Bauchbinde (50–200 %); die Farbe steht links in der Farbliste. **Themengröße** skaliert Thema und THEMA-Label gemeinsam (60–150 %). Passen Thema und Laufschrift nicht zusammen in die untere Leiste, werden beide anteilig kleiner.
 
 - Schriften aus der Liste werden aus dem Internet geladen (Google Fonts) und unterstützen Umlaute und türkische Zeichen.
 - Sie können auch den Namen einer installierten Schrift eingeben (z. B. Segoe UI, Bahnschrift). Dann ist kein Internet nötig; die Schrift muss auf dem vMix-Rechner installiert sein.
@@ -137,7 +137,7 @@ Im Reiter **Logo und vMix** zeigt **Fernsteuerung…** Adressen und Einstellunge
 
 **Steuerpanel** (kein Zusatzgerät nötig): `http://localhost:8090/` im Browser öffnen (**Steuerpanel öffnen** im Fenster). Jeder Gast bekommt eine große Taste: **rot = Bauchbinde auf Sendung**, **grün = aus**; Antippen schaltet um. Dazu Tasten für LIVE-Badge, Laufschrift, YouTube-Kommentare, Fragekarte und Vorlagen. Der Status wird jede Sekunde aktualisiert, auch bei Änderungen im Programm.
 
-Im Bereich **Texte** des Panels lassen sich Themen-Label und Thema, Laufschrift und Dauer, Ort sowie Namen und Funktionen der Gäste ändern. Geänderte Felder bekommen einen gelben Rand; **Texte auf Sendung** sendet nur die geänderten Felder. Im Bereich **Fragekarte** lässt sich eine eigene Frage zeigen. Einrichtung wie Farben, Schriften, Logo und Gästezahl bleibt im Programm. Auf Handy oder Tablet die Adresse **Steuerpanel** aus dem Fenster **Netzwerkadresse…** öffnen (gleiches Netz, Programm läuft). Nur an die Person geben, die die Sendung steuert.
+Der Bereich **Sendung** hat An / Aus-Tasten für LIVE-Badge, oberes Label, Ort, Uhr und Datum, Laufschrift, YouTube-Kommentare und Fragekarte. Im Bereich **Texte** lassen sich Themen-Label und Thema, Laufschrift und Dauer, Ort, oberes Label und LIVE-Text ändern. Geänderte Felder bekommen einen gelben Rand; **Texte auf Sendung** sendet nur die geänderten Felder. Im Bereich **Fragekarte** werden Frage, Fragesteller, YouTube-Symbol und Anzeigedauer gewählt; **Karte zeigen** / **Karte entfernen**. Gästenamen, Farben, Schriften, Logo und Gästezahl bleiben im Programm. Auf Handy oder Tablet die Adresse **Steuerpanel** aus dem Fenster **Netzwerkadresse…** öffnen (gleiches Netz, Programm läuft). Nur an die Person geben, die die Sendung steuert.
 
 **Stream Deck / Bitfocus Companion** (falls vorhanden):
 
@@ -204,11 +204,11 @@ Im Reiter **Logo und vMix**, neben **Einstellungen zurücksetzen…**. Zur Siche
 
 **Die Grafik in vMix ändert sich nicht.** Zeigen Ordner im Programm und URL in vMix auf denselben Ordner? Adresse mit **vMix-Adresse kopieren** neu holen und vergleichen. Steht unten rechts „Gesendet“?
 
-**Neue Funktionen (Gästezahl, Farben) erscheinen nicht in vMix.** Die Vorlage im Ordner ist veraltet; das Programm zeigt das unten rechts. **Vorlage installieren** drücken und in vMix einmal **Reload**.
+Ab v1.25 erneuert das Programm eine alte Vorlage beim Start und die Seite in vMix lädt sich selbst neu; bei einer Vorlage aus v1.24 oder älter einmal von Hand. **Neue Funktionen (Gästezahl, Farben) erscheinen nicht in vMix.** Die Vorlage im Ordner ist veraltet; das Programm zeigt das unten rechts. **Vorlage installieren** drücken und in vMix einmal **Reload**.
 
 **Die Grafik ist verschoben oder abgeschnitten.** Width / Height des vMix-Eingangs müssen zur Auflösung im Programm passen (3840 × 2160 oder 1920 × 1080). Bei falscher Größe erscheint mitten in der Grafik ein roter Hinweis mit der tatsächlichen Größe; nach der Korrektur verschwindet er. Der Hinweis erscheint nur mit der Adresse aus dem Programm (Endung `?vmix`); zum Ansehen in Chrome **Im Browser öffnen** verwenden; dort erscheint kein Hinweis. Für einen Eingang aus v1.14 oder älter die Adresse einmal mit **vMix-Adresse kopieren** erneuern.
 
-**Ich möchte die Vorlage aktualisieren.** Eine neue Programmversion bringt eine neue Vorlage mit. **Vorlage installieren** drücken; Namen und Einstellungen bleiben erhalten. Danach in vMix einmal mit Rechtsklick auf den Eingang **Reload** wählen.
+**Ich möchte die Vorlage aktualisieren.** Ab v1.25 geschieht das automatisch: das Programm erneuert die Vorlage beim Start, die Seite in vMix lädt sich selbst neu. Von Hand: Eine neue Programmversion bringt eine neue Vorlage mit. **Vorlage installieren** drücken; Namen und Einstellungen bleiben erhalten. Danach in vMix einmal mit Rechtsklick auf den Eingang **Reload** wählen.
 
 **Das Logo erscheint nicht.** Die Datei wurde evtl. verschoben oder gelöscht; das Programm zeigt „Datei nicht gefunden“. Logo neu wählen.
 

@@ -79,7 +79,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 - Kamera pencerelerinin boyutu değiştiği için seçimi (ya da otomatik modda konuk sayısını 4 ↔ 5) değiştirince program sorar: **Pencere konumlarını şimdi açayım mı?** Açılan pencerede **vMix'e kopyala** ile değerleri alıp vMix'te her kameraya yeniden yapıştırın.
 - **Sonra** derseniz alt satırda turuncu bir uyarı kalır; yayına göndermek onu silmez. Uyarıya tıklayınca Pencere konumları açılır; **vMix'e kopyala**'ya basınca uyarı kalkar. Hazır ayar yükleyince ya da ayarları içe aktarınca da aynı uyarı çıkar.
 
-**Yazı tipleri:** isim ve unvan için ayrı yazı tipi seçilir; **İsim boyutu** ile isim, **Kayan yazı boyutu** ile alt banttaki kayan yazı büyütülüp küçültülür (60–150 %). **Unvan boyutu** isimlikteki unvan satırını büyütür ya da küçültür (50–200 %); rengi soldaki renk listesinden değişir. **Gündem boyutu** gündem başlığını ve GÜNDEM etiketini birlikte büyütür ya da küçültür (60–150 %). Gündem ve kayan yazı birlikte alt banda sığmazsa ikisi de orantılı küçülür.
+**Yazı tipleri:** isim ve unvan için ayrı yazı tipi seçilir; **İsim boyutu** ile isim, **Kayan yazı boyutu** ile alt banttaki kayan yazı büyütülüp küçültülür (60–150 %). **Unvan yeri:** ismin altında ya da ismin sağında (aynı satırda, ince bir ayraçla; ikisi sığmazsa unvan "…" ile kısalır). **Unvan boyutu** isimlikteki unvan satırını büyütür ya da küçültür (50–200 %); rengi soldaki renk listesinden değişir. **Gündem boyutu** gündem başlığını ve GÜNDEM etiketini birlikte büyütür ya da küçültür (60–150 %). Gündem ve kayan yazı birlikte alt banda sığmazsa ikisi de orantılı küçülür.
 
 - Listedeki yazı tipleri internetten (Google Fonts) yüklenir ve Türkçe karakterleri destekler.
 - Bilgisayarda kurulu bir yazı tipinin adını da yazabilirsiniz (örn. Segoe UI, Bahnschrift). O zaman internet gerekmez; yazı tipi vMix'in çalıştığı bilgisayarda kurulu olmalı.
@@ -138,7 +138,7 @@ Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir
 
 **Kontrol paneli** (ek cihaz gerekmez): tarayıcıda `http://localhost:8090/` adresini açın (pencerede **Kontrol panelini aç**). Her konuk için büyük bir tuş çıkar: **kırmızı = isimlik ekranda**, **yeşil = kapalı**; dokununca değişir. CANLI rozeti, kayan yazı, YouTube yorumları, soru kartı ve hazır ayarlar için de tuşlar vardır. Durum her saniye güncellenir; programdan yapılan değişiklikler de panelde görünür.
 
-Panelin **Yazılar** bölümünde gündem etiketi ve başlığı, kayan yazı ve süresi, yer bilgisi ile konukların isim ve unvanları değiştirilir. Değiştirdiğiniz alanın kenarı sarı olur; **Yazıları yayına gönder** ile yalnızca değişen alanlar yayına gider. **Soru kartı** bölümünden kendi sorunuzu ekranda gösterebilirsiniz. Renk, yazı tipi, logo, konuk sayısı gibi kurulum ayarları sadece programdadır. Telefonda ya da tablette kullanmak için **Ağ adresi…** penceresindeki **Kontrol paneli** adresini açın (aynı ağda, program açıkken). Bu adresi sadece yayını yöneten kişiye verin.
+**Yayın** bölümünde CANLI rozeti, üst etiket, yer bilgisi, saat ve tarih, kayan yazı, YouTube yorumları ve soru kartı için aç / kapat tuşları vardır. **Yazılar** bölümünde gündem etiketi ve başlığı, kayan yazı ve süresi, yer bilgisi, üst etiket ve CANLI yazısı değiştirilir. Değiştirdiğiniz alanın kenarı sarı olur; **Yazıları yayına gönder** yalnızca değişen alanları gönderir. **Soru kartı** bölümünde soru, soran, YouTube simgesi ve ekranda kalma süresi seçilir; **Kartı ekranda göster** / **Kartı kaldır**. Konuk isimleri, renk, yazı tipi, logo, konuk sayısı gibi kurulum ayarları sadece programdadır. Telefonda ya da tablette kullanmak için **Ağ adresi…** penceresindeki **Kontrol paneli** adresini açın (aynı ağda, program açıkken). Bu adresi sadece yayını yöneten kişiye verin.
 
 **Stream Deck / Bitfocus Companion** (varsa):
 
@@ -205,11 +205,11 @@ Her hafta tekrarlanan yayınlar için bütün yayın ayarlarını bir adla sakla
 
 **Grafik vMix'te hiç değişmiyor.** Programdaki klasör ile vMix'teki URL aynı klasörü mü gösteriyor? **vMix adresini kopyala** ile adresi yeniden alıp karşılaştırın. Sağ altta "Gönderildi" yazıyor mu?
 
-**Yeni özellikler (konuk sayısı, renkler) vMix'te görünmüyor.** Klasördeki şablon eski sürümdür; program bunu sağ altta yazar. **Şablonu kur / yenile**'ye basın ve vMix'te bir kez **Reload** deyin.
+**Yeni özellikler (konuk sayısı, renkler) vMix'te görünmüyor.** v1.25'ten itibaren program açılışta eski şablonu kendiliğinden yeniler, vMix'teki grafik de yeni sürümü görünce kendini bir kez yeniden yükler. Daha eski bir şablon kullanıyorsanız (v1.24 ve öncesi) bir kereliğine **Şablonu kur / yenile**'ye basın ve vMix'te girişe sağ tıklayıp **Reload** deyin; sonraki güncellemelerde gerekmez.
 
 **Grafik kaymış ya da kesik.** vMix'te girişin Width / Height değerleri programdaki çözünürlükle aynı olmalı (3840 × 2160 ya da 1920 × 1080). Boyut yanlışsa grafiğin ortasında kırmızı bir uyarı çıkar ve girişin gerçek boyutunu yazar; düzeltince kendiliğinden kaybolur. Uyarı yalnızca programın verdiği adresle (sonu `?vmix`) açılınca çıkar; şablona Chrome'da bakmak için **Tarayıcıda aç** düğmesini kullanın; orada uyarı çıkmaz. v1.14 ya da öncesinden kalan bir vMix girişinde uyarıyı geri almak için **vMix adresini kopyala** ile adresi bir kez yenileyin.
 
-**Şablonu güncellemek istiyorum.** Yeni program sürümü yeni şablonla gelir. **Şablonu kur / yenile**'ye basın; isimler ve ayarlar korunur. Sonra vMix'te girişe bir kez sağ tıklayıp **Reload** deyin.
+**Şablonu güncellemek istiyorum.** v1.25'ten itibaren kendiliğinden olur: program açılışta şablonu yeniler, vMix'teki sayfa kendini yeniden yükler. Elle yapmak için: Yeni program sürümü yeni şablonla gelir. **Şablonu kur / yenile**'ye basın; isimler ve ayarlar korunur. Sonra vMix'te girişe bir kez sağ tıklayıp **Reload** deyin.
 
 **Logo görünmüyor.** Dosya taşınmış ya da silinmiş olabilir; programda "Dosya bulunamadı" yazar. Logoyu yeniden seçin.
 

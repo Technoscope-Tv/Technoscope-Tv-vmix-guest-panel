@@ -79,7 +79,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 - Because the camera windows change size, the program asks when you change this (or, in automatic mode, go from 4 to 5 guests): **Open the window positions now?** Use **Copy for vMix** there and paste the values into vMix again for each camera.
 - If you answer **No**, an orange note stays in the bottom line; sending to air does not clear it. Click it to open the window positions; it disappears when you press **Copy for vMix**. Loading a preset or importing settings shows the same note.
 
-**Fonts:** separate fonts for name and title; **Name size** scales the names, **Ticker size** the ticker in the bottom bar (60–150 %). **Title size** scales the title line in the name strap (50–200 %); its colour is in the colour list on the left. **Topic size** scales the topic and the TOPIC label together (60–150 %). If topic and ticker don't fit the bottom bar together, both shrink proportionally.
+**Fonts:** separate fonts for name and title; **Name size** scales the names, **Ticker size** the ticker in the bottom bar (60–150 %). **Title position:** below the name or right of the name (same line, with a thin divider; if both don't fit, the title is shortened with "…"). **Title size** scales the title line in the name strap (50–200 %); its colour is in the colour list on the left. **Topic size** scales the topic and the TOPIC label together (60–150 %). If topic and ticker don't fit the bottom bar together, both shrink proportionally.
 
 - Fonts in the list are loaded from the internet (Google Fonts) and support Turkish and German characters.
 - You can also type the name of an installed font (e.g. Segoe UI, Bahnschrift). No internet needed then; the font must be installed on the vMix computer.
@@ -137,7 +137,7 @@ On the **Logo and vMix** tab, **Remote control…** shows the addresses and sett
 
 **Control panel** (no extra device needed): open `http://localhost:8090/` in a browser (**Open control panel** in the window). Each guest gets a big button: **red = strap on air**, **green = off**; tap to toggle. There are also buttons for the LIVE badge, ticker, YouTube comments, question card and presets. The status refreshes every second; changes made in the program show up too.
 
-In the panel's **Texts** section you can change the topic label and topic, the ticker and its duration, the location and the guests' names and titles. A changed field gets a yellow border; **Send texts to air** sends only the changed fields. The **Question card** section shows your own question on air. Setup settings such as colours, fonts, logo and number of guests stay in the program. On a phone or tablet open the **Control panel** address from the **Network address…** window (same network, program running). Give it only to the person running the show.
+The **Show** section has on / off buttons for the LIVE badge, top label, location, clock and date, ticker, YouTube comments and question card. The **Texts** section changes the topic label and topic, ticker and its duration, location, top label and LIVE text. A changed field gets a yellow border; **Send texts to air** sends only the changed fields. The **Question card** section sets the question, the asker, the YouTube icon and how long it stays on air; **Show card on air** / **Remove card**. Guest names, colours, fonts, logo and number of guests stay in the program. On a phone or tablet open the **Control panel** address from the **Network address…** window (same network, program running). Give it only to the person running the show.
 
 **Stream Deck / Bitfocus Companion** (if you have one):
 
@@ -204,11 +204,11 @@ On the **Logo and vMix** tab, next to **Reset settings…**. For a backup or to 
 
 **The graphic in vMix does not change.** Do the folder in the program and the URL in vMix point to the same folder? Copy the address again with **Copy vMix address** and compare. Does the bottom right say "Sent"?
 
-**New features (number of guests, colours) don't show in vMix.** The template in the folder is an older version; the program says so at the bottom right. Press **Install / refresh template** and **Reload** once in vMix.
+From v1.25 the program refreshes an old template on start and the page in vMix reloads itself; with a template from v1.24 or older, do it once by hand. **New features (number of guests, colours) don't show in vMix.** The template in the folder is an older version; the program says so at the bottom right. Press **Install / refresh template** and **Reload** once in vMix.
 
 **The graphic is shifted or cut off.** Width / Height of the vMix input must match the program's resolution (3840 × 2160 or 1920 × 1080). If the size is wrong, a red warning with the input's actual size appears in the middle of the graphic; it disappears once fixed. The note only appears with the address from the program (ending in `?vmix`); to look at the template in Chrome, use **Open in browser**; no warning there. For an input from v1.14 or older, renew the address once with **Copy vMix address**.
 
-**I want to update the template.** A new program version comes with a new template. Press **Install / refresh template**; names and settings are kept. Then right-click the input in vMix once and choose **Reload**.
+**I want to update the template.** From v1.25 this happens by itself: the program refreshes the template on start and the page in vMix reloads itself. Manually: A new program version comes with a new template. Press **Install / refresh template**; names and settings are kept. Then right-click the input in vMix once and choose **Reload**.
 
 **The logo does not appear.** The file may have been moved or deleted; the program shows "File not found". Choose the logo again.
 
