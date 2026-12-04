@@ -79,7 +79,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 - Da sich die Größe der Kamerafenster ändert, fragt das Programm beim Umstellen (bzw. im Automatikmodus beim Wechsel 4 ↔ 5 Gäste): **Fensterpositionen jetzt öffnen?** Dort mit **Für vMix kopieren** die Werte holen und in vMix für jede Kamera neu einfügen.
 - Bei **Nein** bleibt unten ein oranger Hinweis stehen; Senden löscht ihn nicht. Ein Klick darauf öffnet die Fensterpositionen; mit **Für vMix kopieren** verschwindet er. Beim Laden einer Vorlage oder beim Import erscheint derselbe Hinweis.
 
-**Schriften:** eigene Schrift für Name und Funktion; **Namensgröße** skaliert die Namen, **Laufschriftgröße** die Laufschrift in der unteren Leiste (60–150 %). **Themengröße** skaliert Thema und THEMA-Label gemeinsam (60–150 %). Passen Thema und Laufschrift nicht zusammen in die untere Leiste, werden beide anteilig kleiner.
+**Schriften:** eigene Schrift für Name und Funktion; **Namensgröße** skaliert die Namen, **Laufschriftgröße** die Laufschrift in der unteren Leiste (60–150 %). **Funktionsgröße** skaliert die Funktionszeile der Bauchbinde (50–200 %); die Farbe steht links in der Farbliste. **Themengröße** skaliert Thema und THEMA-Label gemeinsam (60–150 %). Passen Thema und Laufschrift nicht zusammen in die untere Leiste, werden beide anteilig kleiner.
 
 - Schriften aus der Liste werden aus dem Internet geladen (Google Fonts) und unterstützen Umlaute und türkische Zeichen.
 - Sie können auch den Namen einer installierten Schrift eingeben (z. B. Segoe UI, Bahnschrift). Dann ist kein Internet nötig; die Schrift muss auf dem vMix-Rechner installiert sein.

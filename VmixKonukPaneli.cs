@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.23.0.0")]
+[assembly: AssemblyVersion("1.24.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -224,6 +224,7 @@ namespace Technoscope
         public string[] Kamera = Enumerable.Range(0, EnFazla).Select(i => "1920x1080").ToArray(); // vMix'teki kamera girişlerinin çözünürlüğü
         public string IsimFont = "Chakra Petch", UnvanFont = "Inter";
         public int IsimBoyutu = 100;  // %
+        public int UnvanBoyutu = 100; // %
         public int KayanBoyutu = 100; // %  (100 = 22 px yazı)
         public bool KayanGoster = true;
         // Soru kartı (kaydedilmez; sadece KartSure kalıcı)
@@ -368,7 +369,7 @@ namespace Technoscope
             for (int i = 0; i < Ayar.RenkAnahtar.Length; i++) n("renk_" + Ayar.RenkAnahtar[i], a.Renk[i]);
             for (int i = 0; i < Ayar.EnFazla; i++) n("k" + i + "kamera", a.Kamera[i]);
             n("cerceveKalinlik", a.CerceveKalinlik); n("cerceveRadius", a.CerceveRadius); n("kose", a.KoseVurgu ? 1 : 0); n("parlama", a.Parlama ? 1 : 0);
-            n("isimFont", a.IsimFont); n("unvanFont", a.UnvanFont); n("isimBoyutu", a.IsimBoyutu); n("kayanBoyutu", a.KayanBoyutu); n("kayanGoster", a.KayanGoster ? 1 : 0); n("kartSure", a.KartSure);
+            n("isimFont", a.IsimFont); n("unvanFont", a.UnvanFont); n("isimBoyutu", a.IsimBoyutu); n("unvanBoyutu", a.UnvanBoyutu); n("kayanBoyutu", a.KayanBoyutu); n("kayanGoster", a.KayanGoster ? 1 : 0); n("kartSure", a.KartSure);
             n("isimlikYeri", a.IsimlikYeri); n("gundemBoyutu", a.GundemBoyutu);
             n("kontrolAcik", a.KontrolAcik ? 1 : 0); n("kontrolAg", a.KontrolAg ? 1 : 0); n("kontrolPort", a.KontrolPort);
             n("companionBildir", a.CompanionAcik ? 1 : 0); n("companionAdres", a.CompanionAdres);
@@ -489,7 +490,7 @@ namespace Technoscope
             for (int i = 0; i < Ayar.EnFazla; i++) { int w, h; var kc = al("k" + i + "kamera", ""); a.Kamera[i] = Cikti.KameraCoz(kc, out w, out h) ? w + "x" + h : "1920x1080"; }
             a.CerceveKalinlik = sayi("cerceveKalinlik", 2, 0, 20); a.CerceveRadius = sayi("cerceveRadius", 14, 0, 80);
             a.KoseVurgu = ev("kose", true); a.Parlama = ev("parlama", true);
-            a.IsimFont = al("isimFont", "Chakra Petch").Trim(); a.UnvanFont = al("unvanFont", "Inter").Trim(); a.IsimBoyutu = sayi("isimBoyutu", 100, 50, 200);
+            a.IsimFont = al("isimFont", "Chakra Petch").Trim(); a.UnvanFont = al("unvanFont", "Inter").Trim(); a.IsimBoyutu = sayi("isimBoyutu", 100, 50, 200); a.UnvanBoyutu = sayi("unvanBoyutu", 100, 50, 200);
             a.KayanBoyutu = sayi("kayanBoyutu", 100, 60, 150); a.KayanGoster = ev("kayanGoster", true); a.KartSure = sayi("kartSure", 15, 0, 600);
             a.IsimlikYeri = sayi("isimlikYeri", 0, 0, 2); a.GundemBoyutu = sayi("gundemBoyutu", 100, 60, 150);
             a.KontrolAcik = ev("kontrolAcik", true); a.KontrolAg = ev("kontrolAg", false); a.KontrolPort = sayi("kontrolPort", 8090, 1024, 65535);
@@ -655,7 +656,7 @@ namespace Technoscope
             sb.Append(" },\n");
             sb.Append("  \"cerceve\": { \"kalinlik\": ").Append(a.CerceveKalinlik).Append(", \"radius\": ").Append(a.CerceveRadius)
               .Append(", \"kose\": ").Append(B(a.KoseVurgu)).Append(", \"parlama\": ").Append(B(a.Parlama)).Append(" },\n");
-            sb.Append("  \"isimYaziTipi\": ").Append(Js(a.IsimFont)).Append(", \"unvanYaziTipi\": ").Append(Js(a.UnvanFont)).Append(", \"isimBoyutu\": ").Append(a.IsimBoyutu).Append(",\n");
+            sb.Append("  \"isimYaziTipi\": ").Append(Js(a.IsimFont)).Append(", \"unvanYaziTipi\": ").Append(Js(a.UnvanFont)).Append(", \"isimBoyutu\": ").Append(a.IsimBoyutu).Append(", \"unvanBoyutu\": ").Append(a.UnvanBoyutu).Append(",\n");
             sb.Append("  \"dil\": ").Append(Js(Dil.Kodlar[Dil.K])).Append("\n");
             sb.Append("};\n");
             return sb.ToString();
@@ -1867,7 +1868,7 @@ namespace Technoscope
                 a.K[2].Ad = "KAMİL ÖZGEN"; a.K[2].Unvan = "Senior Broadcast Engineer";
                 a.Baslik = "YAYIN TEKNOLOJİLERİ"; a.Kayan = "ABONE OLUN • @TECHNOSCOPE_TV"; a.KayanSure = 40;
                 a.Yer = "Bad Kreuznach"; a.YerGoster = true; a.Cozunurluk = 1; a.Logo = 1;
-                a.Renk[3] = "#3b0a2a"; a.IsimFont = "Montserrat"; a.IsimBoyutu = 120;
+                a.Renk[3] = "#3b0a2a"; a.IsimFont = "Montserrat"; a.IsimBoyutu = 120; a.UnvanBoyutu = 140;
                 var js = Cikti.AyarlarJs(a, null);
                 kontrol(js.Contains("window.VMIX_CONFIG = {") && js.TrimEnd().EndsWith("};"), "ayarlar.js biçimi");
                 kontrol(js.Contains("{ \"isim\": \"Ayşe Demir\", \"unvan\": \"Ses \\\"Mühendisi\\\"\", \"goster\": true },"), "Konuk 1 yazıldı (küçük harf korunur)");
@@ -1948,7 +1949,7 @@ namespace Technoscope
                 var b = Depo.Yukle(ayarDosya);
                 kontrol(b.K[0].Ad == "DEĞİŞTİ" && b.K[0].Unvan == "Ses \"Mühendisi\"" && !b.K[1].Goster && b.K[8].Ad == "DOKUZ" && b.KayanSure == 40, "Ayar kaydet / yükle: konuklar");
                 kontrol(b.Sayi == 5 && b.Duzen == "2,3" && b.Oran == 1, "Ayar kaydet / yükle: yerleşim");
-                kontrol(b.Renk[3] == "#3B0A2A" && b.IsimFont == "Montserrat" && b.IsimBoyutu == 120 && b.Kamera[2] == "4096x2160" && b.Kamera[0] == "1920x1080"
+                kontrol(b.Renk[3] == "#3B0A2A" && b.IsimFont == "Montserrat" && b.IsimBoyutu == 120 && b.UnvanBoyutu == 140 && b.Kamera[2] == "4096x2160" && b.Kamera[0] == "1920x1080"
                     && b.CerceveKalinlik == 6 && b.CerceveRadius == 0 && !b.KoseVurgu && b.Parlama && b.Renk[9] == "#FF0000", "Ayar kaydet / yükle: görünüm, çerçeve ve kameralar");
                 kontrol(b.Liste.Count == 2 && b.Liste[0].Ad == "AYŞE DEMİR" && b.Liste[1].Ad == "A/B" && b.Liste[1].Unvan == "x|y", "Ayar kaydet / yükle: konuk listesi");
 
@@ -1974,6 +1975,7 @@ namespace Technoscope
                 int bant = sb0.IndexOf("<div class=\"bottom-bar\">"), kartYer = sb0.IndexOf("id=\"soruKart\"");
                 kontrol(bant > 0 && kartYer > bant && sb0.Contains("kart-acik") && sb0.Contains("--topic-scale") && sb0.Contains("kj-card.icerde"), "Şablon: soru kartı alt bantta, gündem boyutu, isimlik içeride");
                 kontrol(Cikti.AyarlarJs(new Ayar { GundemBoyutu = 140 }, null).Contains("\"gundemBoyutu\": 140"), "Gündem boyutu şablona gider");
+                kontrol(Cikti.AyarlarJs(new Ayar { UnvanBoyutu = 150 }, null).Contains("\"unvanBoyutu\": 150") && Cikti.Sablon().Contains("--title-scale"), "Unvan boyutu şablona gider");
                 try
                 {
                     string gelenYol = null, gelenAd = null;
@@ -2261,7 +2263,7 @@ namespace Technoscope
         int yorumSurum = -1;
         readonly ToolTip ipucu = new ToolTip();
         ComboBox cmbIsimlik, cmbHazir;
-        NumericUpDown nudGundemBoyut;
+        NumericUpDown nudGundemBoyut, nudUnvanBoyut;
         bool sonIcerde;
         // İsimlik yeri değişince: "vMix'e kopyala"ya basılana kadar alt satırda kalan turuncu uyarı
         bool konumUyarisi;
@@ -2414,6 +2416,7 @@ namespace Technoscope
             nudBoyut.ValueChanged += degis;
             nudKayanBoyut.ValueChanged += degis;
             nudGundemBoyut.ValueChanged += degis;
+            nudUnvanBoyut.ValueChanged += degis;
             cmbIsimlik.SelectedIndexChanged += (o, e) => { if (yukleniyor) return; A.IsimlikYeri = cmbIsimlik.SelectedIndex; onizleme.Invalidate(); IsimlikKontrol(); Degisti(); };
             chkKayan.CheckedChanged += degis;
             nudKalinlik.ValueChanged += (o, e) => { onizleme.Invalidate(); Degisti(); };
@@ -2783,7 +2786,12 @@ namespace Technoscope
             p.Controls.Add(Gri("%", x + 480, 110));
             p.Controls.Add(new Label { Text = Dil.T("Gündem boyutu", "Topic size", "Themengröße"), Location = new Point(x, 142), AutoSize = true });
             nudGundemBoyut = new NumericUpDown { Location = new Point(x + 150, 138), Size = new Size(64, 26), Minimum = 60, Maximum = 150, Increment = 10, Value = 100 };
-            p.Controls.Add(Gri("%  " + Dil.T("(başlık ve GÜNDEM etiketi)", "(topic and TOPIC label)", "(Thema und THEMA-Label)"), x + 220, 142));
+            p.Controls.Add(Gri("%", x + 220, 142));
+            p.Controls.Add(new Label { Text = Dil.T("Unvan boyutu", "Title size", "Funktionsgröße"), Location = new Point(x + 262, 142), AutoSize = true });
+            nudUnvanBoyut = new NumericUpDown { Location = new Point(x + 410, 138), Size = new Size(64, 26), Minimum = 50, Maximum = 200, Increment = 5, Value = 100 };
+            p.Controls.Add(Gri("%", x + 480, 142));
+            p.Controls.Add(nudUnvanBoyut);
+            ipucu.SetToolTip(nudUnvanBoyut, Dil.T("İsimlikteki unvan yazısının boyutu. Rengi: soldaki \"Unvan yazısı\".", "Size of the title line in the name strap. Colour: \"Title text\" on the left.", "Größe der Funktionszeile. Farbe: links."));
             ipucu.SetToolTip(nudGundemBoyut, Dil.T("Gündem başlığı ile kayan yazı birlikte banda sığmazsa ikisi de orantılı küçülür.", "If topic and ticker don't fit the bar together, both shrink proportionally.", "Passen Thema und Laufschrift nicht zusammen in die Leiste, werden beide anteilig kleiner."));
             p.Controls.AddRange(new Control[] { nudKayanBoyut, nudGundemBoyut });
             p.Controls.Add(new Label
@@ -3675,7 +3683,7 @@ namespace Technoscope
             txtUst.Text = A.UstEtiket; chkUst.Checked = A.UstGoster; txtCanli.Text = A.CanliEtiketi; chkCanli.Checked = A.CanliGoster;
             chkSaat.Checked = A.SaatGoster; txtYer.Text = A.Yer; chkYer.Checked = A.YerGoster;
             for (int i = 0; i < txtRenk.Length; i++) { txtRenk[i].Text = A.Renk[i]; btnRenk[i].BackColor = ColorTranslator.FromHtml(A.Renk[i]); }
-            cmbIsimFont.Text = A.IsimFont; cmbUnvanFont.Text = A.UnvanFont; nudBoyut.Value = Math.Max(50, Math.Min(200, A.IsimBoyutu));
+            cmbIsimFont.Text = A.IsimFont; cmbUnvanFont.Text = A.UnvanFont; nudBoyut.Value = Math.Max(50, Math.Min(200, A.IsimBoyutu)); nudUnvanBoyut.Value = Math.Max(50, Math.Min(200, A.UnvanBoyutu));
             nudKalinlik.Value = A.CerceveKalinlik; nudRadius.Value = A.CerceveRadius; chkKose.Checked = A.KoseVurgu; chkParlama.Checked = A.Parlama;
             cmbLogo.SelectedIndex = A.Logo; cmbSekil.SelectedIndex = A.OzelSekil; cmbCoz.SelectedIndex = A.Cozunurluk;
             chkOto.Checked = A.Otomatik;
@@ -3706,7 +3714,7 @@ namespace Technoscope
             A.UstEtiket = txtUst.Text.Trim(); A.UstGoster = chkUst.Checked; A.CanliEtiketi = txtCanli.Text.Trim(); A.CanliGoster = chkCanli.Checked;
             A.SaatGoster = chkSaat.Checked; A.Yer = txtYer.Text.Trim(); A.YerGoster = chkYer.Checked;
             for (int i = 0; i < txtRenk.Length; i++) A.Renk[i] = Cikti.Hex(txtRenk[i].Text, A.Renk[i]);
-            A.IsimFont = cmbIsimFont.Text.Trim(); A.UnvanFont = cmbUnvanFont.Text.Trim(); A.IsimBoyutu = (int)nudBoyut.Value;
+            A.IsimFont = cmbIsimFont.Text.Trim(); A.UnvanFont = cmbUnvanFont.Text.Trim(); A.IsimBoyutu = (int)nudBoyut.Value; A.UnvanBoyutu = (int)nudUnvanBoyut.Value;
             A.CerceveKalinlik = (int)nudKalinlik.Value; A.CerceveRadius = (int)nudRadius.Value; A.KoseVurgu = chkKose.Checked; A.Parlama = chkParlama.Checked;
             A.Logo = Math.Max(0, cmbLogo.SelectedIndex); A.OzelSekil = Math.Max(0, cmbSekil.SelectedIndex); A.Cozunurluk = Math.Max(0, cmbCoz.SelectedIndex);
             A.Otomatik = chkOto.Checked;

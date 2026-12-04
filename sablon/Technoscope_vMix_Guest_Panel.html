@@ -33,6 +33,7 @@
     --font-name: 'Chakra Petch', sans-serif;
     --font-title: 'Inter', sans-serif;
     --name-scale: 1;
+    --title-scale: 1;
     --ticker-scale: 1;
     --topic-scale: 1;
     --kh: 88px;
@@ -258,7 +259,7 @@
   .kj-title {
     margin-top: calc(var(--kh) * 0.045);
     font-family: var(--font-title);
-    font-size: calc(var(--kh) * 0.18);
+    font-size: calc(var(--kh) * 0.18 * var(--title-scale));
     font-weight: 600;
     letter-spacing: 0.5px;
     color: var(--title-color);
@@ -562,7 +563,7 @@
       isim: "#FFFFFF", unvan: "#00F0FF", kayan: "#9EC5E8", canli: "#FF2A4B", pencere: "#00A8FF"
     },
     cerceve: { kalinlik: 2, radius: 14, kose: true, parlama: true },
-    isimYaziTipi: "Chakra Petch", unvanYaziTipi: "Inter", isimBoyutu: 100,
+    isimYaziTipi: "Chakra Petch", unvanYaziTipi: "Inter", isimBoyutu: 100, unvanBoyutu: 100,
     dil: "tr"
   };
 
@@ -716,6 +717,7 @@
     degisken("--font-name", fontAdi(cfg.isimYaziTipi, "'Chakra Petch', sans-serif"));
     degisken("--font-title", fontAdi(cfg.unvanYaziTipi, "'Inter', sans-serif"));
     degisken("--name-scale", Math.max(0.5, Math.min(2, (Number(cfg.isimBoyutu) || 100) / 100)));
+    degisken("--title-scale", Math.max(0.5, Math.min(2, (Number(cfg.unvanBoyutu) || 100) / 100)));
     // Gündem başlığı + kayan yazı alt banda (112 px) sığmazsa ikisi de orantılı küçülür
     var gs = Math.max(0.6, Math.min(1.5, (Number(cfg.gundemBoyutu) || 100) / 100));
     var ts = Math.max(0.6, Math.min(1.5, (Number(cfg.kayanBoyutu) || 100) / 100));

@@ -79,7 +79,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 - Because the camera windows change size, the program asks when you change this (or, in automatic mode, go from 4 to 5 guests): **Open the window positions now?** Use **Copy for vMix** there and paste the values into vMix again for each camera.
 - If you answer **No**, an orange note stays in the bottom line; sending to air does not clear it. Click it to open the window positions; it disappears when you press **Copy for vMix**. Loading a preset or importing settings shows the same note.
 
-**Fonts:** separate fonts for name and title; **Name size** scales the names, **Ticker size** the ticker in the bottom bar (60–150 %). **Topic size** scales the topic and the TOPIC label together (60–150 %). If topic and ticker don't fit the bottom bar together, both shrink proportionally.
+**Fonts:** separate fonts for name and title; **Name size** scales the names, **Ticker size** the ticker in the bottom bar (60–150 %). **Title size** scales the title line in the name strap (50–200 %); its colour is in the colour list on the left. **Topic size** scales the topic and the TOPIC label together (60–150 %). If topic and ticker don't fit the bottom bar together, both shrink proportionally.
 
 - Fonts in the list are loaded from the internet (Google Fonts) and support Turkish and German characters.
 - You can also type the name of an installed font (e.g. Segoe UI, Bahnschrift). No internet needed then; the font must be installed on the vMix computer.

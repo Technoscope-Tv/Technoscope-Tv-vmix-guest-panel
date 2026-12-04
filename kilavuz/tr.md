@@ -79,7 +79,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 - Kamera pencerelerinin boyutu değiştiği için seçimi (ya da otomatik modda konuk sayısını 4 ↔ 5) değiştirince program sorar: **Pencere konumlarını şimdi açayım mı?** Açılan pencerede **vMix'e kopyala** ile değerleri alıp vMix'te her kameraya yeniden yapıştırın.
 - **Sonra** derseniz alt satırda turuncu bir uyarı kalır; yayına göndermek onu silmez. Uyarıya tıklayınca Pencere konumları açılır; **vMix'e kopyala**'ya basınca uyarı kalkar. Hazır ayar yükleyince ya da ayarları içe aktarınca da aynı uyarı çıkar.
 
-**Yazı tipleri:** isim ve unvan için ayrı yazı tipi seçilir; **İsim boyutu** ile isim, **Kayan yazı boyutu** ile alt banttaki kayan yazı büyütülüp küçültülür (60–150 %). **Gündem boyutu** gündem başlığını ve GÜNDEM etiketini birlikte büyütür ya da küçültür (60–150 %). Gündem ve kayan yazı birlikte alt banda sığmazsa ikisi de orantılı küçülür.
+**Yazı tipleri:** isim ve unvan için ayrı yazı tipi seçilir; **İsim boyutu** ile isim, **Kayan yazı boyutu** ile alt banttaki kayan yazı büyütülüp küçültülür (60–150 %). **Unvan boyutu** isimlikteki unvan satırını büyütür ya da küçültür (50–200 %); rengi soldaki renk listesinden değişir. **Gündem boyutu** gündem başlığını ve GÜNDEM etiketini birlikte büyütür ya da küçültür (60–150 %). Gündem ve kayan yazı birlikte alt banda sığmazsa ikisi de orantılı küçülür.
 
 - Listedeki yazı tipleri internetten (Google Fonts) yüklenir ve Türkçe karakterleri destekler.
 - Bilgisayarda kurulu bir yazı tipinin adını da yazabilirsiniz (örn. Segoe UI, Bahnschrift). O zaman internet gerekmez; yazı tipi vMix'in çalıştığı bilgisayarda kurulu olmalı.
