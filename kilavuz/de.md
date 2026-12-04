@@ -92,6 +92,8 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 
 **Einstellungen zurücksetzen…** (Reiter Logo und vMix) setzt das Programm auf den Erststart zurück: Gästenamen und -liste, Sendungsangaben, Farben, Logo, Vorlagenordner, YouTube-Link, API-Schlüssel, Kommentare und Vorlagen werden gelöscht. Vorher sichern mit [Exportieren…](#yedek). Sprache und Thema bleiben. Vor der Weitergabe des Programms oder vor einer Bildschirmaufnahme verwenden.
 
+**Hintergrund** (rechts im Reiter Logo und vMix): **transparent** (Standard; vMix zeigt die Eingänge darunter), **einfarbig**, **zweifarbiger Verlauf** oder **Bild**. Farbfeld anklicken oder Farbcode eingeben; ein Klick auf eine Farbe darunter setzt Farbe 1 (**Umschalt + Klick**: Verlaufsfarbe 2). Das Bild wird als `arka_plan` in den Vorlagenordner kopiert und füllt den Bildschirm. Kameras liegen in vMix über der Grafik und sind nicht betroffen; ein eigener Hintergrund-Eingang ist nicht nötig. Der Hintergrund gehört zu den Vorlagen; beim Export wird das Bild eingebettet.
+
 ## YouTube-Kommentare {#yorumlar}
 
 ![YouTube-Kommentare](../ekran/yorumlar-de.png)

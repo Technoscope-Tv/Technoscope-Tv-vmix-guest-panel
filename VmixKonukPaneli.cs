@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.25.0.0")]
+[assembly: AssemblyVersion("1.26.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -226,6 +226,8 @@ namespace Technoscope
         public int IsimBoyutu = 100;  // %
         public int UnvanBoyutu = 100; // %
         public int UnvanYeri;          // 0 ismin altında, 1 ismin sağında
+        public int ArkaPlan;           // 0 şeffaf, 1 düz renk, 2 iki renkli geçiş, 3 resim
+        public string ArkaRenk1 = "#0B1424", ArkaRenk2 = "#1E4A8A", ArkaResim = "";
         public int KayanBoyutu = 100; // %  (100 = 22 px yazı)
         public bool KayanGoster = true;
         // Soru kartı (kaydedilmez; sadece KartSure kalıcı)
@@ -353,6 +355,7 @@ namespace Technoscope
     static class Depo
     {
         public const string AktarimBasligi = "TECHNOSCOPE-VMIX-GUEST-PANEL";
+        static readonly string[] ResimAnahtarlari = { "ozelLogo", "arkaResim" };   // dışa aktarırken dosyanın içine gömülen resimler
         static string Tek(string s) { return (s ?? "").Replace("\r", " ").Replace("\n", " "); }
         static string Ad(string s) { return Tek(s).Replace("|", "/").Trim(); }
 
@@ -370,7 +373,7 @@ namespace Technoscope
             for (int i = 0; i < Ayar.RenkAnahtar.Length; i++) n("renk_" + Ayar.RenkAnahtar[i], a.Renk[i]);
             for (int i = 0; i < Ayar.EnFazla; i++) n("k" + i + "kamera", a.Kamera[i]);
             n("cerceveKalinlik", a.CerceveKalinlik); n("cerceveRadius", a.CerceveRadius); n("kose", a.KoseVurgu ? 1 : 0); n("parlama", a.Parlama ? 1 : 0);
-            n("isimFont", a.IsimFont); n("unvanFont", a.UnvanFont); n("isimBoyutu", a.IsimBoyutu); n("unvanBoyutu", a.UnvanBoyutu); n("unvanYeri", a.UnvanYeri); n("kayanBoyutu", a.KayanBoyutu); n("kayanGoster", a.KayanGoster ? 1 : 0); n("kartSure", a.KartSure);
+            n("isimFont", a.IsimFont); n("unvanFont", a.UnvanFont); n("isimBoyutu", a.IsimBoyutu); n("unvanBoyutu", a.UnvanBoyutu); n("unvanYeri", a.UnvanYeri); n("arkaPlan", a.ArkaPlan); n("arkaRenk1", a.ArkaRenk1); n("arkaRenk2", a.ArkaRenk2); n("arkaResim", a.ArkaResim); n("kayanBoyutu", a.KayanBoyutu); n("kayanGoster", a.KayanGoster ? 1 : 0); n("kartSure", a.KartSure);
             n("isimlikYeri", a.IsimlikYeri); n("gundemBoyutu", a.GundemBoyutu);
             n("kontrolAcik", a.KontrolAcik ? 1 : 0); n("kontrolAg", a.KontrolAg ? 1 : 0); n("kontrolPort", a.KontrolPort);
             n("companionBildir", a.CompanionAcik ? 1 : 0); n("companionAdres", a.CompanionAdres);
@@ -492,6 +495,7 @@ namespace Technoscope
             a.CerceveKalinlik = sayi("cerceveKalinlik", 2, 0, 20); a.CerceveRadius = sayi("cerceveRadius", 14, 0, 80);
             a.KoseVurgu = ev("kose", true); a.Parlama = ev("parlama", true);
             a.IsimFont = al("isimFont", "Chakra Petch").Trim(); a.UnvanFont = al("unvanFont", "Inter").Trim(); a.IsimBoyutu = sayi("isimBoyutu", 100, 50, 200); a.UnvanBoyutu = sayi("unvanBoyutu", 100, 50, 200); a.UnvanYeri = sayi("unvanYeri", 0, 0, 1);
+            a.ArkaPlan = sayi("arkaPlan", 0, 0, 3); a.ArkaRenk1 = Cikti.Hex(al("arkaRenk1", ""), "#0B1424"); a.ArkaRenk2 = Cikti.Hex(al("arkaRenk2", ""), "#1E4A8A"); a.ArkaResim = al("arkaResim", "");
             a.KayanBoyutu = sayi("kayanBoyutu", 100, 60, 150); a.KayanGoster = ev("kayanGoster", true); a.KartSure = sayi("kartSure", 15, 0, 600);
             a.IsimlikYeri = sayi("isimlikYeri", 0, 0, 2); a.GundemBoyutu = sayi("gundemBoyutu", 100, 60, 150);
             a.KontrolAcik = ev("kontrolAcik", true); a.KontrolAg = ev("kontrolAg", false); a.KontrolPort = sayi("kontrolPort", 8090, 1024, 65535);
@@ -511,7 +515,8 @@ namespace Technoscope
                 l.Add(!anahtarDahil && s.StartsWith("N|ytAnahtar|") ? "N|ytAnahtar|" : s);
             var logolar = new List<string>();
             if (!string.IsNullOrEmpty(a.OzelLogo)) logolar.Add(a.OzelLogo);
-            foreach (var h in a.Hazirlar) { string y; if (h.D.TryGetValue("ozelLogo", out y) && y != "") logolar.Add(y); }
+            if (!string.IsNullOrEmpty(a.ArkaResim)) logolar.Add(a.ArkaResim);
+            foreach (var h in a.Hazirlar) foreach (var rk in ResimAnahtarlari) { string y; if (h.D.TryGetValue(rk, out y) && y != "") logolar.Add(y); }
             foreach (var yol in logolar.Distinct(StringComparer.OrdinalIgnoreCase))
                 try
                 {
@@ -548,11 +553,13 @@ namespace Technoscope
             var a = Coz(digerleri);
             string yol;
             if (a.OzelLogo != "" && yeni.TryGetValue(a.OzelLogo, out yol)) a.OzelLogo = yol;
+            if (a.ArkaResim != "" && yeni.TryGetValue(a.ArkaResim, out yol)) a.ArkaResim = yol;
             foreach (var h in a.Hazirlar)
-            {
-                string eski;
-                if (h.D.TryGetValue("ozelLogo", out eski) && eski != "" && yeni.TryGetValue(eski, out yol)) h.D["ozelLogo"] = yol;
-            }
+                foreach (var rk in ResimAnahtarlari)
+                {
+                    string eski;
+                    if (h.D.TryGetValue(rk, out eski) && eski != "" && yeni.TryGetValue(eski, out yol)) h.D[rk] = yol;
+                }
             return a;
         }
     }
@@ -614,7 +621,29 @@ namespace Technoscope
         static string B(bool b) { return b ? "true" : "false"; }
         static string D(double d) { return d.ToString("0.##", Inv); }
 
-        public static string AyarlarJs(Ayar a, string ozelLogoAdresi)
+        // Arka plan resmini şablon klasörüne arka_plan.<uzantı> olarak kopyalar (logo gibi)
+        static string ArkaKopyala(Ayar a, string klasor)
+        {
+            if (a.ArkaPlan != 3 || string.IsNullOrEmpty(a.ArkaResim) || !File.Exists(a.ArkaResim)) return null;
+            string uzanti = Path.GetExtension(a.ArkaResim).ToLowerInvariant();
+            if (uzanti != ".png" && uzanti != ".jpg" && uzanti != ".jpeg" && uzanti != ".webp" && uzanti != ".gif") uzanti = ".jpg";
+            string ad = "arka_plan" + uzanti, hedef = Path.Combine(klasor, ad);
+            var kaynak = new FileInfo(a.ArkaResim);
+            if (!string.Equals(Path.GetFullPath(a.ArkaResim), Path.GetFullPath(hedef), StringComparison.OrdinalIgnoreCase))
+            {
+                var h = new FileInfo(hedef);
+                if (!h.Exists || h.Length != kaynak.Length || h.LastWriteTimeUtc != kaynak.LastWriteTimeUtc)
+                {
+                    File.Copy(a.ArkaResim, hedef, true);
+                    File.SetLastWriteTimeUtc(hedef, kaynak.LastWriteTimeUtc);
+                }
+            }
+            return ad + "?v=" + kaynak.LastWriteTimeUtc.Ticks.ToString(Inv) + "-" + kaynak.Length;
+        }
+
+        public static string AyarlarJs(Ayar a, string ozelLogoAdresi) { return AyarlarJs(a, ozelLogoAdresi, null); }
+
+        public static string AyarlarJs(Ayar a, string ozelLogoAdresi, string arkaResimAdresi)
         {
             var sb = new StringBuilder();
             sb.Append("// Technoscope vMix Guest Panel tarafından yazıldı · ").Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")).Append("\n");
@@ -662,6 +691,8 @@ namespace Technoscope
               .Append(", \"kose\": ").Append(B(a.KoseVurgu)).Append(", \"parlama\": ").Append(B(a.Parlama)).Append(" },\n");
             sb.Append("  \"isimYaziTipi\": ").Append(Js(a.IsimFont)).Append(", \"unvanYaziTipi\": ").Append(Js(a.UnvanFont)).Append(", \"isimBoyutu\": ").Append(a.IsimBoyutu).Append(", \"unvanBoyutu\": ").Append(a.UnvanBoyutu).Append(", \"unvanYeri\": ").Append(Js(a.UnvanYeri == 1 ? "sag" : "alt")).Append(",\n");
             sb.Append("  \"sablonSurum\": ").Append(Js(SablonSurum)).Append(",\n");
+            sb.Append("  \"arkaPlan\": { \"tur\": ").Append(Js(a.ArkaPlan == 1 ? "renk" : a.ArkaPlan == 2 ? "gecis" : a.ArkaPlan == 3 && arkaResimAdresi != null ? "resim" : "seffaf"))
+              .Append(", \"renk1\": ").Append(Js(a.ArkaRenk1)).Append(", \"renk2\": ").Append(Js(a.ArkaRenk2)).Append(", \"resim\": ").Append(Js(arkaResimAdresi ?? "")).Append(" },\n");
             sb.Append("  \"dil\": ").Append(Js(Dil.Kodlar[Dil.K])).Append("\n");
             sb.Append("};\n");
             return sb.ToString();
@@ -737,7 +768,7 @@ namespace Technoscope
         {
             string klasor = a.Klasor;
             if (!Kurulu(klasor)) SablonKur(klasor);
-            GuvenliYaz(Path.Combine(klasor, AyarAdi), AyarlarJs(a, LogoKopyala(a, klasor)));
+            GuvenliYaz(Path.Combine(klasor, AyarAdi), AyarlarJs(a, LogoKopyala(a, klasor), ArkaKopyala(a, klasor)));
         }
 
         public static string Url(string klasor)
@@ -1983,6 +2014,20 @@ namespace Technoscope
                 kontrol(Cikti.AyarlarJs(new Ayar { UnvanBoyutu = 150 }, null).Contains("\"unvanBoyutu\": 150") && Cikti.Sablon().Contains("--title-scale"), "Unvan boyutu şablona gider");
                 string ss = Cikti.Sablon(), sj = Cikti.AyarlarJs(new Ayar { UnvanYeri = 1 }, null);
                 kontrol(ss.Contains("var SABLON_SURUM = \"" + Cikti.SablonSurum + "\"") && !ss.Contains("__SABLON_SURUM__") && sj.Contains("\"sablonSurum\": \"" + Cikti.SablonSurum + "\"") && ss.Contains("function surumKontrol"), "Şablon sürümü: yeni şablon gelince kendini yeniler");
+                // ---- Arka plan ----
+                kontrol(Cikti.AyarlarJs(new Ayar(), null).Contains("\"tur\": \"seffaf\"") && Cikti.AyarlarJs(new Ayar { ArkaPlan = 1, ArkaRenk1 = "#B71C1C" }, null).Contains("\"tur\": \"renk\", \"renk1\": \"#B71C1C\"")
+                    && Cikti.AyarlarJs(new Ayar { ArkaPlan = 2 }, null).Contains("\"tur\": \"gecis\"") && Cikti.AyarlarJs(new Ayar { ArkaPlan = 3, ArkaResim = "yok.jpg" }, null).Contains("\"tur\": \"seffaf\"")
+                    && ss.Contains("id=\"arkaPlan\""), "Arka plan şablona gider (resim yoksa şeffaf)");
+                string apk = Path.Combine(tmp, "arka-klasor"); Directory.CreateDirectory(apk);
+                string apr = Path.Combine(tmp, "kaynak", "studyo.jpg");
+                using (var bmp = new Bitmap(8, 4)) bmp.Save(apr, System.Drawing.Imaging.ImageFormat.Jpeg);
+                Cikti.Yaz(new Ayar { Klasor = apk, ArkaPlan = 3, ArkaResim = apr });
+                kontrol(File.Exists(Path.Combine(apk, "arka_plan.jpg")) && File.ReadAllText(Path.Combine(apk, Cikti.AyarAdi)).Contains("\"resim\": \"arka_plan.jpg?v="), "Arka plan resmi şablon klasörüne kopyalanır");
+                var apa = new Ayar { ArkaPlan = 3, ArkaResim = apr, ArkaRenk2 = "#112233" };
+                Depo.Kaydet(ayarDosya, apa); var apb = Depo.Yukle(ayarDosya);
+                var apd = Depo.DisaAktar(apa, false); var api = Depo.IceAktar(apd.ToArray(), Path.Combine(tmp, "Logolar2"));
+                kontrol(apb.ArkaPlan == 3 && apb.ArkaResim == apr && apb.ArkaRenk2 == "#112233" && apd.Any(x => x.StartsWith("G|" + apr + "|")) && api != null && api.ArkaResim == Path.Combine(tmp, "Logolar2", "studyo.jpg") && File.Exists(api.ArkaResim),
+                    "Arka plan: kaydet / yükle, dışa aktarırken resim gömülür");
                 kontrol(sj.Contains("\"unvanYeri\": \"sag\"") && ss.Contains(".kj-card.unvan-sag") && Cikti.AyarlarJs(new Ayar(), null).Contains("\"unvanYeri\": \"alt\""), "Unvan yeri şablona gider");
                 try
                 {
@@ -2273,7 +2318,10 @@ namespace Technoscope
         readonly ToolTip ipucu = new ToolTip();
         ComboBox cmbIsimlik, cmbHazir;
         NumericUpDown nudGundemBoyut, nudUnvanBoyut;
-        ComboBox cmbUnvanYeri;
+        ComboBox cmbUnvanYeri, cmbArka;
+        TextBox txtArka1, txtArka2;
+        Button btnArka1, btnArka2, btnArkaResim;
+        Label lblArka;
         bool sonIcerde;
         // İsimlik yeri değişince: "vMix'e kopyala"ya basılana kadar alt satırda kalan turuncu uyarı
         bool konumUyarisi;
@@ -2436,6 +2484,9 @@ namespace Technoscope
             nudGundemBoyut.ValueChanged += degis;
             nudUnvanBoyut.ValueChanged += degis;
             cmbUnvanYeri.SelectedIndexChanged += degis;
+            cmbArka.SelectedIndexChanged += (o, e) => { ArkaDurumu(); if (!yukleniyor && cmbArka.SelectedIndex == 3 && (A.ArkaResim == "" || !File.Exists(A.ArkaResim))) ArkaResimSec(); degis(o, e); };
+            txtArka1.TextChanged += (o, e) => { ArkaDurumu(); degis(o, e); };
+            txtArka2.TextChanged += (o, e) => { ArkaDurumu(); degis(o, e); };
             cmbIsimlik.SelectedIndexChanged += (o, e) => { if (yukleniyor) return; A.IsimlikYeri = cmbIsimlik.SelectedIndex; onizleme.Invalidate(); IsimlikKontrol(); Degisti(); };
             chkKayan.CheckedChanged += degis;
             nudKalinlik.ValueChanged += (o, e) => { onizleme.Invalidate(); Degisti(); };
@@ -2855,6 +2906,46 @@ namespace Technoscope
             else txtRenk[i].ForeColor = Tema.Kirmizi;
         }
 
+        // ---- Arka plan ----
+        void ArkaDurumu()
+        {
+            if (cmbArka == null) return;
+            int t = Math.Max(0, cmbArka.SelectedIndex);
+            Func<string, Color> renk = h => { try { return ColorTranslator.FromHtml(Cikti.Hex(h, "#000000")); } catch { return Color.Black; } };
+            btnArka1.BackColor = renk(txtArka1.Text); btnArka2.BackColor = renk(txtArka2.Text);
+            btnArka1.Enabled = txtArka1.Enabled = t == 1 || t == 2;
+            btnArka2.Enabled = txtArka2.Enabled = t == 2;
+            txtArka1.ForeColor = Cikti.Hex(txtArka1.Text, "") == "" ? Color.Red : Tema.Metin;
+            txtArka2.ForeColor = Cikti.Hex(txtArka2.Text, "") == "" ? Color.Red : Tema.Metin;
+            lblArka.Text = t == 3 ? (A.ArkaResim != "" ? "🖼 " + Path.GetFileName(A.ArkaResim) + (File.Exists(A.ArkaResim) ? "" : Dil.T("  (dosya bulunamadı)", "  (file not found)", "  (Datei nicht gefunden)")) : Dil.T("Resim seçilmedi", "No image chosen", "Kein Bild gewählt"))
+                : t == 0 ? Dil.T("Hazır renge tıklayınca düz renge geçer (Shift + tık: geçişin 2. rengi).", "Click a swatch for a solid colour (Shift + click: gradient colour 2).", "Farbfeld anklicken für Einfarbig (Umschalt + Klick: Verlaufsfarbe 2).")
+                : Dil.T("Kameralar grafiğin üstünde olduğu için arka plan onları etkilemez.", "Cameras sit above the graphic, so the background doesn't affect them.", "Kameras liegen über der Grafik; der Hintergrund stört sie nicht.");
+        }
+
+        void ArkaRenkSec(TextBox t)
+        {
+            using (var d = new ColorDialog { FullOpen = true, AnyColor = true })
+            {
+                try { d.Color = ColorTranslator.FromHtml(Cikti.Hex(t.Text, "#000000")); } catch { }
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                t.Text = string.Format("#{0:X2}{1:X2}{2:X2}", d.Color.R, d.Color.G, d.Color.B);
+            }
+        }
+
+        void ArkaResimSec()
+        {
+            using (var d = new OpenFileDialog { Title = Dil.T("Arka plan resmi seç", "Choose background image", "Hintergrundbild wählen"), Filter = Dil.T("Resimler", "Images", "Bilder") + " (*.png;*.jpg;*.jpeg;*.webp;*.gif)|*.png;*.jpg;*.jpeg;*.webp;*.gif" })
+            {
+                if (!string.IsNullOrEmpty(A.ArkaResim)) try { d.InitialDirectory = Path.GetDirectoryName(A.ArkaResim); } catch { }
+                if (d.ShowDialog(this) != DialogResult.OK) { ArkaDurumu(); return; }
+                A.ArkaResim = d.FileName;
+                if (cmbArka.SelectedIndex != 3) cmbArka.SelectedIndex = 3;
+                ArkaDurumu();
+                Kaydet();
+                Degisti();
+            }
+        }
+
         void RenkSec(int i)
         {
             using (var d = new ColorDialog { FullOpen = true, AnyColor = true })
@@ -3013,7 +3104,7 @@ namespace Technoscope
         // Kontrol panelinin her saniye okuduğu durum (Companion'ın eski "durum" alanları da korunur)
         internal static string DurumJson(Ayar a, bool kartAcik, int yorumSayisi)
         {
-            var sb = new StringBuilder("{\"konukSayisi\":").Append(a.Sayi)
+            var sb = new StringBuilder("{\"surum\":").Append(Cikti.Js(Cikti.SablonSurum)).Append(",\"konukSayisi\":").Append(a.Sayi)
                 .Append(",\"canli\":").Append(a.CanliGoster ? "true" : "false").Append(",\"kayan\":").Append(a.KayanGoster ? "true" : "false")
                 .Append(",\"yorumlar\":").Append(a.YorumGoster ? "true" : "false").Append(",\"kart\":").Append(kartAcik ? "true" : "false")
                 .Append(",\"onayliYorum\":").Append(yorumSayisi)
@@ -3584,6 +3675,41 @@ namespace Technoscope
             lblLogo = new Label { Location = new Point(12, 112), Size = new Size(400, 20), ForeColor = Tema.Ikincil, AutoEllipsis = true, Tag = "sabit" };
             p.Controls.AddRange(new Control[] { cmbLogo, btnLogoSec, cmbSekil, lblLogo });
 
+            // ---- Arka plan: şeffaf / düz renk / iki renkli geçiş / resim ----
+            int ax = 480;
+            p.Controls.Add(new Label { Text = Dil.T("Arka plan", "Background", "Hintergrund"), Location = new Point(ax, 12), AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f) });
+            cmbArka = new ComboBox { Location = new Point(ax, 40), Size = new Size(260, 26), DropDownStyle = ComboBoxStyle.DropDownList };
+            cmbArka.Items.AddRange(new object[] { Dil.T("Şeffaf (vMix'te altındakiler görünür)", "Transparent (vMix shows what's below)", "Transparent (vMix zeigt Darunterliegendes)"), Dil.T("Düz renk", "Solid colour", "Einfarbig"), Dil.T("İki renkli geçiş", "Two-colour gradient", "Zweifarbiger Verlauf"), Dil.T("Resim", "Image", "Bild") });
+            btnArka1 = new Button { Location = new Point(ax, 74), Size = new Size(30, 26), FlatStyle = FlatStyle.Flat, Tag = "sabit" };
+            txtArka1 = new TextBox { Location = new Point(ax + 34, 74), Size = new Size(84, 26), Font = new Font("Consolas", 9.5f) };
+            btnArka2 = new Button { Location = new Point(ax + 130, 74), Size = new Size(30, 26), FlatStyle = FlatStyle.Flat, Tag = "sabit" };
+            txtArka2 = new TextBox { Location = new Point(ax + 164, 74), Size = new Size(84, 26), Font = new Font("Consolas", 9.5f) };
+            btnArkaResim = new Button { Text = Dil.T("Resim seç…", "Choose image…", "Bild wählen…"), Location = new Point(ax + 262, 72), Size = new Size(130, 30), FlatStyle = FlatStyle.System };
+            ipucu.SetToolTip(btnArka1, Dil.T("1. renk (tıkla: seç)", "Colour 1 (click to pick)", "Farbe 1 (Klick: wählen)"));
+            ipucu.SetToolTip(btnArka2, Dil.T("2. renk, geçiş için (tıkla: seç)", "Colour 2, for the gradient (click to pick)", "Farbe 2, für den Verlauf (Klick: wählen)"));
+            btnArka1.Click += (o, e) => ArkaRenkSec(txtArka1);
+            btnArka2.Click += (o, e) => ArkaRenkSec(txtArka2);
+            btnArkaResim.Click += (o, e) => ArkaResimSec();
+            p.Controls.AddRange(new Control[] { cmbArka, btnArka1, txtArka1, btnArka2, txtArka2, btnArkaResim });
+            // Hazır renkler: tık = 1. renk, Shift + tık = 2. renk
+            var hazirRenk = new[] { "#000000", "#0B1424", "#0D2A5C", "#1565C0", "#00838F", "#1B5E20", "#B71C1C", "#F9A825", "#4A148C", "#263238", "#FFFFFF" };
+            for (int i = 0; i < hazirRenk.Length; i++)
+            {
+                string hr = hazirRenk[i];
+                var b = new Button { Location = new Point(ax + i * 28, 108), Size = new Size(24, 22), FlatStyle = FlatStyle.Flat, BackColor = ColorTranslator.FromHtml(hr), Tag = "sabit", TabStop = false, Cursor = Cursors.Hand };
+                b.FlatAppearance.BorderColor = Color.FromArgb(120, 130, 145);
+                ipucu.SetToolTip(b, hr + Dil.T("  ·  Shift + tık: 2. renk", "  ·  Shift + click: colour 2", "  ·  Umschalt + Klick: Farbe 2"));
+                b.Click += (o, e) =>
+                {
+                    bool ikinci = (ModifierKeys & Keys.Shift) != 0;
+                    (ikinci ? txtArka2 : txtArka1).Text = hr;
+                    if (cmbArka.SelectedIndex == 0 || cmbArka.SelectedIndex == 3) cmbArka.SelectedIndex = ikinci ? 2 : 1;
+                };
+                p.Controls.Add(b);
+            }
+            lblArka = new Label { Location = new Point(ax, 136), Size = new Size(470, 20), ForeColor = Tema.Ikincil, AutoEllipsis = true, Tag = "sabit" };
+            p.Controls.Add(lblArka);
+
             p.Controls.Add(new Label { Text = "vMix", Location = new Point(12, 158), AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f) });
             p.Controls.Add(new Label { Text = Dil.T("Çözünürlük", "Resolution", "Auflösung"), Location = new Point(12, 191), AutoSize = true });
             cmbCoz = new ComboBox { Location = new Point(130, 188), Size = new Size(260, 26), DropDownStyle = ComboBoxStyle.DropDownList };
@@ -3719,6 +3845,7 @@ namespace Technoscope
             chkSaat.Checked = A.SaatGoster; txtYer.Text = A.Yer; chkYer.Checked = A.YerGoster;
             for (int i = 0; i < txtRenk.Length; i++) { txtRenk[i].Text = A.Renk[i]; btnRenk[i].BackColor = ColorTranslator.FromHtml(A.Renk[i]); }
             cmbIsimFont.Text = A.IsimFont; cmbUnvanFont.Text = A.UnvanFont; nudBoyut.Value = Math.Max(50, Math.Min(200, A.IsimBoyutu)); nudUnvanBoyut.Value = Math.Max(50, Math.Min(200, A.UnvanBoyutu)); cmbUnvanYeri.SelectedIndex = Math.Max(0, Math.Min(1, A.UnvanYeri));
+            cmbArka.SelectedIndex = Math.Max(0, Math.Min(3, A.ArkaPlan)); txtArka1.Text = A.ArkaRenk1; txtArka2.Text = A.ArkaRenk2; ArkaDurumu();
             nudKalinlik.Value = A.CerceveKalinlik; nudRadius.Value = A.CerceveRadius; chkKose.Checked = A.KoseVurgu; chkParlama.Checked = A.Parlama;
             cmbLogo.SelectedIndex = A.Logo; cmbSekil.SelectedIndex = A.OzelSekil; cmbCoz.SelectedIndex = A.Cozunurluk;
             chkOto.Checked = A.Otomatik;
@@ -3750,6 +3877,7 @@ namespace Technoscope
             A.SaatGoster = chkSaat.Checked; A.Yer = txtYer.Text.Trim(); A.YerGoster = chkYer.Checked;
             for (int i = 0; i < txtRenk.Length; i++) A.Renk[i] = Cikti.Hex(txtRenk[i].Text, A.Renk[i]);
             A.IsimFont = cmbIsimFont.Text.Trim(); A.UnvanFont = cmbUnvanFont.Text.Trim(); A.IsimBoyutu = (int)nudBoyut.Value; A.UnvanBoyutu = (int)nudUnvanBoyut.Value; A.UnvanYeri = Math.Max(0, cmbUnvanYeri.SelectedIndex);
+            A.ArkaPlan = Math.Max(0, cmbArka.SelectedIndex); A.ArkaRenk1 = Cikti.Hex(txtArka1.Text, A.ArkaRenk1); A.ArkaRenk2 = Cikti.Hex(txtArka2.Text, A.ArkaRenk2);
             A.CerceveKalinlik = (int)nudKalinlik.Value; A.CerceveRadius = (int)nudRadius.Value; A.KoseVurgu = chkKose.Checked; A.Parlama = chkParlama.Checked;
             A.Logo = Math.Max(0, cmbLogo.SelectedIndex); A.OzelSekil = Math.Max(0, cmbSekil.SelectedIndex); A.Cozunurluk = Math.Max(0, cmbCoz.SelectedIndex);
             A.Otomatik = chkOto.Checked;

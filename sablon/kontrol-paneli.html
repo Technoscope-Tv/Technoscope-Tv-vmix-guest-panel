@@ -104,7 +104,7 @@ document.getElementById("kartKaldir").onclick = function () { istek("kart/kaldir
 var kartSureDegisti = false;
 document.getElementById("kartSure").addEventListener("input", function () { kartSureDegisti = true; });
 
-var son = "", mesgul = false, durum = null;
+var son = "", mesgul = false, durum = null, SURUM = null;
 
 function dugme(cls, ust, alt, komut, onay) {
   var b = document.createElement("button");
@@ -191,7 +191,13 @@ function oku(zorla) {
   if (mesgul && !zorla) return;
   fetch("/durum", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (m) {
     var b = document.getElementById("baglanti"); b.textContent = T.bagli; b.style.color = "#3ddc84";
-    if (m !== son || zorla) { son = m; durum = JSON.parse(m); ciz(durum); }
+    if (m !== son || zorla) {
+      son = m; durum = JSON.parse(m);
+      // Program güncellendiyse panel de kendini yeniler
+      if (durum.surum && SURUM && durum.surum !== SURUM) { location.reload(); return; }
+      SURUM = SURUM || durum.surum;
+      ciz(durum);
+    }
   }).catch(function () { var b = document.getElementById("baglanti"); b.textContent = T.kopuk; b.style.color = "#ff6b6b"; });
 }
 oku(true);

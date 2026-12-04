@@ -56,6 +56,9 @@
     user-select: none;
   }
 
+  /* Arka plan: şeffaf (varsayılan) / düz renk / geçiş / resim. Kameralar vMix'te grafiğin üstünde olduğu için etkilenmez. */
+  #arkaPlan { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: -1; background: transparent; pointer-events: none; }
+
   html, body {
     width: calc(1920px * var(--olcek));
     height: calc(1080px * var(--olcek));
@@ -496,6 +499,7 @@
 </style>
 </head>
 <body>
+<div id="arkaPlan"></div>
 <div class="boyut-uyari" id="boyutUyari" hidden></div>
 
 <div class="stage">
@@ -729,6 +733,12 @@
   function uygula(cfg) {
     if (surumKontrol(cfg)) return;
     sonCfg = cfg; boyutKontrol();
+    var ap = cfg.arkaPlan || {}, renk = function (h, y) { return /^#[0-9a-fA-F]{6}$/.test(h || "") ? h : y; };
+    document.getElementById("arkaPlan").style.background =
+        ap.tur === "renk" ? renk(ap.renk1, "#000000")
+      : ap.tur === "gecis" ? "linear-gradient(135deg, " + renk(ap.renk1, "#0B1424") + " 0%, " + renk(ap.renk2, "#1E4A8A") + " 100%)"
+      : ap.tur === "resim" && ap.resim ? "#000 url('" + String(ap.resim).replace(/['\\()]/g, "") + "') center / cover no-repeat"
+      : "transparent";
     degisken("--olcek", String(cfg.cozunurluk).indexOf("1080") !== -1 ? 1 : 2);
     ay = AYLAR[cfg.dil] || AYLAR.tr;
     renkler(cfg.renkler || {});

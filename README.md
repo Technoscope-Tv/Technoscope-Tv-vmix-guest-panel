@@ -29,6 +29,7 @@ by **Kamil Özgen · Technoscope**
 - **Alt bant:** logo, gündem etiketi ve başlığı, kayan yazı (hızı ayarlanır), saat, tarih ve **yer bilgisi**.
 - **Üstte:** CANLI rozeti ve etiket; yazıları değiştirilebilir, ikisi de gizlenebilir.
 - **Logo:** technoscope yuvarlak, yatay banner ya da **kendi logonuz** (PNG, JPG, WEBP, SVG).
+- **Arka plan:** şeffaf, düz renk, iki renkli geçiş ya da resim.
 - **2160p (3840 × 2160) ve 1080p** · grafik her çözünürlükte keskin çizilir.
 - **Otomatik gönder** seçeneği, F5 / Ctrl+Enter kısayolu.
 - **Kullanım kılavuzu** (**?** ya da **F1**, internetsiz) · [Türkçe](kilavuz/tr.md) · [English](kilavuz/en.md) · [Deutsch](kilavuz/de.md)
@@ -61,6 +62,7 @@ A ready-made vMix graphic for live shows with 1 to 9 guests and a small Windows 
 - **Bottom bar:** logo, topic label and topic, ticker (adjustable speed), clock, date and **location**
 - **Top:** LIVE badge and label, text editable, both can be hidden
 - **Logo:** technoscope round, wide banner or **your own logo** (PNG, JPG, WEBP, SVG)
+- **Background:** transparent, solid colour, gradient or image
 - **2160p (3840 × 2160) and 1080p**, drawn sharp at either resolution
 - **Auto send** option, F5 / Ctrl+Enter shortcut
 - **User manual** (**?** or **F1**, offline) · [English](kilavuz/en.md)
@@ -87,6 +89,7 @@ Eine fertige vMix-Grafik für Live-Sendungen mit 1 bis 9 Gästen und ein kleines
 - **Untere Leiste:** Logo, Themen-Label und Thema, Laufschrift (Tempo einstellbar), Uhr, Datum und **Ort**
 - **Oben:** LIVE-Badge und Label, Texte änderbar, beide ausblendbar
 - **Logo:** technoscope rund, breites Banner oder **eigenes Logo** (PNG, JPG, WEBP, SVG)
+- **Hintergrund:** transparent, einfarbig, Verlauf oder Bild
 - **2160p (3840 × 2160) und 1080p**, in beiden Auflösungen scharf
 - **Automatisch senden**, Tastenkürzel F5 / Strg+Enter
 - **Handbuch** (**?** oder **F1**, offline) · [Deutsch](kilavuz/de.md)

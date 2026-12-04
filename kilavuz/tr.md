@@ -92,6 +92,8 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 
 **Ayarları sıfırla…** (Logo ve vMix sekmesi) programı ilk kurulum haline döndürür: konuk isimleri ve listesi, yayın bilgileri, renkler, logo, şablon klasörü, YouTube bağlantısı, API anahtarı, yorumlar ve hazır ayarlar silinir. Önce yedek almak isterseniz [Dışa aktar…](#yedek) kullanın. Dil ve tema korunur. Programı başkasına vermeden ya da ekran kaydından önce kullanın.
 
+**Arka plan** (Logo ve vMix sekmesinin sağında): grafiğin arkası **şeffaf** (varsayılan; vMix'te altındaki girişler görünür), **düz renk**, **iki renkli geçiş** ya da **resim** olabilir. Renk kutusuna tıklayıp seçin ya da renk kodu yazın; alttaki hazır renklere tıklayınca 1. renk olur (**Shift + tık**: geçişin 2. rengi). Resim şablon klasörüne `arka_plan` adıyla kopyalanır ve ekranı kaplayacak şekilde yerleşir. Kameralar vMix'te grafiğin üstünde durduğu için arka plan onları etkilemez; vMix'te ayrı bir arka plan girişine gerek kalmaz. Arka plan hazır ayarlara girer; dışa aktarırken resim de dosyaya gömülür.
+
 ## YouTube yorumları {#yorumlar}
 
 ![YouTube yorumları](../ekran/yorumlar-tr.png)
