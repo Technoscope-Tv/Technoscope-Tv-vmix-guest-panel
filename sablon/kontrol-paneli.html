@@ -172,9 +172,10 @@ document.getElementById("kartGoster").onclick = function () {
 function ciz(d) {
   var k = document.getElementById("konuklar"), o = document.getElementById("diger"), h = document.getElementById("hazir");
   k.innerHTML = ""; o.innerHTML = ""; h.innerHTML = "";
-  d.konuklar.forEach(function (x, i) { k.appendChild(acKapa(x.goster, (i + 1) + " · " + (x.ad || "—"), "isimlik/" + (i + 1) + "/degistir")); });
-  k.appendChild(dugme("notr", T.hepsiGoster, "", "isimlik/hepsi/goster"));
-  k.appendChild(dugme("notr", T.hepsiGizle, "", "isimlik/hepsi/gizle"));
+  // İsimlikler yalnızca topluca: hepsini göster / hepsini gizle (o an ekrandakine göre renkli)
+  var acik = d.konuklar.filter(function (x) { return x.goster; }).length, toplam = d.konuklar.length;
+  k.appendChild(dugme(acik === toplam ? "acik" : "notr", T.hepsiGoster, acik === toplam ? T.ekranda : acik + " / " + toplam, "isimlik/hepsi/goster"));
+  k.appendChild(dugme(acik === 0 ? "kapali" : "notr", T.hepsiGizle, acik === 0 ? T.kapali : "", "isimlik/hepsi/gizle"));
   o.appendChild(acKapa(d.canli, T.canli, "canli/degistir"));
   o.appendChild(acKapa(d.ustGoster, T.ustGoster, "ust/degistir"));
   o.appendChild(acKapa(d.yerGoster, T.yerGoster, "yer/degistir"));
