@@ -37,7 +37,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 - **Window positions…** asks for each guest's camera resolution and gives the values to enter in vMix: on the graphic input's **Layers** tab select the layer and enter X, Y, Width, Height under **Move**; on the **Position** tab enable **Cropping** and enter Crop X1, Y1, X2, Y2. **Easiest: Copy for vMix.** Press the blue button in the guest's row, then in vMix on the graphic input's **Position** tab pick that camera's layer in the list at the top and press **Paste**; zoom, pan and crop arrive in one go. This works for 16:9 cameras (1920×1080, 3840×2160, 1280×720). Set a non-16:9 camera such as 4096×2160 to 3840×2160 in vMix, or enter the numbers one by one. Each number is a button: clicking it copies just that number, which you paste into the matching box in vMix (Ctrl+V). The camera fits the window exactly; the overflow is cropped equally from the edges.
 - The rows match the windows left to right, top to bottom.
 - **Name** and **title** appear exactly as typed (upper or lower case). **Title** is optional.
-- **Show** shows or smoothly hides that guest's strap. If name and title are empty the strap hides itself.
+- If name and title are empty, that guest's strap hides itself. To switch straps on and off one by one, use the [control panel](#companion).
 - **Guest list:** save regular guests.
   - **+** saves the row's name and title (updates the title if the name exists).
   - Picking a person writes the name and title into that row.
@@ -135,7 +135,9 @@ Shows a viewer question or your own text in the bottom bar: while the card is on
 
 On the **Logo and vMix** tab, **Remote control…** shows the addresses and settings.
 
-**Control panel** (no extra device needed): open `http://localhost:8090/` in a browser (**Open control panel** in the window). Each guest gets a big button: **red = strap on air**, **green = off**; tap to toggle. There are also buttons for the LIVE badge, ticker, YouTube comments, question card and presets. The status refreshes every second; changes made in the program show up too. On a phone or tablet open the **Control panel** address from the **Network address…** window (same network, program running). Give it only to the person running the show.
+**Control panel** (no extra device needed): open `http://localhost:8090/` in a browser (**Open control panel** in the window). Each guest gets a big button: **red = strap on air**, **green = off**; tap to toggle. There are also buttons for the LIVE badge, ticker, YouTube comments, question card and presets. The status refreshes every second; changes made in the program show up too.
+
+In the panel's **Texts** section you can change the topic label and topic, the ticker and its duration, the location and the guests' names and titles. A changed field gets a yellow border; **Send texts to air** sends only the changed fields. The **Question card** section shows your own question on air. Setup settings such as colours, fonts, logo and number of guests stay in the program. On a phone or tablet open the **Control panel** address from the **Network address…** window (same network, program running). Give it only to the person running the show.
 
 **Stream Deck / Bitfocus Companion** (if you have one):
 

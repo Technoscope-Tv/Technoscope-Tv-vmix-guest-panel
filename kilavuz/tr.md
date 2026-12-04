@@ -37,7 +37,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 - **Pencere konumları…** her konuğun kamera çözünürlüğünü seçmenizi ister ve vMix'e yazılacak değerleri verir: grafik girişinin **Layers** sekmesinde katmanı seçip **Move**'a X, Y, Width, Height; **Position** sekmesinde **Cropping**'i açıp Crop X1, Y1, X2, Y2. **En kolayı: vMix'e kopyala.** Konuğun satırındaki mavi düğmeye basın, sonra vMix'te grafik girişinin **Position** sekmesinde üstteki listeden o kameranın katmanını seçip **Paste**'e basın; zoom, kaydırma ve kırpma tek seferde gelir. Bu düğme 16:9 kameralarda çalışır (1920×1080, 3840×2160, 1280×720). 4096×2160 gibi 16:9 olmayan bir kamerayı vMix'te 3840×2160'a ayarlayın ya da sayıları tek tek girin. Her sayı ayrı bir düğmedir: tıklayınca sadece o sayı kopyalanır, vMix'te ilgili kutuya yapıştırırsınız (Ctrl+V). Kamera pencereye tam oturur, taşan kısım kenarlardan eşit kırpılır. Sayılar Windows'un ondalık işaretiyle (virgül) yazılır.
 - Satırlar soldan sağa, yukarıdan aşağıya pencerelere karşılık gelir.
 - **İsim** ve **unvan** ekranda yazdığınız gibi görünür (büyük ya da küçük harf). **Unvan** isteğe bağlıdır.
-- **Göster** kutusu o konuğun isim bandını gösterir ya da yumuşakça gizler. İsim ve unvan boşsa bant kendiliğinden gizlenir.
+- İsim ve unvan boşsa o konuğun isim bandı kendiliğinden gizlenir. İsimlikleri tek tek açıp kapatmak için [kontrol panelini](#companion) kullanın.
 - **Konuk listesi:** sık gelen konukları kaydedin.
   - **+** satırdaki isim ve unvanı listeye ekler (aynı isim varsa unvanını günceller).
   - Listeden bir kişi seçince isim ve unvan o satıra yazılır.
@@ -136,7 +136,9 @@ Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir
 
 **Logo ve vMix** sekmesindeki **Uzaktan kontrol…** düğmesi adresleri ve ayarları gösterir.
 
-**Kontrol paneli** (ek cihaz gerekmez): tarayıcıda `http://localhost:8090/` adresini açın (pencerede **Kontrol panelini aç**). Her konuk için büyük bir tuş çıkar: **kırmızı = isimlik ekranda**, **yeşil = kapalı**; dokununca değişir. CANLI rozeti, kayan yazı, YouTube yorumları, soru kartı ve hazır ayarlar için de tuşlar vardır. Durum her saniye güncellenir; programdan yapılan değişiklikler de panelde görünür. Telefonda ya da tablette kullanmak için **Ağ adresi…** penceresindeki **Kontrol paneli** adresini açın (aynı ağda, program açıkken). Bu adresi sadece yayını yöneten kişiye verin.
+**Kontrol paneli** (ek cihaz gerekmez): tarayıcıda `http://localhost:8090/` adresini açın (pencerede **Kontrol panelini aç**). Her konuk için büyük bir tuş çıkar: **kırmızı = isimlik ekranda**, **yeşil = kapalı**; dokununca değişir. CANLI rozeti, kayan yazı, YouTube yorumları, soru kartı ve hazır ayarlar için de tuşlar vardır. Durum her saniye güncellenir; programdan yapılan değişiklikler de panelde görünür.
+
+Panelin **Yazılar** bölümünde gündem etiketi ve başlığı, kayan yazı ve süresi, yer bilgisi ile konukların isim ve unvanları değiştirilir. Değiştirdiğiniz alanın kenarı sarı olur; **Yazıları yayına gönder** ile yalnızca değişen alanlar yayına gider. **Soru kartı** bölümünden kendi sorunuzu ekranda gösterebilirsiniz. Renk, yazı tipi, logo, konuk sayısı gibi kurulum ayarları sadece programdadır. Telefonda ya da tablette kullanmak için **Ağ adresi…** penceresindeki **Kontrol paneli** adresini açın (aynı ağda, program açıkken). Bu adresi sadece yayını yöneten kişiye verin.
 
 **Stream Deck / Bitfocus Companion** (varsa):
 

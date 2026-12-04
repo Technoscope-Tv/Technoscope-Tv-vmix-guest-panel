@@ -1,0 +1,195 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>vMix Guest Panel</title>
+<!--
+  Technoscope vMix Guest Panel · uzaktan kontrol paneli
+  Program bu sayfayı http://<adres>:<port>/ adresinde sunar. Durumu /durum'dan saniyede bir okur;
+  tuşlar komut adreslerine (isimlik/1/degistir …), yazılar /ayarla?… adresine gider.
+  Metinler programın dilinden gelir: aşağıdaki T nesnesi program tarafından doldurulur.
+-->
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font: 16px 'Segoe UI', system-ui, sans-serif; background: #0b1424; color: #e6eef8; }
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #08101c; position: sticky; top: 0; z-index: 2; }
+  header b { font-size: 18px; }
+  #baglanti { margin-left: auto; font-size: 13px; color: #7f8fa6; }
+  h2 { font-size: 13px; letter-spacing: 1.5px; color: #7f8fa6; margin: 20px 16px 8px; text-transform: uppercase; }
+  .izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 0 16px; }
+  button { border: 0; border-radius: 14px; min-height: 92px; padding: 10px; color: #fff; font: 600 17px 'Segoe UI', system-ui, sans-serif; cursor: pointer;
+           display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; transition: transform .08s, filter .2s; }
+  button:active { transform: scale(.96); }
+  button small { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; opacity: .9; }
+  button.acik { background: #d62d3a; }
+  button.kapali { background: #1f9d55; }
+  button.notr { background: #2a4a7a; }
+  button.bekle { filter: brightness(.6); }
+  button .ad { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .form { padding: 0 16px; display: grid; gap: 10px; }
+  label { display: grid; gap: 4px; font-size: 13px; color: #9fb0c8; }
+  input, textarea { width: 100%; font: 16px 'Segoe UI', system-ui, sans-serif; color: #e6eef8; background: #13223a; border: 1px solid #2a3f5f; border-radius: 10px; padding: 10px 12px; }
+  textarea { min-height: 76px; resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid #4fc3ff; border-color: transparent; }
+  input.degisti, textarea.degisti { border-color: #f0b429; }
+  .ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .konuk { display: grid; grid-template-columns: 28px 1fr 1fr; gap: 8px; align-items: center; }
+  .konuk span { color: #7f8fa6; font-weight: 700; text-align: center; }
+  .hiz { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+  input[type=range] { padding: 0; border: 0; background: none; accent-color: #4fc3ff; }
+  .gonder { min-height: 56px; background: #1e88e5; width: 100%; }
+  .gonder.tamam { background: #1f9d55; }
+  #konukForm { display: grid; gap: 8px; }
+  footer { padding: 24px 16px; font-size: 12px; color: #7f8fa6; }
+  footer a { color: #4fc3ff; }
+  @media (min-width: 900px) { .ikiSutun { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; } }
+</style>
+</head>
+<body>
+<header><b>vMix Guest Panel</b><span id="baglanti">…</span></header>
+
+<div class="ikiSutun">
+  <div>
+    <h2 data-t="konuklar"></h2>
+    <div class="izgara" id="konuklar"></div>
+    <h2 data-t="yayin"></h2>
+    <div class="izgara" id="diger"></div>
+    <h2 data-t="hazir" id="hazirBaslik"></h2>
+    <div class="izgara" id="hazir"></div>
+  </div>
+  <div>
+    <h2 data-t="yazilar"></h2>
+    <div class="form">
+      <div class="ikili">
+        <label><span data-t="gundemEtiketi"></span><input data-k="gundemEtiketi" maxlength="40"></label>
+        <label><span data-t="yer"></span><input data-k="yer" maxlength="80"></label>
+      </div>
+      <label><span data-t="baslik"></span><input data-k="baslik" maxlength="200"></label>
+      <label><span data-t="kayan"></span><textarea data-k="kayanYazi" maxlength="2000"></textarea></label>
+      <label><span data-t="hiz"></span>
+        <div class="hiz"><input type="range" data-k="kayanSure" min="5" max="120" step="1"><b id="hizYazi"></b></div>
+      </label>
+      <div id="konukForm"></div>
+      <button class="gonder" id="gonder"></button>
+    </div>
+    <h2 data-t="kart"></h2>
+    <div class="form">
+      <label><span data-t="kartAd"></span><input id="kartAd" maxlength="80"></label>
+      <label><span data-t="kartMetin"></span><textarea id="kartMetin" maxlength="500"></textarea></label>
+      <button class="gonder" id="kartGoster"></button>
+    </div>
+  </div>
+</div>
+<footer><span data-t="not"></span> · <a href="/komutlar" data-t="komutlar"></a></footer>
+
+<script>
+var T = /*T*/{};
+document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = T[e.getAttribute("data-t")] || ""; });
+document.getElementById("gonder").textContent = T.gonder;
+document.getElementById("kartGoster").textContent = T.kartGoster;
+
+var son = "", mesgul = false, sonSayi = -1, durum = null;
+
+function dugme(cls, ust, alt, komut, onay) {
+  var b = document.createElement("button");
+  b.className = cls;
+  var a = document.createElement("span"); a.className = "ad"; a.textContent = ust; b.appendChild(a);
+  if (alt) { var s = document.createElement("small"); s.textContent = alt; b.appendChild(s); }
+  b.onclick = function () { if (onay && !confirm(onay)) return; istek(komut, b); };
+  return b;
+}
+function acKapa(x, ad, komut) { return dugme(x ? "acik" : "kapali", ad, x ? T.ekranda : T.kapali, komut); }
+function istek(komut, b, sonra) {
+  if (b) b.classList.add("bekle");
+  mesgul = true;
+  return fetch("/" + komut, { cache: "no-store" }).then(function (r) { return r.text(); }).catch(function () { return ""; })
+    .then(function (c) { mesgul = false; if (sonra) sonra(c); oku(true); });
+}
+
+// Yazı alanları: kullanıcı değiştirdiyse (sarı kenar) durum güncellemesi üzerine yazmaz
+function alanlar() { return Array.prototype.slice.call(document.querySelectorAll("[data-k]")); }
+document.addEventListener("input", function (e) {
+  var k = e.target.getAttribute && e.target.getAttribute("data-k");
+  if (k) e.target.classList.add("degisti");
+  if (k === "kayanSure") hizYaz();
+});
+function hizYaz() { document.getElementById("hizYazi").textContent = document.querySelector("[data-k=kayanSure]").value + " " + T.saniye; }
+function doldur(d) {
+  alanlar().forEach(function (e) {
+    var k = e.getAttribute("data-k");
+    if (e.classList.contains("degisti") || document.activeElement === e) return;
+    var v = null, m = /^k(\d+)(ad|unvan)$/.exec(k);
+    if (m) { var x = d.konuklar[+m[1] - 1]; if (x) v = m[2] === "ad" ? x.ad : x.unvan; }
+    else if (k in d) v = d[k];
+    if (v === null || v === undefined) return;
+    if (k === "kayanSure") { e.max = Math.max(120, +v); }
+    if (String(e.value) !== String(v)) e.value = v;
+  });
+  hizYaz();
+}
+function konukFormu(n) {
+  var f = document.getElementById("konukForm");
+  f.innerHTML = "";
+  for (var i = 1; i <= n; i++) {
+    var r = document.createElement("div"); r.className = "konuk";
+    var s = document.createElement("span"); s.textContent = i; r.appendChild(s);
+    [["ad", T.isim], ["unvan", T.unvan]].forEach(function (p) {
+      var g = document.createElement("input"); g.setAttribute("data-k", "k" + i + p[0]); g.placeholder = p[1]; g.maxLength = 120; r.appendChild(g);
+    });
+    f.appendChild(r);
+  }
+}
+
+document.getElementById("gonder").onclick = function () {
+  var b = this, q = new URLSearchParams();
+  alanlar().forEach(function (e) { if (e.classList.contains("degisti")) q.append(e.getAttribute("data-k"), e.value); });
+  if (!q.toString()) { b.textContent = T.degisiklikYok; setTimeout(function () { b.textContent = T.gonder; }, 1500); return; }
+  istek("ayarla?" + q.toString(), b, function (c) {
+    b.classList.remove("bekle");
+    if (c === "OK") {
+      alanlar().forEach(function (e) { e.classList.remove("degisti"); });
+      b.textContent = "✓ " + T.gonderildi; b.classList.add("tamam");
+    } else b.textContent = "✗ " + (c || T.hata);
+    setTimeout(function () { b.textContent = T.gonder; b.classList.remove("tamam"); }, 1800);
+  });
+};
+document.getElementById("kartGoster").onclick = function () {
+  var b = this, ad = document.getElementById("kartAd").value.trim(), metin = document.getElementById("kartMetin").value.trim();
+  if (!metin) { document.getElementById("kartMetin").focus(); return; }
+  istek("kart/goster?" + new URLSearchParams({ ad: ad, metin: metin }).toString(), b, function (c) {
+    b.classList.remove("bekle");
+    b.textContent = c === "OK" ? "✓ " + T.ekranda : "✗ " + (c || T.hata);
+    setTimeout(function () { b.textContent = T.kartGoster; }, 1800);
+  });
+};
+
+function ciz(d) {
+  var k = document.getElementById("konuklar"), o = document.getElementById("diger"), h = document.getElementById("hazir");
+  k.innerHTML = ""; o.innerHTML = ""; h.innerHTML = "";
+  d.konuklar.forEach(function (x, i) { k.appendChild(acKapa(x.goster, (i + 1) + " · " + (x.ad || "—"), "isimlik/" + (i + 1) + "/degistir")); });
+  k.appendChild(dugme("notr", T.hepsiGoster, "", "isimlik/hepsi/goster"));
+  k.appendChild(dugme("notr", T.hepsiGizle, "", "isimlik/hepsi/gizle"));
+  o.appendChild(acKapa(d.canli, T.canli, "canli/degistir"));
+  o.appendChild(acKapa(d.kayanGoster, T.kayan, "kayan/degistir"));
+  o.appendChild(acKapa(d.yorumlar, T.yorumlar, "yorumlar/degistir"));
+  o.appendChild(acKapa(d.kart, T.kart, d.kart ? "kart/kaldir" : "kart/goster"));
+  if (d.onayliYorum > 0) o.appendChild(dugme("notr", T.sonraki, "(" + d.onayliYorum + ")", "kart/sonraki"));
+  d.hazirlar.forEach(function (x, i) { h.appendChild(dugme("notr", x, String(i + 1), "hazir/" + (i + 1), "“" + x + "” " + T.yuklensin)); });
+  document.getElementById("hazirBaslik").style.display = d.hazirlar.length ? "" : "none";
+  if (d.konukSayisi !== sonSayi) { sonSayi = d.konukSayisi; konukFormu(d.konukSayisi); }
+  doldur(d);
+}
+function oku(zorla) {
+  if (mesgul && !zorla) return;
+  fetch("/durum", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (m) {
+    var b = document.getElementById("baglanti"); b.textContent = T.bagli; b.style.color = "#3ddc84";
+    if (m !== son || zorla) { son = m; durum = JSON.parse(m); ciz(durum); }
+  }).catch(function () { var b = document.getElementById("baglanti"); b.textContent = T.kopuk; b.style.color = "#ff6b6b"; });
+}
+oku(true);
+setInterval(oku, 1000);
+</script>
+</body>
+</html>

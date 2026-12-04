@@ -37,7 +37,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 - **Fensterpositionen…** fragt nach der Auflösung jeder Gastkamera und liefert die Werte für vMix: im Reiter **Layers** des Grafik-Eingangs die Ebene wählen und bei **Move** X, Y, Width, Height eintragen; im Reiter **Position** **Cropping** aktivieren und Crop X1, Y1, X2, Y2 eintragen. **Am einfachsten: Für vMix kopieren.** Die blaue Schaltfläche in der Zeile des Gastes drücken, dann in vMix im Reiter **Position** des Grafik-Eingangs oben die Ebene dieser Kamera wählen und **Paste** drücken; Zoom, Verschiebung und Beschnitt kommen in einem Schritt. Das funktioniert bei 16:9-Kameras (1920×1080, 3840×2160, 1280×720). Eine Kamera mit 4096×2160 in vMix auf 3840×2160 stellen oder die Zahlen einzeln eingeben. Jede Zahl ist eine Schaltfläche: ein Klick kopiert nur diese Zahl, die Sie in vMix ins passende Feld einfügen (Strg+V). Die Kamera passt genau ins Fenster; der Überstand wird an den Rändern gleichmäßig beschnitten.
 - Die Zeilen entsprechen den Fenstern von links nach rechts, oben nach unten.
 - **Name** und **Funktion** erscheinen genau wie eingegeben (Groß- oder Kleinschreibung). **Funktion** ist optional.
-- **Zeigen** blendet die Bauchbinde des Gastes ein oder sanft aus. Ohne Name und Funktion blendet sie sich selbst aus.
+- Ohne Name und Funktion blendet sich die Bauchbinde des Gastes selbst aus. Zum einzelnen Ein- und Ausblenden das [Steuerpanel](#companion) verwenden.
 - **Gästeliste:** regelmäßige Gäste speichern.
   - **+** speichert Name und Funktion der Zeile (bei gleichem Namen wird die Funktion aktualisiert).
   - Eine Person aus der Liste wählen schreibt Name und Funktion in die Zeile.
@@ -135,7 +135,9 @@ Zeigt eine Zuschauerfrage oder eigenen Text in der unteren Leiste: solange die K
 
 Im Reiter **Logo und vMix** zeigt **Fernsteuerung…** Adressen und Einstellungen.
 
-**Steuerpanel** (kein Zusatzgerät nötig): `http://localhost:8090/` im Browser öffnen (**Steuerpanel öffnen** im Fenster). Jeder Gast bekommt eine große Taste: **rot = Bauchbinde auf Sendung**, **grün = aus**; Antippen schaltet um. Dazu Tasten für LIVE-Badge, Laufschrift, YouTube-Kommentare, Fragekarte und Vorlagen. Der Status wird jede Sekunde aktualisiert, auch bei Änderungen im Programm. Auf Handy oder Tablet die Adresse **Steuerpanel** aus dem Fenster **Netzwerkadresse…** öffnen (gleiches Netz, Programm läuft). Nur an die Person geben, die die Sendung steuert.
+**Steuerpanel** (kein Zusatzgerät nötig): `http://localhost:8090/` im Browser öffnen (**Steuerpanel öffnen** im Fenster). Jeder Gast bekommt eine große Taste: **rot = Bauchbinde auf Sendung**, **grün = aus**; Antippen schaltet um. Dazu Tasten für LIVE-Badge, Laufschrift, YouTube-Kommentare, Fragekarte und Vorlagen. Der Status wird jede Sekunde aktualisiert, auch bei Änderungen im Programm.
+
+Im Bereich **Texte** des Panels lassen sich Themen-Label und Thema, Laufschrift und Dauer, Ort sowie Namen und Funktionen der Gäste ändern. Geänderte Felder bekommen einen gelben Rand; **Texte auf Sendung** sendet nur die geänderten Felder. Im Bereich **Fragekarte** lässt sich eine eigene Frage zeigen. Einrichtung wie Farben, Schriften, Logo und Gästezahl bleibt im Programm. Auf Handy oder Tablet die Adresse **Steuerpanel** aus dem Fenster **Netzwerkadresse…** öffnen (gleiches Netz, Programm läuft). Nur an die Person geben, die die Sendung steuert.
 
 **Stream Deck / Bitfocus Companion** (falls vorhanden):
 
