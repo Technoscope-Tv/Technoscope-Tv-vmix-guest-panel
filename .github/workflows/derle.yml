@@ -1,4 +1,4 @@
-# main dalına her gönderimde Windows'ta derler ve test eder.
+# main dalına her gönderimde Windows'ta derler ve test eder (diğer dallar elle başlatılır; yayın yalnızca main'den).
 # Kaynak koddaki AssemblyVersion (ör. 1.1.0.0 → v1.1) için henüz GitHub sürümü yoksa zip'i yayınlar.
 name: Derle ve yayınla
 on:
@@ -39,6 +39,12 @@ jobs:
           $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--selftest","selftest.txt" -Wait -PassThru
           Get-Content selftest.txt
           if ($p.ExitCode -ne 0) { throw "Test başarısız" }
+      - name: Pencere açılış testi
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","acilis.png","tr","acik" -Wait -PassThru -RedirectStandardOutput acilis.txt
+          Get-Content acilis.txt
+          if ($p.ExitCode -ne 0 -or -not (Test-Path acilis.png)) { throw "Ana pencere açılamadı" }
       - name: Ekran görüntüleri
         shell: pwsh
         continue-on-error: true
@@ -48,7 +54,12 @@ jobs:
             $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\panel-$d-$t.png",$d,$t -Wait -PassThru
             "panel-$d-$t.png: $($p.ExitCode)"
           } }
+          foreach ($d in "tr","en","de") {
+            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\gorunum-$d.png",$d,"acik","2" -Wait -PassThru
+            "gorunum-$d.png: $($p.ExitCode)"
+          }
       - name: Ekran görüntülerini repoya kaydet
+        if: github.ref == 'refs/heads/main'
         shell: pwsh
         continue-on-error: true
         run: |
@@ -72,6 +83,7 @@ jobs:
           name: derleme
           path: "*.zip"
       - name: Sürümü yayınla (yeni sürümse)
+        if: github.ref == 'refs/heads/main'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

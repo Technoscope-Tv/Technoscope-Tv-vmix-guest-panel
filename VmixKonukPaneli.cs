@@ -908,8 +908,22 @@ namespace Technoscope
             Application.SetCompatibleTextRenderingDefault(false);
             Tema.Yukle(AnaForm.AyarDosyasi);
             Guncelleme.EskiyiSil();
-            do { Yeniden = false; Application.Run(new AnaForm()); } while (Yeniden);
+            // Beklenmeyen hata: sessizce kapanmak yerine ne olduğunu göster
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += (o, e) => HataGoster(e.Exception);
+            AppDomain.CurrentDomain.UnhandledException += (o, e) => HataGoster(e.ExceptionObject as Exception);
+            try { do { Yeniden = false; Application.Run(new AnaForm()); } while (Yeniden); }
+            catch (Exception ex) { HataGoster(ex); return 1; }
             return 0;
+        }
+
+        static void HataGoster(Exception ex)
+        {
+            string metin = ex == null ? "?" : ex.ToString();
+            try { File.WriteAllText(Path.Combine(Path.GetDirectoryName(AnaForm.AyarDosyasi), "VmixKonukPaneli-hata.txt"), DateTime.Now + "\r\n" + metin, Encoding.UTF8); } catch { }
+            try { Clipboard.SetText(metin); } catch { }
+            MessageBox.Show(Dil.T("Beklenmeyen bir hata oldu. Hata metni panoya kopyalandı; lütfen bize gönderin.\r\n\r\n", "An unexpected error occurred. The error text was copied to the clipboard; please send it to us.\r\n\r\n", "Ein unerwarteter Fehler ist aufgetreten. Der Fehlertext wurde in die Zwischenablage kopiert; bitte senden Sie ihn uns.\r\n\r\n") + metin,
+                AnaForm.Baslik, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         // Derleme sırasında çalışan otomatik test
