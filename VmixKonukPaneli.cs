@@ -21,8 +21,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 
 namespace Technoscope
 {
@@ -562,6 +562,34 @@ namespace Technoscope
                 Sayi(v.X), Sayi(v.Y), Sayi(v.W), Sayi(v.H), v.CX1, v.CY1, v.CX2, v.CY2);
         }
 
+        public static bool OnAltiyaDokuz(int kw, int kh) { return (long)kw * 9 == (long)kh * 16; }
+
+        // vMix Position → Copy / Paste biçimi (MatrixPosition). Sadece 16:9 kameralar için kesin:
+        // Zoom 1 = görüntü çıkışı doldurur, Pan 1 = yarım ekran, PanY yukarı doğru artı, Clipping = kameranın oranı (0–1)
+        public static string VmixXml(VmixKatman v, int kw, int kh, int olcek)
+        {
+            double cw = 1920.0 * olcek, ch = 1080.0 * olcek;
+            double zoom = v.W / cw;
+            double panX = (v.X + v.W / 2 - cw / 2) / (cw / 2);
+            double panY = (ch / 2 - (v.Y + v.H / 2)) / (ch / 2);
+            Func<double, string> F = d => d.ToString("0.#########", Inv);
+            var sb = new StringBuilder();
+            sb.Append("<?xml version=\"1.0\" encoding=\"utf-16\"?>\r\n");
+            sb.Append("<MatrixPosition xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\r\n");
+            sb.Append("  <Hidden>false</Hidden>\r\n");
+            if (v.CX1 > 0 || v.CY1 > 0 || v.CX2 < kw || v.CY2 < kh)
+                sb.Append("  <Clipping>\r\n    <float>" + F((double)v.CX1 / kw) + "</float>\r\n    <float>" + F((double)v.CY1 / kh) + "</float>\r\n    <float>" + F((double)v.CX2 / kw) + "</float>\r\n    <float>" + F((double)v.CY2 / kh) + "</float>\r\n  </Clipping>\r\n");
+            sb.Append("  <Border>\r\n    <Enabled>false</Enabled>\r\n    <Thickness>0</Thickness>\r\n    <Radius>0</Radius>\r\n    <ColourHTML>White</ColourHTML>\r\n  </Border>\r\n");
+            sb.Append("  <MultiplyPosition>\r\n    <Hidden>false</Hidden>\r\n    <Border>\r\n      <Enabled>false</Enabled>\r\n      <Thickness>0</Thickness>\r\n      <Radius>0</Radius>\r\n      <ColourHTML>White</ColourHTML>\r\n    </Border>\r\n");
+            sb.Append("    <Mirror>false</Mirror>\r\n    <ZoomX>1</ZoomX>\r\n    <DesignerLocked>false</DesignerLocked>\r\n    <ZoomY>1</ZoomY>\r\n    <PostZoomX>1</PostZoomX>\r\n    <PostZoomY>1</PostZoomY>\r\n");
+            sb.Append("    <RotateOrigin>\r\n      <X>0</X>\r\n      <Y>0</Y>\r\n      <Z>0</Z>\r\n    </RotateOrigin>\r\n    <Rotate>\r\n      <X>0</X>\r\n      <Y>0</Y>\r\n      <Z>0</Z>\r\n    </Rotate>\r\n");
+            sb.Append("    <PanX>0</PanX>\r\n    <PanY>0</PanY>\r\n    <SourceRotation>R0</SourceRotation>\r\n  </MultiplyPosition>\r\n");
+            sb.Append("  <Mirror>false</Mirror>\r\n  <ZoomX>" + F(zoom) + "</ZoomX>\r\n  <DesignerLocked>false</DesignerLocked>\r\n  <ZoomY>" + F(zoom) + "</ZoomY>\r\n  <PostZoomX>1</PostZoomX>\r\n  <PostZoomY>1</PostZoomY>\r\n");
+            sb.Append("  <RotateOrigin>\r\n    <X>0</X>\r\n    <Y>0</Y>\r\n    <Z>0</Z>\r\n  </RotateOrigin>\r\n  <Rotate>\r\n    <X>0</X>\r\n    <Y>0</Y>\r\n    <Z>0</Z>\r\n  </Rotate>\r\n");
+            sb.Append("  <PanX>" + F(panX) + "</PanX>\r\n  <PanY>" + F(panY) + "</PanY>\r\n  <SourceRotation>R0</SourceRotation>\r\n</MatrixPosition>");
+            return sb.ToString();
+        }
+
         // vMix'te kameraları yerleştirmek için pencerelerin konumu ve her kamera için katman değerleri
         public static string Konumlar(Ayar a)
         {
@@ -1057,6 +1085,21 @@ namespace Technoscope
                         || v.CX1 < 0 || v.CY1 < 0 || v.CX2 > kc[0] || v.CY2 > kc[1] || Math.Abs(v.W / v.H - (double)kc[0] / kc[1]) > 0.001) katmanOk = false;
                 }
                 int kw0, kh0;
+                bool xmlOk = true;
+                foreach (var kc in new[] { new[] { 1920, 1080 }, new[] { 3840, 2160 }, new[] { 1280, 720 } })
+                    foreach (int olc in new[] { 1, 2 })
+                    {
+                        var v = Cikti.Katman(pk, olc, kc[0], kc[1]);
+                        var x = new System.Xml.XmlDocument(); x.LoadXml(Cikti.VmixXml(v, kc[0], kc[1], olc).Replace("encoding=\"utf-16\"", ""));
+                        Func<string, double> g = yol => double.Parse(x.SelectSingleNode(yol).InnerText, System.Globalization.CultureInfo.InvariantCulture);
+                        var cl = x.SelectNodes("/MatrixPosition/Clipping/float");
+                        double z = g("/MatrixPosition/ZoomX"), px = g("/MatrixPosition/PanX"), py = g("/MatrixPosition/PanY");
+                        double cw = 1920.0 * olc, ch = 1080.0 * olc, w = z * cw, h = z * ch, cx = cw / 2 + px * cw / 2, cy = ch / 2 - py * ch / 2;
+                        double c0 = double.Parse(cl[0].InnerText, System.Globalization.CultureInfo.InvariantCulture), c2 = double.Parse(cl[2].InnerText, System.Globalization.CultureInfo.InvariantCulture);
+                        double sol = cx - w / 2 + c0 * w, sag = cx - w / 2 + c2 * w, ust = cy - h / 2, alt = cy + h / 2;
+                        if (Math.Abs(sol - pk.X * olc) > 1.5 || Math.Abs(sag - (pk.X + pk.W) * olc) > 1.5 || Math.Abs(ust - pk.Y * olc) > 1.5 || Math.Abs(alt - (pk.Y + pk.H) * olc) > 1.5 || cl.Count != 4) xmlOk = false;
+                    }
+                kontrol(xmlOk && Cikti.OnAltiyaDokuz(3840, 2160) && !Cikti.OnAltiyaDokuz(4096, 2160), "vMix Paste metni (MatrixPosition) pencereye oturur");
                 kontrol(katmanOk && Cikti.KameraCoz("4096 × 2160", out kw0, out kh0) && kw0 == 4096 && kh0 == 2160 && !Cikti.KameraCoz("abc", out kw0, out kh0), "vMix katman değerleri (Move + Crop)");
 
                 a.Liste.Add(new Konuk { Ad = "AYŞE DEMİR", Unvan = "Ses Mühendisi" });
@@ -1438,18 +1481,18 @@ namespace Technoscope
             {
                 Text = Dil.T("Pencere konumları · vMix katman değerleri", "Window positions · vMix layer values", "Fensterpositionen · vMix-Ebenenwerte"),
                 StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog,
-                MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false, ClientSize = new Size(900, 78 + gorunur + 92), Font = Font
+                MinimizeBox = false, MaximizeBox = false, ShowInTaskbar = false, ClientSize = new Size(1060, 78 + gorunur + 92), Font = Font
             })
             {
                 f.Controls.Add(new Label
                 {
-                    Location = new Point(12, 10), Size = new Size(876, 60), ForeColor = Color.FromArgb(60, 70, 85),
-                    Text = Dil.T("Her konuğun kamera çözünürlüğünü seçin. Sayıya tıklayınca sadece o sayı kopyalanır; vMix'te ilgili kutuya yapıştırın (Ctrl+V). Move değerleri: grafik girişi → Layers → katmanı seçin → Move. Crop değerleri: Position → Cropping açık. Çıkış: ",
-                                 "Choose each guest's camera resolution. Clicking a number copies just that number; paste it into the matching box in vMix (Ctrl+V). Move values: graphic input → Layers → select the layer → Move. Crop values: Position → Cropping on. Output: ",
-                                 "Kameraauflösung je Gast wählen. Ein Klick auf eine Zahl kopiert nur diese Zahl; in vMix ins passende Feld einfügen (Strg+V). Move-Werte: Grafik-Eingang → Layers → Ebene wählen → Move. Crop-Werte: Position → Cropping an. Ausgabe: ")
+                    Location = new Point(12, 10), Size = new Size(1036, 60), ForeColor = Color.FromArgb(60, 70, 85),
+                    Text = Dil.T("En kolayı: \"vMix'e kopyala\"ya basın, vMix'te grafik girişinin Position sekmesinde katmanı seçip Paste'e basın. Ya da sayıya tıklayınca sadece o sayı kopyalanır; vMix'te ilgili kutuya yapıştırın (Ctrl+V). Move değerleri: grafik girişi → Layers → katmanı seçin → Move. Crop değerleri: Position → Cropping açık. Çıkış: ",
+                                 "Easiest: press \"Copy for vMix\", then in vMix on the graphic input's Position tab pick the layer and press Paste. Or choose each guest's camera resolution; clicking a number copies just that number; paste it into the matching box in vMix (Ctrl+V). Move values: graphic input → Layers → select the layer → Move. Crop values: Position → Cropping on. Output: ",
+                                 "Am einfachsten: \"Für vMix kopieren\" drücken, dann in vMix im Reiter Position des Grafik-Eingangs die Ebene wählen und Paste drücken. Oder: Kameraauflösung je Gast wählen; ein Klick auf eine Zahl kopiert nur diese Zahl; in vMix ins passende Feld einfügen (Strg+V). Move-Werte: Grafik-Eingang → Layers → Ebene wählen → Move. Crop-Werte: Position → Cropping an. Ausgabe: ")
                            + (olcek == 2 ? "3840 × 2160" : "1920 × 1080")
                 });
-                var liste = new Panel { Location = new Point(0, 76), Size = new Size(900, gorunur), AutoScroll = icerikH > gorunur };
+                var liste = new Panel { Location = new Point(0, 76), Size = new Size(1060, gorunur), AutoScroll = icerikH > gorunur };
                 f.Controls.Add(liste);
                 var kopyaIpucu = new ToolTip();
                 for (int i = 0; i < n; i++)
@@ -1482,14 +1525,29 @@ namespace Technoscope
                         kopyaIpucu.SetToolTip(d, Dil.T("Tıkla: bu sayıyı kopyala", "Click: copy this number", "Klick: diese Zahl kopieren"));
                         liste.Controls.Add(d);
                     }
-                    var bilgi = new Label { Location = new Point(12, y + 66), Size = new Size(860, 20), ForeColor = Color.FromArgb(60, 70, 85), Font = new Font("Segoe UI", 8.5f) };
+                    var bilgi = new Label { Location = new Point(12, y + 66), Size = new Size(1020, 20), ForeColor = Color.FromArgb(60, 70, 85), Font = new Font("Segoe UI", 8.5f) };
                     liste.Controls.Add(bilgi);
+                    string vmixYazi = Dil.T("vMix'e kopyala", "Copy for vMix", "Für vMix kopieren");
+                    var btnVmix = new Button { Text = vmixYazi, Location = new Point(886, y + 6), Size = new Size(150, 66), FlatStyle = FlatStyle.Flat, BackColor = Mavi, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 10f), Tag = "sabit", Cursor = Cursors.Hand };
+                    btnVmix.FlatAppearance.BorderSize = 0;
+                    string xml = null;
+                    btnVmix.Click += (o, e) =>
+                    {
+                        if (xml == null) return;
+                        try { Clipboard.SetText(xml); } catch { return; }
+                        btnVmix.Text = "✓ " + Dil.T("kopyalandı", "copied", "kopiert");
+                        var t = new System.Windows.Forms.Timer { Interval = 1100 };
+                        t.Tick += (o2, e2) => { t.Stop(); t.Dispose(); if (!btnVmix.IsDisposed) btnVmix.Text = vmixYazi; };
+                        t.Start();
+                    };
+                    liste.Controls.Add(btnVmix);
                     Action yaz = () =>
                     {
                         int kw, kh;
                         if (!Cikti.KameraCoz(cmb.Text, out kw, out kh))
                         {
                             foreach (var d in dugme) { d.Tag = ""; d.Text = "–"; d.Enabled = false; }
+                            xml = null; btnVmix.Enabled = false; btnVmix.BackColor = Color.FromArgb(150, 160, 175);
                             bilgi.Text = Dil.T("Çözünürlüğü genişlik × yükseklik olarak yazın, örn. 1920 × 1080", "Type the resolution as width × height, e.g. 1920 × 1080", "Auflösung als Breite × Höhe eingeben, z. B. 1920 × 1080");
                             return;
                         }
@@ -1497,13 +1555,18 @@ namespace Technoscope
                         var v = Cikti.Katman(p[k], olcek, kw, kh);
                         string[] deg = { Cikti.Sayi(v.X), Cikti.Sayi(v.Y), Cikti.Sayi(v.W), Cikti.Sayi(v.H), v.CX1.ToString(), v.CY1.ToString(), v.CX2.ToString(), v.CY2.ToString() };
                         for (int j = 0; j < 8; j++) { dugme[j].Tag = deg[j]; dugme[j].Text = adlar[j] + "  " + deg[j]; dugme[j].Enabled = true; }
-                        bilgi.Text = Dil.T("Pencere: ", "Window: ", "Fenster: ") + "X " + Cikti.Sayi(v.FX) + " · Y " + Cikti.Sayi(v.FY) + " · " + Cikti.Sayi(v.FW) + " × " + Cikti.Sayi(v.FH)
+                        bool ok169 = Cikti.OnAltiyaDokuz(kw, kh);
+                        xml = ok169 ? Cikti.VmixXml(v, kw, kh, olcek) : null;
+                        btnVmix.Enabled = ok169; btnVmix.BackColor = ok169 ? Mavi : Color.FromArgb(150, 160, 175);
+                        ipucu.SetToolTip(btnVmix, ok169 ? Dil.T("vMix: grafik girişi → Position → katmanı seç → Paste", "vMix: graphic input → Position → pick the layer → Paste", "vMix: Grafik-Eingang → Position → Ebene wählen → Paste")
+                                                        : Dil.T("Tek tuş sadece 16:9 kameralarda. Kamerayı vMix'te 3840 × 2160 ya da 1920 × 1080 yapın; ya da sayıları tek tek kopyalayın.", "One-click only for 16:9 cameras. Set the camera to 3840 × 2160 or 1920 × 1080 in vMix, or copy the numbers one by one.", "Ein Klick nur bei 16:9-Kameras. Kamera in vMix auf 3840 × 2160 oder 1920 × 1080 stellen oder Zahlen einzeln kopieren."));
+                        bilgi.Text = (ok169 ? "" : "⚠ " + Dil.T("16:9 değil: tek tuş kapalı, kamerayı 3840 × 2160 / 1920 × 1080 yapın. ", "Not 16:9: one-click off, set the camera to 3840 × 2160 / 1920 × 1080. ", "Nicht 16:9: Ein-Klick aus, Kamera auf 3840 × 2160 / 1920 × 1080 stellen. ")) + Dil.T("Pencere: ", "Window: ", "Fenster: ") + "X " + Cikti.Sayi(v.FX) + " · Y " + Cikti.Sayi(v.FY) + " · " + Cikti.Sayi(v.FW) + " × " + Cikti.Sayi(v.FH)
                                    + "   ·   Zoom " + v.Zoom.ToString("0.###", System.Globalization.CultureInfo.CurrentCulture);
                     };
                     cmb.TextChanged += (o, e) => yaz();
                     yaz();
                     liste.Controls.Add(cmb);
-                    if (i < n - 1) liste.Controls.Add(new Label { Location = new Point(12, y + satirH - 6), Size = new Size(860, 1), BackColor = Color.FromArgb(210, 216, 224), Tag = "sabit" });
+                    if (i < n - 1) liste.Controls.Add(new Label { Location = new Point(12, y + satirH - 6), Size = new Size(1024, 1), BackColor = Color.FromArgb(210, 216, 224), Tag = "sabit" });
                 }
                 int alt = 78 + gorunur + 10;
                 f.Controls.Add(new Label
@@ -1513,7 +1576,7 @@ namespace Technoscope
                                  "The camera fits the window exactly; the overflow is cropped equally from the edges. Layer 1 in vMix doesn't have to be Guest 1; pick the layer that holds the right camera.",
                                  "Die Kamera passt genau ins Fenster; der Überstand wird gleichmäßig beschnitten. Ebene 1 in vMix muss nicht Gast 1 sein; die Ebene mit der richtigen Kamera wählen.")
                 });
-                var kapat = new Button { Text = Dil.T("Kapat", "Close", "Schließen"), Location = new Point(788, alt + 44), Size = new Size(100, 30), FlatStyle = FlatStyle.System, DialogResult = DialogResult.OK };
+                var kapat = new Button { Text = Dil.T("Kapat", "Close", "Schließen"), Location = new Point(948, alt + 44), Size = new Size(100, 30), FlatStyle = FlatStyle.System, DialogResult = DialogResult.OK };
                 f.Controls.Add(kapat);
                 f.AcceptButton = kapat;
                 Tema.Uygula(f);
