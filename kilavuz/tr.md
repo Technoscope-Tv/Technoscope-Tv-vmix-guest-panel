@@ -182,7 +182,7 @@ Her hafta tekrarlanan yayınlar için bütün yayın ayarlarını bir adla sakla
 
 **Yeni özellikler (konuk sayısı, renkler) vMix'te görünmüyor.** Klasördeki şablon eski sürümdür; program bunu sağ altta yazar. **Şablonu kur / yenile**'ye basın ve vMix'te bir kez **Reload** deyin.
 
-**Grafik kaymış ya da kesik.** vMix'te girişin Width / Height değerleri programdaki çözünürlükle aynı olmalı (3840 × 2160 ya da 1920 × 1080). Boyut yanlışsa grafiğin ortasında kırmızı bir uyarı çıkar ve girişin gerçek boyutunu yazar; düzeltince kendiliğinden kaybolur.
+**Grafik kaymış ya da kesik.** vMix'te girişin Width / Height değerleri programdaki çözünürlükle aynı olmalı (3840 × 2160 ya da 1920 × 1080). Boyut yanlışsa grafiğin ortasında kırmızı bir uyarı çıkar ve girişin gerçek boyutunu yazar; düzeltince kendiliğinden kaybolur. Uyarı yalnızca programın verdiği adresle (sonu `?vmix`) açılınca çıkar; şablonu Chrome'da açıp bakarken görünmez. v1.14 ya da öncesinden kalan bir vMix girişinde uyarıyı geri almak için **vMix adresini kopyala** ile adresi bir kez yenileyin.
 
 **Şablonu güncellemek istiyorum.** Yeni program sürümü yeni şablonla gelir. **Şablonu kur / yenile**'ye basın; isimler ve ayarlar korunur. Sonra vMix'te girişe bir kez sağ tıklayıp **Reload** deyin.
 

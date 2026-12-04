@@ -181,7 +181,7 @@ Im Reiter **Logo und vMix**, neben **Einstellungen zurücksetzen…**. Zur Siche
 
 **Neue Funktionen (Gästezahl, Farben) erscheinen nicht in vMix.** Die Vorlage im Ordner ist veraltet; das Programm zeigt das unten rechts. **Vorlage installieren** drücken und in vMix einmal **Reload**.
 
-**Die Grafik ist verschoben oder abgeschnitten.** Width / Height des vMix-Eingangs müssen zur Auflösung im Programm passen (3840 × 2160 oder 1920 × 1080). Bei falscher Größe erscheint mitten in der Grafik ein roter Hinweis mit der tatsächlichen Größe; nach der Korrektur verschwindet er.
+**Die Grafik ist verschoben oder abgeschnitten.** Width / Height des vMix-Eingangs müssen zur Auflösung im Programm passen (3840 × 2160 oder 1920 × 1080). Bei falscher Größe erscheint mitten in der Grafik ein roter Hinweis mit der tatsächlichen Größe; nach der Korrektur verschwindet er. Der Hinweis erscheint nur mit der Adresse aus dem Programm (Endung `?vmix`); beim Ansehen der Vorlage in Chrome nicht. Für einen Eingang aus v1.14 oder älter die Adresse einmal mit **vMix-Adresse kopieren** erneuern.
 
 **Ich möchte die Vorlage aktualisieren.** Eine neue Programmversion bringt eine neue Vorlage mit. **Vorlage installieren** drücken; Namen und Einstellungen bleiben erhalten. Danach in vMix einmal mit Rechtsklick auf den Eingang **Reload** wählen.
 

@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.14.0.0")]
+[assembly: AssemblyVersion("1.15.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -729,7 +729,8 @@ namespace Technoscope
         public static string Url(string klasor)
         {
             if (string.IsNullOrEmpty(klasor)) return "";
-            try { return new Uri(Path.Combine(klasor, SablonAdi)).AbsoluteUri; } catch { return ""; }
+            // "?vmix": şablon boyut uyarısını yalnızca bu adresle (vMix'te) gösterir; Chrome'da dosyayı açınca çıkmaz
+            try { return new Uri(Path.Combine(klasor, SablonAdi)).AbsoluteUri + "?vmix"; } catch { return ""; }
         }
 
         // "1920x1080", "1920 × 1080", "3840*2160" → genişlik, yükseklik
@@ -1725,7 +1726,8 @@ namespace Technoscope
                 kontrol(!Cikti.Eski(tmp) && File.ReadAllText(Path.Combine(tmp, Cikti.EskiSablonAdi), Encoding.UTF8) == Cikti.Sablon(), "Eski adlı şablon da güncellenir");
                 File.WriteAllText(Path.Combine(tmp, Cikti.SablonAdi), "eski", Encoding.UTF8);
                 kontrol(Cikti.Eski(tmp), "Eski şablon fark edilir");
-                kontrol(Cikti.Url(tmp).StartsWith("file:///") && Cikti.Url(tmp).EndsWith(Cikti.SablonAdi), "vMix adresi");
+                kontrol(Cikti.Url(tmp).StartsWith("file:///") && Cikti.Url(tmp).EndsWith(Cikti.SablonAdi + "?vmix"), "vMix adresi (?vmix)");
+                kontrol(Cikti.Sablon().Contains("/[?&]vmix\\b/i.test(location.search)"), "Şablon: boyut uyarısı yalnızca vMix adresinde");
                 kontrol(Cikti.Konumlar(a).Contains("X 48   Y 86") && Cikti.Konumlar(new Ayar()).Contains("X 96   Y 172"), "Pencere konumları (çıkış pikseli)");
                 // vMix katmanı: kırpılan görüntü pencereye tam oturur (4K, 3 konuk, 1. pencere 96,172 · 1178,67 × 1454)
                 var pk = Yerlesim.Hesapla(new[] { 3 }, 0)[0];

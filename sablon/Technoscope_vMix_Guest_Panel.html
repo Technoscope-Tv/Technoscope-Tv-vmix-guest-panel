@@ -692,8 +692,10 @@
     en: ["The vMix Browser input is {g} pixels. Width must be {w}, Height {h}.", "Right-click the input → Input Settings → Web Browser → Width / Height. This warning disappears at the right size."],
     de: ["Der vMix-Browser-Eingang hat {g} Pixel. Width muss {w}, Height {h} sein.", "Rechtsklick auf den Eingang → Input Settings → Web Browser → Width / Height. Bei richtiger Größe verschwindet dieser Hinweis."]
   };
+  // Boyut uyarısı yalnızca vMix'e verilen adreste (…html?vmix) çıkar; dosya tarayıcıda açılınca gösterilmez
+  var VMIX = /[?&]vmix\b/i.test(location.search);
   function boyutKontrol() {
-    if (!sonCfg) return;
+    if (!sonCfg || !VMIX) return;
     var k = String(sonCfg.cozunurluk).indexOf("1080") !== -1, w = k ? 1920 : 3840, h = k ? 1080 : 2160;
     var gw = window.innerWidth, gh = window.innerHeight, e = document.getElementById("boyutUyari");
     var yanlis = gw > 0 && gh > 0 && (Math.abs(gw - w) > 2 || Math.abs(gh - h) > 2);
