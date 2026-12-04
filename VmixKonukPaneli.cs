@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.20.0.0")]
+[assembly: AssemblyVersion("1.21.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -234,7 +234,9 @@ namespace Technoscope
         // Stream Deck / Companion kontrol adresi
         public bool KontrolAcik = true, KontrolAg;
         public int KontrolPort = 8090;       // 8088 ve 8099 vMix'in kendi API portları: kullanılmaz
-        public bool PortTasindi;             // eski ayardaki 8099 / 8088 bu açılışta 8090'a taşındı (dosyaya yazılmaz)
+        public bool PortTasindi;
+        public bool CompanionAcik = true;                    // durumu Companion değişkenlerine bildir (tuş renkleri)
+        public string CompanionAdres = "http://127.0.0.1:8000";             // eski ayardaki 8099 / 8088 bu açılışta 8090'a taşındı (dosyaya yazılmaz)
         public static bool VmixPortu(int p) { return p == 8088 || p == 8099; }
         public int CerceveKalinlik = 2, CerceveRadius = 14;   // pencere çerçevesi (px, 1080p ölçeğinde)
         public bool KoseVurgu = true, Parlama = true;
@@ -369,13 +371,14 @@ namespace Technoscope
             n("isimFont", a.IsimFont); n("unvanFont", a.UnvanFont); n("isimBoyutu", a.IsimBoyutu); n("kayanBoyutu", a.KayanBoyutu); n("kayanGoster", a.KayanGoster ? 1 : 0); n("kartSure", a.KartSure);
             n("isimlikYeri", a.IsimlikYeri); n("gundemBoyutu", a.GundemBoyutu);
             n("kontrolAcik", a.KontrolAcik ? 1 : 0); n("kontrolAg", a.KontrolAg ? 1 : 0); n("kontrolPort", a.KontrolPort);
+            n("companionAcik", a.CompanionAcik ? 1 : 0); n("companionAdres", a.CompanionAdres);
             n("klasor", a.Klasor); n("otomatik", a.Otomatik ? 1 : 0);
             n("ytAdres", a.YtAdres); n("ytAnahtar", a.YtAnahtar); n("yorumGoster", a.YorumGoster ? 1 : 0); n("yorumSayisi", a.YorumSayisi); n("yorumVideo", a.YorumVideo);
             return l;
         }
 
         // Hazır ayara girmeyenler: bu bilgisayara / vMix kurulumuna / YouTube'a ait olanlar
-        static readonly string[] HazirDisi = { "cozunurluk", "kartSure", "kontrolAcik", "kontrolAg", "kontrolPort", "klasor", "otomatik", "ytAdres", "ytAnahtar", "yorumGoster", "yorumSayisi", "yorumVideo" };
+        static readonly string[] HazirDisi = { "cozunurluk", "kartSure", "kontrolAcik", "kontrolAg", "kontrolPort", "companionAcik", "companionAdres", "klasor", "otomatik", "ytAdres", "ytAnahtar", "yorumGoster", "yorumSayisi", "yorumVideo" };
         public static bool HazirAnahtari(string k) { return !HazirDisi.Contains(k) && !Regex.IsMatch(k, @"^k\d+kamera$"); }
 
         public static Hazir HazirOlustur(Ayar a, string ad)
@@ -491,6 +494,8 @@ namespace Technoscope
             a.IsimlikYeri = sayi("isimlikYeri", 0, 0, 2); a.GundemBoyutu = sayi("gundemBoyutu", 100, 60, 150);
             a.KontrolAcik = ev("kontrolAcik", true); a.KontrolAg = ev("kontrolAg", false); a.KontrolPort = sayi("kontrolPort", 8090, 1024, 65535);
             if (Ayar.VmixPortu(a.KontrolPort)) { a.KontrolPort = 8090; a.PortTasindi = true; }
+            a.CompanionAcik = ev("companionAcik", true); a.CompanionAdres = al("companionAdres", "http://127.0.0.1:8000").Trim();
+            if (a.CompanionAdres == "") a.CompanionAdres = "http://127.0.0.1:8000";
             a.Klasor = al("klasor", ""); a.Otomatik = ev("otomatik", false);
             a.YtAdres = al("ytAdres", ""); a.YtAnahtar = al("ytAnahtar", "").Trim(); a.YorumGoster = ev("yorumGoster", true); a.YorumSayisi = sayi("yorumSayisi", 5, 1, 20); a.YorumVideo = al("yorumVideo", "");
         }
@@ -1472,6 +1477,103 @@ namespace Technoscope
         }
     }
 
+    // Durumu Bitfocus Companion'ın değişkenlerine bildirir: tuşlar açık / kapalıya göre renk alabilsin.
+    // Companion HTTP API: POST /api/custom-variable/<ad>/value?value=<değer> (eski sürümler: GET /set/custom-variable/<ad>?value=)
+    static class CompanionDurum
+    {
+        static readonly object kilit = new object();
+        static readonly Dictionary<string, string> son = new Dictionary<string, string>();
+        static string sonAdres = "";
+        static DateTime tamGonderim = DateTime.MinValue, bekle = DateTime.MinValue;
+        static bool calisiyor;
+        public static volatile string Durum = "";
+        public static volatile bool Bagli;
+
+        public static readonly string[] Adlar = { "isimlik1", "isimlik2", "isimlik3", "isimlik4", "isimlik5", "isimlik6", "isimlik7", "isimlik8", "isimlik9", "canli", "kayan", "yorumlar", "kart" };
+
+        // 1 = ekranda / açık, 0 = kapalı
+        public static Dictionary<string, string> Degerler(Ayar a, bool kartAcik)
+        {
+            var d = new Dictionary<string, string>();
+            for (int i = 0; i < Ayar.EnFazla; i++) d["isimlik" + (i + 1)] = i < a.Sayi && a.K[i].Goster ? "1" : "0";
+            d["canli"] = a.CanliGoster ? "1" : "0";
+            d["kayan"] = a.KayanGoster ? "1" : "0";
+            d["yorumlar"] = a.YorumGoster ? "1" : "0";
+            d["kart"] = kartAcik ? "1" : "0";
+            return d;
+        }
+
+        // Değişenleri arka planda gönderir; yarım dakikada bir hepsini yeniden (Companion yeniden açılmış olabilir)
+        public static void Bildir(Ayar a, bool kartAcik)
+        {
+            if (!a.CompanionAcik) { Bagli = false; Durum = ""; return; }
+            var d = Degerler(a, kartAcik);
+            List<KeyValuePair<string, string>> degisen;
+            string adres;
+            lock (kilit)
+            {
+                if (calisiyor || DateTime.Now < bekle) return;
+                if (sonAdres != a.CompanionAdres || DateTime.Now - tamGonderim > TimeSpan.FromSeconds(30)) { son.Clear(); sonAdres = a.CompanionAdres; tamGonderim = DateTime.Now; }
+                degisen = d.Where(kv => { string v; return !son.TryGetValue(kv.Key, out v) || v != kv.Value; }).ToList();
+                if (degisen.Count == 0) return;
+                calisiyor = true;
+                adres = sonAdres;
+            }
+            new Thread(() => Gonder(adres, degisen)) { IsBackground = true }.Start();
+        }
+
+        static void Gonder(string temel, List<KeyValuePair<string, string>> l)
+        {
+            try
+            {
+                var eksik = new List<string>();
+                foreach (var kv in l)
+                {
+                    int s = Yaz(temel, kv.Key, kv.Value);
+                    if (s == -1)
+                    {
+                        Bagli = false;
+                        Durum = Dil.T("Companion'a bağlanılamadı (açık mı? adres: ", "Could not reach Companion (running? address: ", "Companion nicht erreichbar (läuft es? Adresse: ") + temel + ")";
+                        lock (kilit) bekle = DateTime.Now.AddSeconds(10);
+                        return;
+                    }
+                    if (s == 404) eksik.Add(kv.Key);
+                    lock (kilit) son[kv.Key] = kv.Value;   // eksik değişkeni her yarım dakikada bir yeniden dener
+                }
+                Bagli = true;
+                Durum = eksik.Count == 0 ? Dil.T("Companion'a bağlı", "Connected to Companion", "Mit Companion verbunden")
+                    : Dil.T("Companion'da şu değişkenler yok: ", "Missing in Companion: ", "In Companion fehlen: ") + string.Join(", ", eksik);
+            }
+            finally { lock (kilit) calisiyor = false; }
+        }
+
+        // 200 → 200; değişken / adres yok → 404; bağlantı yok → -1
+        static int Yaz(string temel, string ad, string deger)
+        {
+            temel = temel.TrimEnd('/');
+            int kod = Istek("POST", temel + "/api/custom-variable/" + Uri.EscapeDataString(ad) + "/value?value=" + Uri.EscapeDataString(deger));
+            if (kod == 404 || kod == 405) { int eski = Istek("GET", temel + "/set/custom-variable/" + Uri.EscapeDataString(ad) + "?value=" + Uri.EscapeDataString(deger)); if (eski >= 200 && eski < 300) return 200; }
+            return kod >= 200 && kod < 300 ? 200 : kod;
+        }
+
+        static int Istek(string yontem, string url)
+        {
+            try
+            {
+                var r = (HttpWebRequest)WebRequest.Create(url);
+                r.Method = yontem; r.Proxy = null; r.Timeout = 1500; r.ReadWriteTimeout = 1500; r.KeepAlive = false;
+                if (yontem == "POST") { r.ContentType = "text/plain"; r.ContentLength = 0; }
+                using (var c = (HttpWebResponse)r.GetResponse()) return (int)c.StatusCode;
+            }
+            catch (WebException ex)
+            {
+                var c = ex.Response as HttpWebResponse;
+                return c != null ? (int)c.StatusCode : -1;
+            }
+            catch { return -1; }
+        }
+    }
+
     static class Guncelleme
     {
         const string Repo = "Technoscope-Tv/Technoscope-Tv-vmix-guest-panel";
@@ -1905,6 +2007,63 @@ namespace Technoscope
                     kontrol(gizli == 4, "Ağ grafiği: klasör dışına çıkılamaz");
                 }
                 catch (Exception ex) { kontrol(false, "Kontrol sunucusu: " + ex.Message); }
+                // ---- Companion tuş renkleri: durum değişkenlere gider ----
+                try
+                {
+                    var ca = new Ayar { Sayi = 3, CanliGoster = false };
+                    ca.K[1].Goster = false;
+                    var cd = CompanionDurum.Degerler(ca, true);
+                    kontrol(cd["isimlik1"] == "1" && cd["isimlik2"] == "0" && cd["isimlik3"] == "1" && cd["isimlik4"] == "0" && cd["canli"] == "0" && cd["kart"] == "1" && cd.Count == CompanionDurum.Adlar.Length && CompanionDurum.Adlar.All(cd.ContainsKey), "Companion değişkenleri");
+                    var sahte = new TcpListener(IPAddress.Loopback, 0); sahte.Start();
+                    int sp = ((IPEndPoint)sahte.LocalEndpoint).Port;
+                    var gelen = new List<string>();
+                    var sahteIs = new Thread(() =>
+                    {
+                        try
+                        {
+                            while (true)
+                            {
+                                using (var c = sahte.AcceptTcpClient())
+                                {
+                                    var ns = c.GetStream(); var r = new StreamReader(ns);
+                                    string ilk = r.ReadLine() ?? ""; while (!string.IsNullOrEmpty(r.ReadLine())) { }
+                                    lock (gelen) gelen.Add(ilk);
+                                    bool yok = ilk.Contains("/kart");
+                                    var y = Encoding.ASCII.GetBytes(yok ? "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n" : "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok");
+                                    ns.Write(y, 0, y.Length);
+                                }
+                            }
+                        }
+                        catch { }
+                    }) { IsBackground = true };
+                    sahteIs.Start();
+                    ca.CompanionAdres = "http://127.0.0.1:" + sp;
+                    CompanionDurum.Bildir(ca, false);
+                    for (int i = 0; i < 60 && (gelen.Count < 13 || CompanionDurum.Durum == ""); i++) Thread.Sleep(100);
+                    Thread.Sleep(200);
+                    string[] g; lock (gelen) g = gelen.ToArray();
+                    kontrol(g.Contains("POST /api/custom-variable/isimlik2/value?value=0 HTTP/1.1") && g.Contains("POST /api/custom-variable/isimlik1/value?value=1 HTTP/1.1")
+                        && g.Any(x => x.StartsWith("GET /set/custom-variable/kart?value=0")) && CompanionDurum.Bagli && CompanionDurum.Durum.Contains("kart"), "Companion'a POST; eksik değişken bildirilir");
+                    int once; lock (gelen) once = gelen.Count;
+                    CompanionDurum.Bildir(ca, false); Thread.Sleep(300);
+                    int sonra; lock (gelen) sonra = gelen.Count;
+                    ca.K[0].Goster = false;
+                    CompanionDurum.Bildir(ca, false);
+                    for (int i = 0; i < 30 && gelen.Count == sonra; i++) Thread.Sleep(100);
+                    Thread.Sleep(200);
+                    lock (gelen) g = gelen.Skip(sonra).ToArray();
+                    kontrol(sonra == once && g.Length == 1 && g[0].StartsWith("POST /api/custom-variable/isimlik1/value?value=0"), "Companion'a yalnızca değişen gider");
+                    sahte.Stop();
+                    ca.CompanionAdres = "http://127.0.0.1:1";
+                    CompanionDurum.Bildir(ca, false);
+                    for (int i = 0; i < 40 && CompanionDurum.Bagli; i++) Thread.Sleep(100);
+                    kontrol(!CompanionDurum.Bagli && CompanionDurum.Durum.Length > 0, "Companion kapalıyken sessizce geçer");
+                }
+                catch (Exception ex) { kontrol(false, "Companion: " + ex.Message); }
+                var cmp = new Ayar { CompanionAcik = false, CompanionAdres = "http://10.0.0.5:8000" };
+                Depo.Kaydet(ayarDosya, cmp); var cmp2 = Depo.Yukle(ayarDosya);
+                kontrol(!cmp2.CompanionAcik && cmp2.CompanionAdres == "http://10.0.0.5:8000" && new Ayar().CompanionAcik && !Depo.HazirAnahtari("companionAdres"), "Companion ayarları kaydedilir, hazır ayara girmez");
+
                 // ---- Sıfırlama ve yeni yayında yorum temizliği ----
                 var ty = new Ayar(); ty.Yorumlar.Add(new Yorum { Ad = "a", Metin = "eski" }); ty.YorumVideo = "AAAAAAAAAAA";
                 kontrol(!AnaForm.EskiYorumlariTemizle(ty, "AAAAAAAAAAA") && ty.Yorumlar.Count == 1, "Aynı yayında onaylı yorumlar kalır");
@@ -2833,7 +2992,7 @@ namespace Technoscope
 
         void KontrolAyarlari()
         {
-            using (var f = new Form { Text = "Stream Deck / Bitfocus Companion", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(760, 470), Font = Font, ShowInTaskbar = false })
+            using (var f = new Form { Text = "Stream Deck / Bitfocus Companion", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(760, 548), Font = Font, ShowInTaskbar = false })
             {
                 var chkAcik = new CheckBox { Text = Dil.T("Kontrol adresini aç", "Enable control address", "Steueradresse aktivieren"), Location = new Point(16, 16), AutoSize = true, Checked = A.KontrolAcik };
                 f.Controls.Add(new Label { Text = "Port", Location = new Point(260, 18), AutoSize = true });
@@ -2860,14 +3019,20 @@ namespace Technoscope
                 doldur();
                 nudPort.ValueChanged += (o, e) => doldur();
                 chkAg.CheckedChanged += (o, e) => doldur();
-                var btnKopya = new Button { Text = Dil.T("Seçili adresi kopyala", "Copy selected address", "Gewählte Adresse kopieren"), Location = new Point(16, 422), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
+                var btnKopya = new Button { Text = Dil.T("Seçili adresi kopyala", "Copy selected address", "Gewählte Adresse kopieren"), Location = new Point(16, 500), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
                 btnKopya.Click += (o, e) => { if (lv.SelectedItems.Count > 0) try { Clipboard.SetText(lv.SelectedItems[0].Text); } catch { } };
                 lv.DoubleClick += (o, e) => { if (lv.SelectedItems.Count > 0) try { Clipboard.SetText(lv.SelectedItems[0].Text); } catch { } };
-                var btnDene = new Button { Text = Dil.T("Tarayıcıda aç", "Open in browser", "Im Browser öffnen"), Location = new Point(224, 422), Size = new Size(160, 32), FlatStyle = FlatStyle.System };
+                var btnDene = new Button { Text = Dil.T("Tarayıcıda aç", "Open in browser", "Im Browser öffnen"), Location = new Point(224, 500), Size = new Size(160, 32), FlatStyle = FlatStyle.System };
                 btnDene.Click += (o, e) => { try { Process.Start("http://localhost:" + nudPort.Value + "/"); } catch { } };
-                var tamam = new Button { Text = Dil.T("Kaydet", "Save", "Speichern"), Location = new Point(560, 422), Size = new Size(90, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.OK };
-                var iptal = new Button { Text = Dil.T("İptal", "Cancel", "Abbrechen"), Location = new Point(656, 422), Size = new Size(90, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel };
-                f.Controls.AddRange(new Control[] { chkAcik, nudPort, chkAg, aciklama, lv, btnKopya, btnDene, tamam, iptal });
+                var tamam = new Button { Text = Dil.T("Kaydet", "Save", "Speichern"), Location = new Point(560, 500), Size = new Size(90, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.OK };
+                var iptal = new Button { Text = Dil.T("İptal", "Cancel", "Abbrechen"), Location = new Point(656, 500), Size = new Size(90, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel };
+                // Tuş renkleri: durum Companion değişkenlerine gider
+                var chkComp = new CheckBox { Text = Dil.T("Durumu Companion'a bildir (tuş renkleri)", "Report status to Companion (button colours)", "Status an Companion melden (Tastenfarben)"), Location = new Point(16, 422), AutoSize = true, Checked = A.CompanionAcik };
+                f.Controls.Add(new Label { Text = Dil.T("Companion adresi", "Companion address", "Companion-Adresse"), Location = new Point(360, 424), AutoSize = true });
+                var txtComp = new TextBox { Text = A.CompanionAdres, Location = new Point(494, 420), Size = new Size(250, 26) };
+                var lblComp = new Label { Location = new Point(16, 452), Size = new Size(728, 40), ForeColor = Color.FromArgb(60, 70, 85),
+                    Text = (CompanionDurum.Durum != "" ? "● " + CompanionDurum.Durum + "\n" : "") + Dil.T("Değişkenler: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = açık, 0 = kapalı). Ayrıntı: kılavuz → Stream Deck tuş renkleri.", "Variables: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = on, 0 = off). Details: manual → Stream Deck button colours.", "Variablen: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = an, 0 = aus). Details: Handbuch → Stream-Deck-Tastenfarben.") };
+                f.Controls.AddRange(new Control[] { chkAcik, nudPort, chkAg, aciklama, lv, btnKopya, btnDene, tamam, iptal, chkComp, txtComp, lblComp });
                 f.AcceptButton = tamam; f.CancelButton = iptal;
                 f.FormClosing += (o, e) =>
                 {
@@ -2878,6 +3043,10 @@ namespace Technoscope
                 Tema.Uygula(f);
                 if (f.ShowDialog(this) != DialogResult.OK) return;
                 A.KontrolAcik = chkAcik.Checked; A.KontrolPort = (int)nudPort.Value; A.KontrolAg = chkAg.Checked;
+                A.CompanionAcik = chkComp.Checked;
+                string ca = txtComp.Text.Trim();
+                if (ca != "" && !ca.StartsWith("http", StringComparison.OrdinalIgnoreCase)) ca = "http://" + ca;
+                A.CompanionAdres = ca == "" ? "http://127.0.0.1:8000" : ca;
                 Kaydet();
                 KontrolBaslat();
             }
@@ -2963,7 +3132,12 @@ namespace Technoscope
             p.Controls.AddRange(new Control[] { txtYtAdres, btnYtBaslat, txtYtAnahtar, lnkAnahtar, lblYtDurum, lvGelen, btnOnay, btnGizle, lstOnayli, btnDuzenle, btnKaldir, btnHepsi, chkYorumGoster, nudYorumSayisi });
 
             yorumSaati = new System.Windows.Forms.Timer { Interval = 500 };
-            yorumSaati.Tick += (o, e) => { if (yorumSurum != YorumIzleyici.Surum) YorumlariYenile(); KartDurumu(); };
+            yorumSaati.Tick += (o, e) =>
+            {
+                if (yorumSurum != YorumIzleyici.Surum) YorumlariYenile();
+                KartDurumu();
+                if (!Demo && !Guncelleme.TestModu()) CompanionDurum.Bildir(A, KartAcik());
+            };
             yorumSaati.Start();
             FormClosed += (o, e) => yorumSaati.Stop();
             YorumlariYenile();

@@ -154,6 +154,23 @@ The program can be controlled from Stream Deck or Bitfocus Companion buttons. On
 - If the port is in use, a red note appears; choose another port. The default port is **8090**. 8088 and 8099 are vMix's own ports (Web and TCP API) and cannot be chosen; an old setting of 8099 is moved to 8090 on start, with a one-time note.
 - Opening `http://localhost:8090/` in a browser lists all commands as clickable links.
 
+**Stream Deck button colours** (e.g. red while a strap is on air, green when off): the program reports the status to Companion variables on every change. 1 = on / on air, 0 = off.
+
+| Variable | Shows |
+|---|---|
+| `isimlik1` … `isimlik9` | Whether that guest's strap is on air |
+| `canli` | LIVE badge |
+| `kayan` | Ticker |
+| `yorumlar` | YouTube comments in the ticker |
+| `kart` | Whether the question card is on air |
+
+1. In Companion create these variables once under **Variables → Custom Variables** (start value 0).
+2. Set the button background to the "off" colour (e.g. green).
+3. Add the Internal feedback that checks a variable's value (**Variable: Check value**): if `$(custom:isimlik1)` = `1`, background red.
+4. In the program's **Stream Deck / Companion…** window keep **Report status to Companion** ticked (on by default). The default Companion address is `http://127.0.0.1:8000`; enter its address if Companion runs on another computer.
+
+The window shows the connection status and lists variables missing in Companion. If Companion is closed, the program carries on silently.
+
 **Opening the graphic on another computer** (e.g. vMix runs on a different PC, or to watch on a tablet): the easiest way is the **Network address…** button on the Logo and vMix tab. The program turns on network access if needed (it asks first) and shows two addresses, **For vMix** and **For viewing in a browser**, each with a **Copy** button, ready to paste into an e-mail or message. Manually: in the **Stream Deck / Companion…** window tick **Allow other computers on the network**. The address `http://<this computer's IP>:8090/grafik/?vmix` appears at the top of the list and under the Logo and vMix tab. Paste it as the URL of a **Web Browser** input in vMix on the other computer (Width / Height as the resolution). The graphic updates from this program without any file sharing. To just look at it in a browser, remove `?vmix` at the end. Windows Firewall may ask once; allow it for **Private networks**. The address only works while the program is running.
 
 ## Presets {#hazir}

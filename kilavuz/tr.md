@@ -155,6 +155,23 @@ Program, Stream Deck ya da Bitfocus Companion tuşlarından kontrol edilebilir. 
 - Port doluysa (başka bir program kullanıyorsa) sekmede kırmızı uyarı çıkar; farklı bir port seçin. Varsayılan port **8090**. 8088 ve 8099 vMix'in kendi portları (Web ve TCP API) olduğu için seçilemez; eski ayarlarda 8099 varsa program açılışta 8090'a taşır ve bir kez haber verir.
 - `http://localhost:8090/` adresini tarayıcıda açınca bütün komutlar tıklanabilir liste olarak görünür.
 
+**Stream Deck tuş renkleri** (isimlik ekrandaysa kırmızı, değilse yeşil gibi): program her değişiklikte durumu Companion'ın değişkenlerine bildirir. 1 = açık / ekranda, 0 = kapalı.
+
+| Değişken | Ne gösterir |
+|---|---|
+| `isimlik1` … `isimlik9` | O konuğun isimliği ekranda mı |
+| `canli` | CANLI rozeti |
+| `kayan` | Kayan yazı |
+| `yorumlar` | Kayan yazıdaki YouTube yorumları |
+| `kart` | Soru kartı ekranda mı |
+
+1. Companion'da **Variables → Custom Variables** bölümünde bu adlarla değişkenleri bir kez oluşturun (başlangıç değeri 0).
+2. Tuşun arka planını kapalı rengine (örn. yeşil) ayarlayın.
+3. Tuşa **Feedbacks** altından Internal'daki değişken değerini kontrol eden geri bildirimi ekleyin (**Variable: Check value**): `$(custom:isimlik1)` = `1` ise arka plan kırmızı.
+4. Programda **Stream Deck / Companion…** penceresinde **Durumu Companion'a bildir** işaretli olsun (varsayılan açık). Companion adresi varsayılan `http://127.0.0.1:8000`; Companion başka bilgisayardaysa onun adresini yazın.
+
+Pencerenin altında bağlantı durumu yazar; Companion'da olmayan değişkenler de orada listelenir. Companion kapalıysa program sessizce devam eder.
+
 **Grafiği ağdaki başka bilgisayarda açmak** (örn. vMix başka bilgisayardaysa ya da tablette izlemek için): en kolayı Logo ve vMix sekmesinde **Ağ adresi…** düğmesi. Program gerekirse ağdan erişimi açar (önce sorar) ve iki adresi gösterir: **vMix için** ve **Tarayıcıda bakmak için**, her birinin yanında **Kopyala** düğmesiyle; e-postaya ya da mesaja yapıştırıp paylaşabilirsiniz. Elle açmak için: **Stream Deck / Companion…** penceresinde **Ağdaki diğer bilgisayarlar da erişebilsin** kutusunu işaretleyin. Listenin en üstünde `http://<bu bilgisayarın IP'si>:8090/grafik/?vmix` adresi çıkar; aynı adres Logo ve vMix sekmesinin altında da yazar. Bu adresi diğer bilgisayardaki vMix'te **Web Browser** girişinin URL'sine yapıştırın (Width / Height çözünürlükle aynı). Grafik dosya paylaşımı gerekmeden, bu programdan güncellenir. Tarayıcıda sadece bakmak için adresin sonundaki `?vmix`'i silin. Windows güvenlik duvarı ilk seferde izin isteyebilir; **Özel ağ** için izin verin. Program kapalıyken bu adres çalışmaz.
 
 ## Hazır yayın ayarları {#hazir}
