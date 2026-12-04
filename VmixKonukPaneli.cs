@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.15.0.0")]
+[assembly: AssemblyVersion("1.16.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -3172,7 +3172,10 @@ namespace Technoscope
             p.Controls.Add(Gri(Dil.T("vMix → Add Input → Web Browser → URL kutusuna yapıştırın. Width / Height çözünürlükle aynı olmalı (4096 değil 3840).",
                                      "Paste into vMix → Add Input → Web Browser → URL. Width / Height must match the resolution (3840, not 4096).",
                                      "In vMix → Add Input → Web Browser → URL einfügen. Width / Height wie die Auflösung (3840, nicht 4096)."), 130, 336));
-            p.Controls.AddRange(new Control[] { cmbCoz, txtKlasor, btnKlasor, btnKur, btnUrl, txtUrl });
+            var btnTarayici = new Button { Text = Dil.T("Tarayıcıda aç", "Open in browser", "Im Browser öffnen"), Location = new Point(546, 260), Size = new Size(160, 32), FlatStyle = FlatStyle.System };
+            ipucu.SetToolTip(btnTarayici, Dil.T("Grafiği varsayılan tarayıcıda (Chrome, Edge…) aç. Boyut uyarısı burada çıkmaz; o yalnızca vMix adresinde.", "Open the graphic in the default browser (Chrome, Edge…). The size warning does not appear here; only with the vMix address.", "Grafik im Standardbrowser öffnen (Chrome, Edge…). Der Größenhinweis erscheint hier nicht, nur mit der vMix-Adresse."));
+            btnTarayici.Click += (o, e) => TarayicidaAc();
+            p.Controls.AddRange(new Control[] { cmbCoz, txtKlasor, btnKlasor, btnKur, btnUrl, btnTarayici, txtUrl });
 
             p.Controls.Add(new Label { Text = Dil.T("Ayarlar", "Settings", "Einstellungen"), Location = new Point(12, 366), AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f) });
             var btnDisa = new Button { Text = Dil.T("Dışa aktar…", "Export…", "Exportieren…"), Location = new Point(130, 360), Size = new Size(150, 32), FlatStyle = FlatStyle.System };
@@ -3199,6 +3202,20 @@ namespace Technoscope
                 try { Clipboard.SetText(txtUrl.Text); } catch { }
                 lblAltDurum.Text = Dil.T("Kopyalandı. vMix → Add Input → Web Browser → URL kutusuna yapıştırın; Width ve Height: ", "Copied. Paste into vMix → Add Input → Web Browser → URL; Width and Height: ", "Kopiert. In vMix → Add Input → Web Browser → URL einfügen; Width und Height: ") + CozYazi();
             };
+        }
+
+        // Şablonu "?vmix" olmadan varsayılan tarayıcıda açar (bakmak için; boyut uyarısı çıkmaz)
+        void TarayicidaAc()
+        {
+            if (string.IsNullOrEmpty(A.Klasor)) { KlasorSec(); if (string.IsNullOrEmpty(A.Klasor)) return; }
+            string dosya = Path.Combine(A.Klasor, Cikti.SablonAdi);
+            if (!File.Exists(dosya)) { Gonder(); if (!File.Exists(dosya)) return; }
+            try
+            {
+                Process.Start(new ProcessStartInfo(dosya) { UseShellExecute = true });
+                lblAltDurum.Text = Dil.T("Grafik tarayıcıda açıldı. Değişiklikleri görmek için önce \"Yayına gönder\"; tarayıcı kendiliğinden yenilenir.", "Graphic opened in the browser. Press \"Send to air\" to see changes; the browser updates by itself.", "Grafik im Browser geöffnet. Für Änderungen \"Auf Sendung\"; der Browser aktualisiert sich selbst.");
+            }
+            catch (Exception ex) { lblAltDurum.Text = ex.Message; }
         }
 
         string CozYazi() { return cmbCoz.SelectedIndex == 1 ? "1920 × 1080" : "3840 × 2160"; }
