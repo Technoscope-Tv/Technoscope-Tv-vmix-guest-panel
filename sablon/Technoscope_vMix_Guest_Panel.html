@@ -34,6 +34,7 @@
     --font-title: 'Inter', sans-serif;
     --name-scale: 1;
     --ticker-scale: 1;
+    --topic-scale: 1;
     --kh: 88px;
     --win-rgb: 0, 168, 255;
     --fb-w: 2px;
@@ -221,6 +222,15 @@
     transform: translateY(8px);
   }
 
+  /* İsimlik çerçevenin içinde: çerçevenin alt şeridi olur (kendi kenarlığı yok, alt köşeler çerçeveyle aynı) */
+  .kj-card.icerde {
+    border: none;
+    border-left: 6px solid var(--kj-strip);
+    border-radius: 0 0 var(--kj-r, 10px) var(--kj-r, 10px);
+    box-shadow: inset 0 1px 0 rgba(var(--win-rgb), 0.55);
+  }
+  .kj-card.icerde.hidden { transform: none; }
+
   .kj-card::after {
     content: "";
     position: absolute;
@@ -321,12 +331,16 @@
 
   .topic-area {
     flex: 1;
+    align-self: stretch;
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: center;
     min-width: 0;
     gap: 8px;
   }
+  .topic-header, .ticker-wrap { transition: opacity .35s ease; }
+  .topic-area.kart-acik .topic-header, .topic-area.kart-acik .ticker-wrap { opacity: 0; }
 
   .topic-header {
     display: flex;
@@ -339,9 +353,9 @@
     color: #ffffff;
     font-family: 'Chakra Petch', sans-serif;
     font-weight: 700;
-    font-size: 14px;
+    font-size: calc(14px * var(--topic-scale));
     letter-spacing: 1.5px;
-    padding: 4px 12px;
+    padding: calc(4px * var(--topic-scale)) calc(12px * var(--topic-scale));
     border-radius: 4px;
     flex-shrink: 0;
     box-shadow: 0 0 12px rgba(var(--frame-rgb), 0.5);
@@ -349,7 +363,8 @@
 
   .topic-text {
     font-family: 'Chakra Petch', sans-serif;
-    font-size: 28px;
+    font-size: calc(28px * var(--topic-scale));
+    line-height: 1.2;
     font-weight: 700;
     color: #ffffff;
     letter-spacing: 0.6px;
@@ -387,34 +402,37 @@
   .ticker-yorum { color: var(--name-color); }
   .ticker-ayrac { color: rgba(var(--frame-rgb), 0.9); padding: 0 14px; }
 
-  /* SORU KARTI: izleyici yorumu ya da elle yazılan soru, alt bandın üstünde */
+  /* SORU KARTI: izleyici yorumu ya da elle yazılan soru; alt bantta gündem ve kayan yazının yerini alır
+     (kameralar grafiğin üstünde durduğu için kart kamera alanına çıkmaz) */
   .soru-kart {
     position: absolute;
-    left: 50%;
-    bottom: 160px;
-    width: 1180px;
-    max-width: calc(100% - 96px);
-    transform: translate(-50%, 24px);
+    left: 0; right: 0; top: 9px; bottom: 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 16px;
     opacity: 0;
+    transform: translateY(10px);
     transition: opacity .45s ease, transform .45s ease;
-    background: linear-gradient(90deg, rgba(var(--panel-dark-rgb), 0.97) 0%, rgba(var(--panel-rgb), 0.95) 50%, rgba(var(--panel-dark-rgb), 0.97) 100%);
-    border: 1.5px solid rgba(var(--frame-rgb), 0.7);
-    border-left: 6px solid rgb(var(--accent-rgb));
-    border-radius: 14px;
-    padding: 18px 28px 22px;
-    box-shadow: 0 12px 40px rgba(0,0,0,.85), 0 0 26px rgba(var(--frame-rgb), .25);
+    background: linear-gradient(90deg, rgb(var(--panel-dark-rgb)) 0%, rgb(var(--panel-rgb)) 50%, rgb(var(--panel-dark-rgb)) 100%);
+    border: 1px solid rgba(var(--frame-rgb), 0.7);
+    border-left: 5px solid rgb(var(--accent-rgb));
+    border-radius: 8px;
+    overflow: hidden;
+    pointer-events: none;
   }
-  .soru-kart.acik { opacity: 1; transform: translate(-50%, 0); }
-  .soru-ust { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-  .soru-yt { width: 40px; height: 28px; flex-shrink: 0; }
+  .soru-kart.acik { opacity: 1; transform: translateY(0); }
+  .soru-ust { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .soru-yt { width: 30px; height: 21px; flex-shrink: 0; }
   .soru-etiket {
-    font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 1.5px;
-    color: #fff; background: rgb(var(--frame-rgb)); padding: 3px 10px; border-radius: 4px;
+    font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 1.5px; flex-shrink: 0;
+    color: #fff; background: rgb(var(--frame-rgb)); padding: 2px 9px; border-radius: 4px;
   }
-  .soru-ad { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 26px; color: rgb(var(--accent-rgb)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .soru-ad { font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.1; color: rgb(var(--accent-rgb)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .soru-metin {
-    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 34px; line-height: 1.3; color: var(--name-color);
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    font-family: 'Inter', sans-serif; font-weight: 600; font-size: 24px; line-height: 1.2; color: var(--name-color);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
 
   @keyframes tickerAnim {
@@ -484,27 +502,26 @@
 
   <div class="guests" id="guests"></div>
 
-  <div class="soru-kart" id="soruKart">
-    <div class="soru-ust">
-      <svg class="soru-yt" id="soruYt" viewBox="0 0 40 28"><rect width="40" height="28" rx="7" fill="#FF0000"/><path d="M16 8 L27 14 L16 20 Z" fill="#fff"/></svg>
-      <span class="soru-etiket" id="soruEtiket">SORU</span>
-      <span class="soru-ad" id="soruAd"></span>
-    </div>
-    <div class="soru-metin" id="soruMetin"></div>
-  </div>
-
   <div class="bottom-bar">
     <div class="brand-box">
       <img id="brandLogoImg" class="brand-logo-round" alt="Logo">
     </div>
     <div class="divider-v"></div>
-    <div class="topic-area">
+    <div class="topic-area" id="topicArea">
       <div class="topic-header">
         <span class="topic-pill" id="topicPill">GÜNDEM</span>
         <div class="topic-text" id="topicText"></div>
       </div>
       <div class="ticker-wrap" id="tickerWrap">
         <div class="ticker-move" id="tickerText"></div>
+      </div>
+      <div class="soru-kart" id="soruKart">
+        <div class="soru-ust">
+          <svg class="soru-yt" id="soruYt" viewBox="0 0 40 28"><rect width="40" height="28" rx="7" fill="#FF0000"/><path d="M16 8 L27 14 L16 20 Z" fill="#fff"/></svg>
+          <span class="soru-etiket" id="soruEtiket">SORU</span>
+          <span class="soru-ad" id="soruAd"></span>
+        </div>
+        <div class="soru-metin" id="soruMetin"></div>
       </div>
     </div>
     <div class="divider-v" id="clockDivider"></div>
@@ -533,6 +550,7 @@
       { x: 665.33, y: 86, w: 589.33, h: 727, kh: 88, kg: 10 },
       { x: 1282.67, y: 86, w: 589.33, h: 727, kh: 88, kg: 10 }
     ],
+    isimlikYeri: "alt", gundemBoyutu: 100,
     gundemEtiketi: "GÜNDEM", yayinBasligi: "", altKayanYazi: "", kayanYaziSure: 28, kayanYorumlar: [], kayanGoster: true, kayanBoyutu: 100,
     soruKarti: { goster: false, ad: "", metin: "", youtube: false, bitis: 0 },
     ustEtiket: "TECHNOSCOPE • CANLI YAYIN STÜDYOSU", ustEtiketGoster: true,
@@ -634,7 +652,9 @@
     var p = cfg.pencereler && cfg.pencereler.length ? cfg.pencereler : VARSAYILAN.pencereler;
     var c0 = cfg.cerceve || VARSAYILAN.cerceve, fb = Math.max(0, Math.min(20, Number(c0.kalinlik)));
     if (isNaN(fb)) fb = 2;
-    var anahtar = JSON.stringify(p) + "|" + fb;
+    var fr = Math.max(0, Math.min(80, Number(c0.radius) || 0));
+    var icerde = cfg.isimlikYeri === "icerde";
+    var anahtar = JSON.stringify(p) + "|" + fb + "|" + fr + "|" + icerde;
     if (anahtar !== sonYerlesim) {
       sonYerlesim = anahtar;
       while (slotlar.length < p.length) slotlar.push(slotOlustur());
@@ -644,14 +664,17 @@
         s.kj.style.display = r ? "" : "none";
         if (!r) continue;
         var kh = r.kh || 88, kg = r.kg == null ? 10 : r.kg;
-        // Çerçeve pencerenin dışına çizilir: içi tam pencere (kamera alanı), kenar kalınlığı dışarıda
-        s.cerceve.style.cssText = "left:" + (r.x - fb) + "px;top:" + (r.y - fb) + "px;width:" + (r.w + 2 * fb) + "px;height:" + (r.h + 2 * fb) + "px;";
-        s.kj.style.cssText = "left:" + (r.x - fb) + "px;top:" + (r.y + r.h + fb + kg) + "px;width:" + (r.w + 2 * fb) + "px;height:" + kh + "px;--kh:" + kh + "px;";
+        s.kj.classList.toggle("icerde", icerde);
+        if (icerde) {
+          // Çerçeve kamerayı ve isimliği birlikte sarar; isimlik kameranın hemen altında, çerçevenin içinde
+          s.cerceve.style.cssText = "left:" + (r.x - fb) + "px;top:" + (r.y - fb) + "px;width:" + (r.w + 2 * fb) + "px;height:" + (r.h + kh + 2 * fb) + "px;";
+          s.kj.style.cssText = "left:" + r.x + "px;top:" + (r.y + r.h) + "px;width:" + r.w + "px;height:" + kh + "px;--kh:" + kh + "px;--kj-r:" + Math.max(0, fr - fb) + "px;";
+        } else {
+          // Çerçeve pencerenin dışına çizilir: içi tam pencere (kamera alanı), kenar kalınlığı dışarıda
+          s.cerceve.style.cssText = "left:" + (r.x - fb) + "px;top:" + (r.y - fb) + "px;width:" + (r.w + 2 * fb) + "px;height:" + (r.h + 2 * fb) + "px;";
+          s.kj.style.cssText = "left:" + (r.x - fb) + "px;top:" + (r.y + r.h + fb + kg) + "px;width:" + (r.w + 2 * fb) + "px;height:" + kh + "px;--kh:" + kh + "px;";
+        }
       }
-      // Soru kartı en alttaki isimliklerin üstünde durur, isimleri kapatmaz
-      var enAlt = 0;
-      for (var m = 0; m < p.length; m++) enAlt = Math.max(enAlt, p[m].y + p[m].h + fb + (p[m].kg == null ? 10 : p[m].kg));
-      document.getElementById("soruKart").style.bottom = Math.max(160, 1080 - enAlt + 16) + "px";
     }
     for (var j = 0; j < p.length; j++) {
       var k = cfg.konuklar[j] || {}, sl = slotlar[j];
@@ -691,7 +714,13 @@
     degisken("--font-name", fontAdi(cfg.isimYaziTipi, "'Chakra Petch', sans-serif"));
     degisken("--font-title", fontAdi(cfg.unvanYaziTipi, "'Inter', sans-serif"));
     degisken("--name-scale", Math.max(0.5, Math.min(2, (Number(cfg.isimBoyutu) || 100) / 100)));
-    degisken("--ticker-scale", Math.max(0.6, Math.min(1.5, (Number(cfg.kayanBoyutu) || 100) / 100)));
+    // Gündem başlığı + kayan yazı alt banda (112 px) sığmazsa ikisi de orantılı küçülür
+    var gs = Math.max(0.6, Math.min(1.5, (Number(cfg.gundemBoyutu) || 100) / 100));
+    var ts = Math.max(0.6, Math.min(1.5, (Number(cfg.kayanBoyutu) || 100) / 100));
+    var gerek = 33.6 * gs + 38 * ts, sigan = 94 - 8;
+    if (gerek > sigan) { gs *= sigan / gerek; ts *= sigan / gerek; }
+    degisken("--topic-scale", gs.toFixed(3));
+    degisken("--ticker-scale", ts.toFixed(3));
     kartKur(cfg.soruKarti || VARSAYILAN.soruKarti, cfg.dil);
 
     var c = cfg.cerceve || VARSAYILAN.cerceve, g = document.getElementById("guests");
@@ -775,12 +804,22 @@
       document.getElementById("soruYt").style.display = k.youtube ? "" : "none";
       document.getElementById("soruEtiket").style.display = k.youtube ? "none" : "";
       document.getElementById("soruEtiket").textContent = SORU[dil] || SORU.tr;
+      kartSigdir();
     }
     kartDenetle();
+  }
+  // Uzun soru: iki satıra sığana kadar yazı küçülür (en az 16 px)
+  function kartSigdir() {
+    var m = document.getElementById("soruMetin");
+    for (var px = 24; px >= 16; px -= 2) {
+      m.style.fontSize = px + "px";
+      if (m.scrollHeight <= Math.ceil(px * 1.2 * 2) + 1) break;
+    }
   }
   function kartDenetle() {
     var acik = !!(kart && kart.goster && kart.metin && (!kart.bitis || Date.now() < kart.bitis));
     document.getElementById("soruKart").classList.toggle("acik", acik);
+    document.getElementById("topicArea").classList.toggle("kart-acik", acik);
   }
   setInterval(kartDenetle, 250);
 

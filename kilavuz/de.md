@@ -31,6 +31,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 ## Gäste {#konuklar}
 
 - **Gäste:** 1 bis 9. Beim Ändern der Zahl ordnen sich die Fenster automatisch an.
+- **Vorlage:** wiederkehrende Sendungen (Gäste, Thema, Laufschrift, Farben, Logo, Anordnung) unter einem Namen speichern und mit einem Klick wieder laden. Details: [Vorlagen](#hazir).
 - **Anordnung:** verschiedene Varianten für dieselbe Zahl (z. B. 5 Gäste: eine Reihe, 3 + 2 oder 2 + 3). Das kleine Bild rechts zeigt die Auswahl.
 - **Rahmen:** *Fläche füllen* nutzt den ganzen Bildschirm; *16:9 Kameraformat* passt die Rahmen dem Kamerabild an, kein Beschneiden in vMix nötig.
 - **Fensterpositionen…** fragt nach der Auflösung jeder Gastkamera und liefert die Werte für vMix: im Reiter **Layers** des Grafik-Eingangs die Ebene wählen und bei **Move** X, Y, Width, Height eintragen; im Reiter **Position** **Cropping** aktivieren und Crop X1, Y1, X2, Y2 eintragen. **Am einfachsten: Für vMix kopieren.** Die blaue Schaltfläche in der Zeile des Gastes drücken, dann in vMix im Reiter **Position** des Grafik-Eingangs oben die Ebene dieser Kamera wählen und **Paste** drücken; Zoom, Verschiebung und Beschnitt kommen in einem Schritt. Das funktioniert bei 16:9-Kameras (1920×1080, 3840×2160, 1280×720). Eine Kamera mit 4096×2160 in vMix auf 3840×2160 stellen oder die Zahlen einzeln eingeben. Jede Zahl ist eine Schaltfläche: ein Klick kopiert nur diese Zahl, die Sie in vMix ins passende Feld einfügen (Strg+V). Die Kamera passt genau ins Fenster; der Überstand wird an den Rändern gleichmäßig beschnitten.
@@ -70,7 +71,14 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 
 **Fensterrahmen:** Farbe ("Fensterrahmen" in der Farbliste), Stärke (0 = kein Rahmen) und Eckenradius (0 = eckig); Eckakzente und Leuchten abschaltbar. Der Rahmen wird um die Kamera gezeichnet und bleibt sichtbar, auch wenn die Kameraebene oben liegt; die Kamerapositionen ändern sich nicht.
 
-**Schriften:** eigene Schrift für Name und Funktion; **Namensgröße** skaliert die Namen, **Laufschriftgröße** die Laufschrift in der unteren Leiste (60–150 %).
+**Bauchbinde** (unter Fensterrahmen):
+
+- **Unter dem Fenster:** die Bauchbinde liegt unter der Kamera, außerhalb des Rahmens (wie bisher).
+- **Im Rahmen:** der Rahmen umschließt Kamera und Bauchbinde; die Kamera füllt den oberen Teil, die Bauchbinde liegt im unteren Streifen des Rahmens. Die Kamera verdeckt die Bauchbinde nie: da die Kamera in vMix über der Grafik liegt, endet das Fenster direkt über der Bauchbinde. Wirkt bei vielen Gästen aufgeräumter.
+- **Automatisch:** bis 4 Gäste darunter, ab 5 Gästen im Rahmen.
+- Da sich die Größe der Kamerafenster ändert, zeigt das Programm beim Umstellen (bzw. im Automatikmodus beim Wechsel 4 ↔ 5 Gäste) einen Hinweis: die Werte mit **Gäste → Fensterpositionen… → Für vMix kopieren** in vMix neu einfügen.
+
+**Schriften:** eigene Schrift für Name und Funktion; **Namensgröße** skaliert die Namen, **Laufschriftgröße** die Laufschrift in der unteren Leiste (60–150 %). **Themengröße** skaliert Thema und THEMA-Label gemeinsam (60–150 %). Passen Thema und Laufschrift nicht zusammen in die untere Leiste, werden beide anteilig kleiner.
 
 - Schriften aus der Liste werden aus dem Internet geladen (Google Fonts) und unterstützen Umlaute und türkische Zeichen.
 - Sie können auch den Namen einer installierten Schrift eingeben (z. B. Segoe UI, Bahnschrift). Dann ist kein Internet nötig; die Schrift muss auf dem vMix-Rechner installiert sein.
@@ -81,7 +89,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 - **Eigenes Logo:** mit **Datei wählen…** eine PNG, JPG, WEBP, SVG oder GIF wählen. Eine PNG mit transparentem Hintergrund ist am besten. **Rund** oder **Breit** wählen (das Programm schätzt anhand des Seitenverhältnisses).
 - Das Programm kopiert das Logo als `ozel_logo` in den Vorlagenordner. Wird dieselbe Datei geändert und erneut gesendet, erscheint die neue Version.
 
-**Einstellungen zurücksetzen…** (Reiter Logo und vMix) setzt das Programm auf den Erststart zurück: Gästenamen und -liste, Sendungsangaben, Farben, Logo, Vorlagenordner, YouTube-Link, API-Schlüssel und Kommentare werden gelöscht. Sprache und Thema bleiben. Vor der Weitergabe des Programms oder vor einer Bildschirmaufnahme verwenden.
+**Einstellungen zurücksetzen…** (Reiter Logo und vMix) setzt das Programm auf den Erststart zurück: Gästenamen und -liste, Sendungsangaben, Farben, Logo, Vorlagenordner, YouTube-Link, API-Schlüssel, Kommentare und Vorlagen werden gelöscht. Vorher sichern mit [Exportieren…](#yedek). Sprache und Thema bleiben. Vor der Weitergabe des Programms oder vor einer Bildschirmaufnahme verwenden.
 
 ## YouTube-Kommentare {#yorumlar}
 
@@ -115,7 +123,7 @@ Die YouTube-Kommentare des Livestreams im Programm sehen, passende freigeben und
 
 ![Fragekarte](../ekran/kart-de.png)
 
-Zeigt eine Zuschauerfrage oder eigenen Text als große Karte direkt über der unteren Leiste. Der Name erscheint in der Akzentfarbe, die Frage in der Farbe der Namensschrift. YouTube-Kommentare tragen das YouTube-Symbol, eigene Texte das Label **FRAGE**.
+Zeigt eine Zuschauerfrage oder eigenen Text in der unteren Leiste: solange die Karte an ist, ersetzt sie Thema und Laufschrift; Logo und Uhr bleiben. Die Karte ragt nicht in den Kamerabereich und liegt daher in vMix nicht unter den Kameras. Die Frage steht auf höchstens zwei Zeilen; lange Fragen werden automatisch kleiner. Der Name erscheint in der Akzentfarbe, die Frage in der Farbe der Namensschrift. YouTube-Kommentare tragen das YouTube-Symbol, eigene Texte das Label **FRAGE**.
 
 - Im Reiter **YouTube-Kommentare** einen Kommentar wählen und **Auf Fragekarte zeigen** drücken; die Karte geht sofort auf Sendung.
 - Im Reiter **Fragekarte** Name und Frage selbst eingeben und **Anzeigen** drücken.
@@ -138,11 +146,33 @@ Das Programm lässt sich über Stream Deck oder Bitfocus Companion steuern. Im R
 | `canli/degistir` (goster, gizle) | LIVE-Badge |
 | `kayan/degistir` (goster, gizle) | Laufschrift |
 | `yorumlar/degistir` (goster, gizle) | YouTube-Kommentare in der Laufschrift |
+| `hazir/1`, `hazir/Sonntagsrunde` | Vorlage (Nummer oder Name) laden und auf Sendung |
 | `gonder` | Auf Sendung (F5) |
 
 - Standardmäßig erreicht nur dieser Rechner die Adresse. Läuft Companion woanders, **Andere Rechner im Netzwerk zulassen** ankreuzen und in Companion die IP dieses Rechners statt `localhost` verwenden; die Windows-Firewall fragt eventuell einmal.
 - Ist der Port belegt, erscheint ein roter Hinweis; anderen Port wählen.
 - `http://localhost:8099/` im Browser zeigt alle Befehle als anklickbare Liste.
+
+## Vorlagen {#hazir}
+
+Für wöchentlich wiederkehrende Sendungen alle Sendungseinstellungen unter einem Namen speichern und mit einem Klick laden. Die Liste steht oben im Reiter **Gäste**.
+
+- **Speichern…** speichert die aktuellen Einstellungen unter einem Namen (z. B. *Sonntagsrunde*). Gibt es den Namen schon, fragt das Programm vor dem Überschreiben.
+- Auswählen und **Anwenden** lädt die Vorlage ins Formular; auf Sendung geht sie mit **Auf Sendung** (F5), oder sofort, wenn "Bei jeder Änderung automatisch senden" an ist.
+- **Löschen** entfernt die gewählte Vorlage.
+- Eine Vorlage enthält: Gäste (Zahl, Anordnung, Rahmenformat, Namen und Funktionen), Themen-Label und Thema, Laufschrift, oberes Label, LIVE-Badge, Uhr und Ort, Farben, Logo, Schriften und Größen, Fensterrahmen, Position der Bauchbinde.
+- Nicht enthalten (gehört zu diesem Rechner): Vorlagenordner, Auflösung, Kameraauflösungen, YouTube-Link und API-Schlüssel, Stream Deck / Companion.
+- Stream Deck / Companion: `hazir/1` (Position in der Liste) oder `hazir/Sonntagsrunde` (Name) lädt die Vorlage und sendet sie sofort.
+
+## Einstellungen exportieren / importieren {#yedek}
+
+Im Reiter **Logo und vMix**, neben **Einstellungen zurücksetzen…**. Zur Sicherung oder um die Einstellungen auf einen anderen Rechner zu bringen.
+
+- **Exportieren…** schreibt alle Einstellungen, die Gästeliste, Vorlagen und eigene Logos in eine `.vgp`-Datei. Die Logos sind in die Datei eingebettet; kein separates Kopieren nötig.
+- Der YouTube-API-Schlüssel ist persönlich und wird standardmäßig nicht geschrieben. Bei Bedarf im Dialog **YouTube-API-Schlüssel einschließen** ankreuzen. Nicht einschließen, wenn Sie die Datei weitergeben.
+- **Importieren…** fragt nach und ersetzt dann die aktuellen Einstellungen, Gästeliste und Vorlagen durch die aus der Datei. Sprache, Thema und freigegebene YouTube-Kommentare bleiben. Fehlt der API-Schlüssel in der Datei oder gibt es ihren Vorlagenordner auf diesem Rechner nicht, bleiben die aktuellen.
+- Eingebettete Logos werden nach `%APPDATA%\Technoscope\Logolar` entpackt.
+- Nach dem Import **Auf Sendung** (F5); hat sich die Position der Bauchbinde geändert, die Kamerawerte in vMix neu einfügen.
 
 ## Probleme {#sorunlar}
 

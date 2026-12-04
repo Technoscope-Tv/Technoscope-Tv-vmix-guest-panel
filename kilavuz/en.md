@@ -31,6 +31,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 ## Guests {#konuklar}
 
 - **Guests:** 1 to 9. Changing the number arranges the windows automatically.
+- **Preset:** save recurring shows (guests, topic, ticker, colours, logo, layout) under a name and load them again with one click. Details: [Presets](#hazir).
 - **Layout:** different arrangements for the same number (e.g. 5 guests: one row, 3 + 2 or 2 + 3). The small picture on the right shows the choice.
 - **Frames:** *Fill the area* uses the whole screen; *16:9 camera ratio* makes the frames match the camera picture, so no cropping in vMix.
 - **Window positions…** asks for each guest's camera resolution and gives the values to enter in vMix: on the graphic input's **Layers** tab select the layer and enter X, Y, Width, Height under **Move**; on the **Position** tab enable **Cropping** and enter Crop X1, Y1, X2, Y2. **Easiest: Copy for vMix.** Press the blue button in the guest's row, then in vMix on the graphic input's **Position** tab pick that camera's layer in the list at the top and press **Paste**; zoom, pan and crop arrive in one go. This works for 16:9 cameras (1920×1080, 3840×2160, 1280×720). Set a non-16:9 camera such as 4096×2160 to 3840×2160 in vMix, or enter the numbers one by one. Each number is a button: clicking it copies just that number, which you paste into the matching box in vMix (Ctrl+V). The camera fits the window exactly; the overflow is cropped equally from the edges.
@@ -70,7 +71,14 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 
 **Window frame:** colour ("Window frame" in the colour list), thickness (0 = no frame) and corner radius (0 = square); corner accents and glow can be switched off. The frame is drawn around the camera, so it stays visible even when the camera layer is on top; camera positions don't change.
 
-**Fonts:** separate fonts for name and title; **Name size** scales the names, **Ticker size** the ticker in the bottom bar (60–150 %).
+**Name strap** (under Window frame):
+
+- **Below the window:** the strap sits under the camera, outside the frame (as in earlier versions).
+- **Inside the frame:** the frame wraps camera and name strap together; the camera fills the upper part, the strap sits in the frame's bottom band. The camera never covers the strap: since the camera is on top of the graphic in vMix, the window ends right above the strap. Looks tidier with many guests.
+- **Automatic:** below with up to 4 guests, inside with 5 or more.
+- Because the camera windows change size, the program shows a note when you change this (or, in automatic mode, go from 4 to 5 guests): paste the values into vMix again with **Guests → Window positions… → Copy for vMix**.
+
+**Fonts:** separate fonts for name and title; **Name size** scales the names, **Ticker size** the ticker in the bottom bar (60–150 %). **Topic size** scales the topic and the TOPIC label together (60–150 %). If topic and ticker don't fit the bottom bar together, both shrink proportionally.
 
 - Fonts in the list are loaded from the internet (Google Fonts) and support Turkish and German characters.
 - You can also type the name of an installed font (e.g. Segoe UI, Bahnschrift). No internet needed then; the font must be installed on the vMix computer.
@@ -81,7 +89,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 - **My own logo:** choose a PNG, JPG, WEBP, SVG or GIF with **Choose file…**. A PNG with transparent background works best. Pick **Round** or **Wide** (the program guesses from the image proportions).
 - The program copies the logo into the template folder as `ozel_logo`. If you change the same file and send again, the new version appears.
 
-**Reset settings…** (Logo and vMix tab) returns the program to its first-run state: guest names and list, broadcast details, colours, logo, template folder, YouTube link, API key and comments are cleared. Language and theme are kept. Use it before handing the program to someone else or before a screen recording.
+**Reset settings…** (Logo and vMix tab) returns the program to its first-run state: guest names and list, broadcast details, colours, logo, template folder, YouTube link, API key, comments and presets are cleared. To keep a backup first, use [Export…](#yedek). Language and theme are kept. Use it before handing the program to someone else or before a screen recording.
 
 ## YouTube comments {#yorumlar}
 
@@ -115,7 +123,7 @@ See the YouTube comments of your live stream in the program, approve the ones yo
 
 ![Question card](../ekran/kart-en.png)
 
-Shows a viewer question or your own text as a large card just above the bottom bar. The name appears in the accent colour, the question in the name text colour. YouTube comments carry the YouTube icon, your own texts a **QUESTION** label.
+Shows a viewer question or your own text in the bottom bar: while the card is on, it takes the place of the topic and the ticker; logo and clock stay. The card never enters the camera area, so it is not hidden under the cameras in vMix. The question shows on up to two lines; long questions get a smaller font automatically. The name appears in the accent colour, the question in the name text colour. YouTube comments carry the YouTube icon, your own texts a **QUESTION** label.
 
 - On the **YouTube comments** tab select a comment and press **Show on question card**; the card goes to air at once.
 - On the **Question card** tab you can type a name and question yourself and press **Show on screen**.
@@ -138,11 +146,33 @@ The program can be controlled from Stream Deck or Bitfocus Companion buttons. On
 | `canli/degistir` (goster, gizle) | LIVE badge |
 | `kayan/degistir` (goster, gizle) | Ticker |
 | `yorumlar/degistir` (goster, gizle) | YouTube comments in the ticker |
+| `hazir/1`, `hazir/Sunday talk` | Load a preset (by number or name) and send to air |
 | `gonder` | Send to air (F5) |
 
 - By default only this computer can reach the address. If Companion runs elsewhere, tick **Allow other computers on the network** and use this computer's IP instead of `localhost`; Windows Firewall may ask once.
 - If the port is in use, a red note appears; choose another port.
 - Opening `http://localhost:8099/` in a browser lists all commands as clickable links.
+
+## Presets {#hazir}
+
+For shows that repeat every week, save all broadcast settings under a name and load them with one click. The list is at the top of the **Guests** tab.
+
+- **Save…** stores the current settings under a name (e.g. *Sunday talk*). If the name exists, it asks before overwriting.
+- Pick one and press **Apply** to load it into the form; it goes to air with **Send to air** (F5), or at once if "Send automatically on every change" is on.
+- **Delete** removes the selected preset.
+- A preset contains: guests (number, layout, frame ratio, names and titles), topic label and topic, ticker, top label, LIVE badge, clock and location, colours, logo, fonts and sizes, window frame, name strap position.
+- Not included (they belong to this computer): template folder, resolution, camera resolutions, YouTube link and API key, Stream Deck / Companion settings.
+- Stream Deck / Companion: `hazir/1` (position in the list) or `hazir/Sunday talk` (name) loads the preset and sends it to air immediately.
+
+## Export / import settings {#yedek}
+
+On the **Logo and vMix** tab, next to **Reset settings…**. For a backup or to move your settings to another computer.
+
+- **Export…** writes all settings, the guest list, presets and your own logos into one `.vgp` file. Logos are embedded in the file; no need to copy them separately.
+- The YouTube API key is personal and is not written by default. Tick **Include the YouTube API key** in the dialog if you want it. Leave it out if you give the file to someone else.
+- **Import…** asks for confirmation, then replaces the current settings, guest list and presets with those in the file. Language, theme and approved YouTube comments stay. If the file has no API key, or its template folder doesn't exist on this computer, the current ones are kept.
+- Embedded logos are extracted to `%APPDATA%\Technoscope\Logolar`.
+- After importing press **Send to air** (F5); if the name strap position changed, paste the camera values into vMix again.
 
 ## Problems {#sorunlar}
 

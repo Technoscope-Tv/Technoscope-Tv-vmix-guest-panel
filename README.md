@@ -22,6 +22,8 @@ by **Kamil Özgen · Technoscope**
 - **Pencere konumları:** kameraları vMix'te yerleştirmek için her pencerenin piksel konumu.
 - **Renkler ve yazı tipleri:** 9 ayrı renk (renk kodu ya da seçici), isim ve unvan için ayrı yazı tipi, isim boyutu.
 - **Konuk listesi:** sık gelen konukları kaydedin, listeden seçin.
+- **Hazır yayın ayarları:** yayınları adla saklayıp tek tuşla yükleyin (Stream Deck: `hazir/1`). **Dışa / içe aktar:** ayarlar ve logo tek dosyada.
+- **İsimlik yeri:** pencerenin altında ya da çerçevenin içinde (otomatik: 5+ konukta içeride).
 - **Alt bant:** logo, gündem etiketi ve başlığı, kayan yazı (hızı ayarlanır), saat, tarih ve **yer bilgisi**.
 - **Üstte:** CANLI rozeti ve etiket; yazıları değiştirilebilir, ikisi de gizlenebilir.
 - **Logo:** technoscope yuvarlak, yatay banner ya da **kendi logonuz** (PNG, JPG, WEBP, SVG).
@@ -50,6 +52,8 @@ A ready-made vMix graphic for live shows with 1 to 9 guests and a small Windows 
 - **Window positions** in pixels for placing the cameras in vMix
 - **Colours and fonts:** 9 separate colours (colour code or picker), separate fonts for name and title, name size
 - **Guest list** for regular guests
+- **Presets:** save shows by name and load them with one click (Stream Deck: `hazir/1`); **export / import** settings and logo in one file
+- **Name strap position:** below the window or inside the frame (automatic: inside with 5+ guests)
 - **Bottom bar:** logo, topic label and topic, ticker (adjustable speed), clock, date and **location**
 - **Top:** LIVE badge and label, text editable, both can be hidden
 - **Logo:** technoscope round, wide banner or **your own logo** (PNG, JPG, WEBP, SVG)
@@ -72,6 +76,8 @@ Eine fertige vMix-Grafik für Live-Sendungen mit 1 bis 9 Gästen und ein kleines
 - **Fensterpositionen** in Pixeln zum Platzieren der Kameras in vMix
 - **Farben und Schriften:** 9 einzelne Farben (Farbcode oder Auswahl), eigene Schriften für Name und Funktion, Namensgröße
 - **Gästeliste** für regelmäßige Gäste
+- **Vorlagen:** Sendungen unter einem Namen speichern und mit einem Klick laden (Stream Deck: `hazir/1`); **Export / Import** von Einstellungen und Logo in einer Datei
+- **Bauchbinde:** unter dem Fenster oder im Rahmen (automatisch: ab 5 Gästen im Rahmen)
 - **Untere Leiste:** Logo, Themen-Label und Thema, Laufschrift (Tempo einstellbar), Uhr, Datum und **Ort**
 - **Oben:** LIVE-Badge und Label, Texte änderbar, beide ausblendbar
 - **Logo:** technoscope rund, breites Banner oder **eigenes Logo** (PNG, JPG, WEBP, SVG)

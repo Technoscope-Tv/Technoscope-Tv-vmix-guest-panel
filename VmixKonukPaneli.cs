@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.12.0.0")]
+[assembly: AssemblyVersion("1.13.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -245,12 +245,23 @@ namespace Technoscope
         public int YorumSayisi = 5;          // kayan yazıda en fazla kaç yorum
         public List<Yorum> Yorumlar = new List<Yorum>();   // onaylananlar (kayan yazıdakiler)
         public string YorumVideo = "";       // onaylanan yorumların ait olduğu yayının video kimliği
+        public int IsimlikYeri;              // 0 pencerenin altında, 1 çerçevenin içinde, 2 otomatik (5+ konukta içeride)
+        public int GundemBoyutu = 100;       // %  gündem başlığı ve GÜNDEM etiketi
+        public List<Hazir> Hazirlar = new List<Hazir>();   // hazır yayın ayarları
 
         public int[] Siralar { get { return Yerlesim.Gecerli(Duzen, Sayi); } }
+        public bool Icerde { get { return Yerlesim.Icerde(IsimlikYeri, Sayi); } }
+    }
+
+    // Hazır yayın ayarı: ayar dosyasındaki anahtar = değer çiftlerinin bir kısmı (konuklar, yazılar, renkler, logo, düzen)
+    class Hazir
+    {
+        public string Ad = "";
+        public Dictionary<string, string> D = new Dictionary<string, string>();
     }
 
     // ================= Konuk pencerelerinin yerleşimi =================
-    struct Pencere { public double X, Y, W, H; public int Kh, Kg; }
+    struct Pencere { public double X, Y, W, H; public int Kh, Kg; public bool Icerde; }
 
     static class Yerlesim
     {
@@ -297,12 +308,21 @@ namespace Technoscope
             return sec[0];
         }
 
-        public static List<Pencere> Hesapla(int[] siralar, int oran)
+        // İsimlik yeri: 0 altta, 1 içeride, 2 otomatik (4 konuğa kadar altta, 5+ içeride)
+        public static bool Icerde(int yer, int sayi) { return yer == 1 || (yer == 2 && sayi >= 5); }
+
+        public static List<Pencere> Hesapla(Ayar a) { return Hesapla(a.Siralar, a.Oran, a.Icerde); }
+
+        public static List<Pencere> Hesapla(int[] siralar, int oran) { return Hesapla(siralar, oran, false); }
+
+        // icerde: isimlik çerçevenin alt şeridinde; kamera penceresi isimliğin hemen üstünde biter (boşluk yok),
+        // böylece vMix'te grafiğin üstünde duran kamera isimliği kapatmaz
+        public static List<Pencere> Hesapla(int[] siralar, int oran, bool icerde)
         {
             var l = new List<Pencere>();
             int r = siralar.Length;
             double bosluk = siralar.Max() <= 3 ? 28 : 20;
-            int kh = r == 1 ? 88 : r == 2 ? 66 : 54, kg = r == 1 ? 10 : 8;
+            int kh = r == 1 ? 88 : r == 2 ? 66 : 54, kg = icerde ? 0 : r == 1 ? 10 : 8;
             double siraH = (H - (r - 1) * bosluk) / r;
             for (int ri = 0; ri < r; ri++)
             {
@@ -316,7 +336,7 @@ namespace Technoscope
                         double w2 = Math.Min(sutunW, h * 16 / 9), h2 = w2 * 9 / 16;
                         x += (sutunW - w2) / 2; yy = y + (siraH - (h2 + kg + kh)) / 2; w = w2; h = h2;
                     }
-                    l.Add(new Pencere { X = Math.Round(x, 2), Y = Math.Round(yy, 2), W = Math.Round(w, 2), H = Math.Round(h, 2), Kh = kh, Kg = kg });
+                    l.Add(new Pencere { X = Math.Round(x, 2), Y = Math.Round(yy, 2), W = Math.Round(w, 2), H = Math.Round(h, 2), Kh = kh, Kg = kg, Icerde = icerde });
                 }
             }
             return l;
@@ -326,12 +346,15 @@ namespace Technoscope
     // Ayar dosyası: düz metin, satır başına bir değer (diğer Technoscope araçlarıyla aynı biçim)
     static class Depo
     {
+        public const string AktarimBasligi = "TECHNOSCOPE-VMIX-GUEST-PANEL";
         static string Tek(string s) { return (s ?? "").Replace("\r", " ").Replace("\n", " "); }
+        static string Ad(string s) { return Tek(s).Replace("|", "/").Trim(); }
 
-        public static void Kaydet(string dosya, Ayar a)
+        // Bütün tek değerli ayarlar (N| satırları), dosyadaki sırayla
+        public static List<KeyValuePair<string, string>> Degerler(Ayar a)
         {
-            var l = new List<string> { "AYAR|dil|" + Dil.Kodlar[Dil.K], Tema.AyarSatiri() };
-            Action<string, object> n = (k, v) => l.Add("N|" + k + "|" + Tek(Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture)));
+            var l = new List<KeyValuePair<string, string>>();
+            Action<string, object> n = (k, v) => l.Add(new KeyValuePair<string, string>(k, Tek(Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture))));
             for (int i = 0; i < Ayar.EnFazla; i++) { n("k" + i + "ad", a.K[i].Ad); n("k" + i + "unvan", a.K[i].Unvan); n("k" + i + "goster", a.K[i].Goster ? 1 : 0); }
             n("sayi", a.Sayi); n("duzen", a.Duzen); n("oran", a.Oran);
             n("gundemEtiketi", a.GundemEtiketi); n("baslik", a.Baslik); n("kayan", a.Kayan); n("kayanSure", a.KayanSure);
@@ -342,30 +365,93 @@ namespace Technoscope
             for (int i = 0; i < Ayar.EnFazla; i++) n("k" + i + "kamera", a.Kamera[i]);
             n("cerceveKalinlik", a.CerceveKalinlik); n("cerceveRadius", a.CerceveRadius); n("kose", a.KoseVurgu ? 1 : 0); n("parlama", a.Parlama ? 1 : 0);
             n("isimFont", a.IsimFont); n("unvanFont", a.UnvanFont); n("isimBoyutu", a.IsimBoyutu); n("kayanBoyutu", a.KayanBoyutu); n("kayanGoster", a.KayanGoster ? 1 : 0); n("kartSure", a.KartSure);
+            n("isimlikYeri", a.IsimlikYeri); n("gundemBoyutu", a.GundemBoyutu);
             n("kontrolAcik", a.KontrolAcik ? 1 : 0); n("kontrolAg", a.KontrolAg ? 1 : 0); n("kontrolPort", a.KontrolPort);
             n("klasor", a.Klasor); n("otomatik", a.Otomatik ? 1 : 0);
             n("ytAdres", a.YtAdres); n("ytAnahtar", a.YtAnahtar); n("yorumGoster", a.YorumGoster ? 1 : 0); n("yorumSayisi", a.YorumSayisi); n("yorumVideo", a.YorumVideo);
-            foreach (var y in a.Yorumlar) l.Add("Y|" + Tek(y.Ad).Replace("|", "/") + "|" + Tek(y.Metin));
-            foreach (var k in a.Liste) l.Add("L|" + Tek(k.Ad).Replace("|", "/") + "|" + Tek(k.Unvan));
+            return l;
+        }
+
+        // Hazır ayara girmeyenler: bu bilgisayara / vMix kurulumuna / YouTube'a ait olanlar
+        static readonly string[] HazirDisi = { "cozunurluk", "kartSure", "kontrolAcik", "kontrolAg", "kontrolPort", "klasor", "otomatik", "ytAdres", "ytAnahtar", "yorumGoster", "yorumSayisi", "yorumVideo" };
+        public static bool HazirAnahtari(string k) { return !HazirDisi.Contains(k) && !Regex.IsMatch(k, @"^k\d+kamera$"); }
+
+        public static Hazir HazirOlustur(Ayar a, string ad)
+        {
+            var h = new Hazir { Ad = Ad(ad) };
+            foreach (var kv in Degerler(a)) if (HazirAnahtari(kv.Key)) h.D[kv.Key] = kv.Value;
+            return h;
+        }
+
+        // Hazır ayarı uygular; listede olmayan ayarlar (klasör, YouTube, kamera çözünürlükleri…) değişmez
+        public static void HazirUygula(Ayar a, Hazir h)
+        {
+            var d = new Dictionary<string, string>();
+            foreach (var kv in Degerler(a)) d[kv.Key] = kv.Value;
+            foreach (var kv in h.D) if (HazirAnahtari(kv.Key)) d[kv.Key] = kv.Value;
+            Oku(a, d);
+        }
+
+        // Ada göre (büyük/küçük harf fark etmez) ya da sıra numarasına göre (1 = ilk)
+        public static Hazir HazirBul(List<Hazir> l, string ad)
+        {
+            ad = (ad ?? "").Trim();
+            if (ad == "") return null;
+            var h = l.FirstOrDefault(x => string.Equals(x.Ad, ad, StringComparison.CurrentCultureIgnoreCase))
+                 ?? l.FirstOrDefault(x => x.Ad.ToLowerInvariant() == ad.ToLowerInvariant());
+            int n;
+            if (h == null && int.TryParse(ad, out n) && n >= 1 && n <= l.Count) h = l[n - 1];
+            return h;
+        }
+
+        // Ayar dosyasının satırları (dil ve tema hariç)
+        public static List<string> Satirlar(Ayar a, bool yorumlar)
+        {
+            var l = Degerler(a).Select(kv => "N|" + kv.Key + "|" + kv.Value).ToList();
+            if (yorumlar) foreach (var y in a.Yorumlar) l.Add("Y|" + Ad(y.Ad) + "|" + Tek(y.Metin));
+            foreach (var k in a.Liste) l.Add("L|" + Ad(k.Ad) + "|" + Tek(k.Unvan));
+            foreach (var h in a.Hazirlar)
+                foreach (var kv in h.D) l.Add("P|" + Ad(h.Ad) + "|" + kv.Key + "|" + Tek(kv.Value));
+            return l;
+        }
+
+        public static void Kaydet(string dosya, Ayar a)
+        {
+            var l = new List<string> { "AYAR|dil|" + Dil.Kodlar[Dil.K], Tema.AyarSatiri() };
+            l.AddRange(Satirlar(a, true));
             Directory.CreateDirectory(Path.GetDirectoryName(dosya));
             File.WriteAllLines(dosya, l.ToArray(), Encoding.UTF8);
         }
 
         public static Ayar Yukle(string dosya)
         {
+            string[] satirlar = new string[0];
+            try { if (File.Exists(dosya)) satirlar = File.ReadAllLines(dosya, Encoding.UTF8); } catch { }
+            return Coz(satirlar);
+        }
+
+        public static Ayar Coz(IEnumerable<string> satirlar)
+        {
             var a = new Ayar();
             var d = new Dictionary<string, string>();
             try
             {
-                if (File.Exists(dosya))
-                    foreach (var s in File.ReadAllLines(dosya, Encoding.UTF8))
+                foreach (var s in satirlar)
+                {
+                    var p = s.Split(new[] { '|' }, 3);
+                    if (p.Length != 3) continue;
+                    if (p[0] == "N") d[p[1]] = p[2];
+                    else if (p[0] == "L" && p[1].Trim() != "") a.Liste.Add(new Konuk { Ad = p[1], Unvan = p[2] });
+                    else if (p[0] == "Y" && p[2].Trim() != "") a.Yorumlar.Add(new Yorum { Ad = p[1], Metin = p[2] });
+                    else if (p[0] == "P" && p[1].Trim() != "")
                     {
-                        var p = s.Split(new[] { '|' }, 3);
-                        if (p.Length != 3) continue;
-                        if (p[0] == "N") d[p[1]] = p[2];
-                        else if (p[0] == "L" && p[1].Trim() != "") a.Liste.Add(new Konuk { Ad = p[1], Unvan = p[2] });
-                        else if (p[0] == "Y" && p[2].Trim() != "") a.Yorumlar.Add(new Yorum { Ad = p[1], Metin = p[2] });
+                        var kv = p[2].Split(new[] { '|' }, 2);
+                        if (kv.Length != 2 || kv[0] == "") continue;
+                        var h = a.Hazirlar.FirstOrDefault(x => x.Ad == p[1]);
+                        if (h == null) { h = new Hazir { Ad = p[1] }; a.Hazirlar.Add(h); }
+                        h.D[kv[0]] = kv[1];
                     }
+                }
             }
             catch { }
             if (d.Count == 0)
@@ -374,6 +460,14 @@ namespace Technoscope
                 a.CanliEtiketi = Dil.T("CANLI", "LIVE", "LIVE");
                 a.UstEtiket = Dil.T("TECHNOSCOPE • CANLI YAYIN STÜDYOSU", "TECHNOSCOPE • LIVE STUDIO", "TECHNOSCOPE • LIVE-STUDIO");
             }
+            Oku(a, d);
+            if (a.Yorumlar.Count > a.YorumSayisi) a.Yorumlar.RemoveRange(0, a.Yorumlar.Count - a.YorumSayisi);
+            return a;
+        }
+
+        // Anahtar = değer listesinden ayarları okur; olmayan ya da geçersiz değer varsayılana döner
+        static void Oku(Ayar a, Dictionary<string, string> d)
+        {
             Func<string, string, string> al = (k, v) => { string x; return d.TryGetValue(k, out x) ? x : v; };
             Func<string, bool, bool> ev = (k, v) => al(k, v ? "1" : "0") == "1";
             Func<string, int, int, int, int> sayi = (k, v, min, max) => { int x; return int.TryParse(al(k, ""), out x) && x >= min && x <= max ? x : v; };
@@ -387,15 +481,68 @@ namespace Technoscope
             a.Logo = sayi("logo", 0, 0, 2); a.OzelLogo = al("ozelLogo", ""); a.OzelSekil = sayi("ozelSekil", 0, 0, 1);
             a.Cozunurluk = sayi("cozunurluk", 0, 0, 1);
             for (int i = 0; i < Ayar.RenkAnahtar.Length; i++) a.Renk[i] = Cikti.Hex(al("renk_" + Ayar.RenkAnahtar[i], ""), Ayar.RenkVarsayilan[i]);
-            for (int i = 0; i < Ayar.EnFazla; i++) { int w, h; var kc = al("k" + i + "kamera", ""); if (Cikti.KameraCoz(kc, out w, out h)) a.Kamera[i] = w + "x" + h; }
+            for (int i = 0; i < Ayar.EnFazla; i++) { int w, h; var kc = al("k" + i + "kamera", ""); a.Kamera[i] = Cikti.KameraCoz(kc, out w, out h) ? w + "x" + h : "1920x1080"; }
             a.CerceveKalinlik = sayi("cerceveKalinlik", 2, 0, 20); a.CerceveRadius = sayi("cerceveRadius", 14, 0, 80);
             a.KoseVurgu = ev("kose", true); a.Parlama = ev("parlama", true);
-            a.IsimFont = al("isimFont", a.IsimFont).Trim(); a.UnvanFont = al("unvanFont", a.UnvanFont).Trim(); a.IsimBoyutu = sayi("isimBoyutu", 100, 50, 200);
+            a.IsimFont = al("isimFont", "Chakra Petch").Trim(); a.UnvanFont = al("unvanFont", "Inter").Trim(); a.IsimBoyutu = sayi("isimBoyutu", 100, 50, 200);
             a.KayanBoyutu = sayi("kayanBoyutu", 100, 60, 150); a.KayanGoster = ev("kayanGoster", true); a.KartSure = sayi("kartSure", 15, 0, 600);
+            a.IsimlikYeri = sayi("isimlikYeri", 0, 0, 2); a.GundemBoyutu = sayi("gundemBoyutu", 100, 60, 150);
             a.KontrolAcik = ev("kontrolAcik", true); a.KontrolAg = ev("kontrolAg", false); a.KontrolPort = sayi("kontrolPort", 8099, 1024, 65535);
             a.Klasor = al("klasor", ""); a.Otomatik = ev("otomatik", false);
             a.YtAdres = al("ytAdres", ""); a.YtAnahtar = al("ytAnahtar", "").Trim(); a.YorumGoster = ev("yorumGoster", true); a.YorumSayisi = sayi("yorumSayisi", 5, 1, 20); a.YorumVideo = al("yorumVideo", "");
-            if (a.Yorumlar.Count > a.YorumSayisi) a.Yorumlar.RemoveRange(0, a.Yorumlar.Count - a.YorumSayisi);
+        }
+
+        // ---- Dışa / içe aktarma: başka bilgisayara taşımak ya da yedek için ----
+        // Ayarlar, konuk listesi, hazır ayarlar ve kendi logolarınız (dosyanın içine gömülü). Onaylı yorumlar alınmaz.
+        public static List<string> DisaAktar(Ayar a, bool anahtarDahil)
+        {
+            var l = new List<string> { AktarimBasligi + "|1|" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") };
+            foreach (var s in Satirlar(a, false))
+                l.Add(!anahtarDahil && s.StartsWith("N|ytAnahtar|") ? "N|ytAnahtar|" : s);
+            var logolar = new List<string>();
+            if (!string.IsNullOrEmpty(a.OzelLogo)) logolar.Add(a.OzelLogo);
+            foreach (var h in a.Hazirlar) { string y; if (h.D.TryGetValue("ozelLogo", out y) && y != "") logolar.Add(y); }
+            foreach (var yol in logolar.Distinct(StringComparer.OrdinalIgnoreCase))
+                try
+                {
+                    var fi = new FileInfo(yol);
+                    if (fi.Exists && fi.Length <= 8 * 1024 * 1024) l.Add("G|" + yol + "|" + Convert.ToBase64String(File.ReadAllBytes(yol)));
+                }
+                catch { }
+            return l;
+        }
+
+        // Dosyadaki logoları logoKlasoru'ne çıkarır ve ayarlardaki yolları yeni yerlerine çevirir. Dosya bu programın değilse null.
+        public static Ayar IceAktar(string[] satirlar, string logoKlasoru)
+        {
+            if (satirlar.Length == 0 || !satirlar[0].TrimStart('﻿').StartsWith(AktarimBasligi + "|")) return null;
+            var yeni = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var digerleri = new List<string>();
+            foreach (var s in satirlar.Skip(1))
+            {
+                if (!s.StartsWith("G|")) { digerleri.Add(s); continue; }
+                var p = s.Split(new[] { '|' }, 3);
+                if (p.Length != 3 || p[1] == "") continue;
+                try
+                {
+                    var bayt = Convert.FromBase64String(p[2]);
+                    Directory.CreateDirectory(logoKlasoru);
+                    string ad = Path.GetFileName(p[1]), govde = Path.GetFileNameWithoutExtension(ad), uz = Path.GetExtension(ad);
+                    string hedef = Path.Combine(logoKlasoru, ad);
+                    for (int i = 2; File.Exists(hedef) && !File.ReadAllBytes(hedef).SequenceEqual(bayt); i++) hedef = Path.Combine(logoKlasoru, govde + " (" + i + ")" + uz);
+                    if (!File.Exists(hedef)) File.WriteAllBytes(hedef, bayt);
+                    yeni[p[1]] = hedef;
+                }
+                catch { }
+            }
+            var a = Coz(digerleri);
+            string yol;
+            if (a.OzelLogo != "" && yeni.TryGetValue(a.OzelLogo, out yol)) a.OzelLogo = yol;
+            foreach (var h in a.Hazirlar)
+            {
+                string eski;
+                if (h.D.TryGetValue("ozelLogo", out eski) && eski != "" && yeni.TryGetValue(eski, out yol)) h.D["ozelLogo"] = yol;
+            }
             return a;
         }
     }
@@ -466,14 +613,15 @@ namespace Technoscope
                 sb.Append("    { \"isim\": ").Append(Js(a.K[i].Ad)).Append(", \"unvan\": ").Append(Js(a.K[i].Unvan))
                   .Append(", \"goster\": ").Append(B(a.K[i].Goster)).Append(" }").Append(i < a.Sayi - 1 ? "," : "").Append("\n");
             sb.Append("  ],\n");
-            var p = Yerlesim.Hesapla(a.Siralar, a.Oran);
+            var p = Yerlesim.Hesapla(a);
+            sb.Append("  \"isimlikYeri\": ").Append(Js(a.Icerde ? "icerde" : "alt")).Append(",\n");
             sb.Append("  \"pencereler\": [\n");
             for (int i = 0; i < p.Count; i++)
                 sb.Append("    { \"x\": ").Append(D(p[i].X)).Append(", \"y\": ").Append(D(p[i].Y)).Append(", \"w\": ").Append(D(p[i].W)).Append(", \"h\": ").Append(D(p[i].H))
                   .Append(", \"kh\": ").Append(p[i].Kh).Append(", \"kg\": ").Append(p[i].Kg).Append(" }").Append(i < p.Count - 1 ? "," : "").Append("\n");
             sb.Append("  ],\n");
             sb.Append("  \"gundemEtiketi\": ").Append(Js(a.GundemEtiketi)).Append(",\n");
-            sb.Append("  \"yayinBasligi\": ").Append(Js(a.Baslik)).Append(",\n");
+            sb.Append("  \"yayinBasligi\": ").Append(Js(a.Baslik)).Append(", \"gundemBoyutu\": ").Append(a.GundemBoyutu).Append(",\n");
             sb.Append("  \"altKayanYazi\": ").Append(Js(a.Kayan)).Append(",\n");
             sb.Append("  \"kayanYaziSure\": ").Append(a.KayanSure).Append(",\n");
             sb.Append("  \"kayanGoster\": ").Append(a.KayanGoster ? "true" : "false").Append(", \"kayanBoyutu\": ").Append(a.KayanBoyutu).Append(",\n");
@@ -653,7 +801,7 @@ namespace Technoscope
             int k = a.Cozunurluk == 1 ? 1 : 2;
             var sb = new StringBuilder();
             sb.Append(Dil.T("Çıkış: ", "Output: ", "Ausgabe: ") + (k == 2 ? "3840 × 2160" : "1920 × 1080") + "\n\n");
-            var p = Yerlesim.Hesapla(a.Siralar, a.Oran);
+            var p = Yerlesim.Hesapla(a);
             for (int i = 0; i < p.Count; i++)
             {
                 int kw, kh;
@@ -1236,6 +1384,7 @@ namespace Technoscope
                 new[] { "canli/degistir", Dil.T("CANLI rozetini aç / kapat (goster, gizle, degistir)", "Toggle the LIVE badge (goster, gizle, degistir)", "LIVE-Badge umschalten (goster, gizle, degistir)") },
                 new[] { "kayan/degistir", Dil.T("Kayan yazıyı aç / kapat (goster, gizle, degistir)", "Toggle the ticker (goster, gizle, degistir)", "Laufschrift umschalten (goster, gizle, degistir)") },
                 new[] { "yorumlar/degistir", Dil.T("Kayan yazıdaki YouTube yorumlarını aç / kapat", "Toggle YouTube comments in the ticker", "YouTube-Kommentare in der Laufschrift umschalten") },
+                new[] { "hazir/1", Dil.T("1. hazır ayarı yükle ve yayına gönder (hazir/<ad> ya da sıra no)", "Load preset 1 and send to air (hazir/<name> or number)", "Vorlage 1 laden und senden (hazir/<Name> oder Nummer)") },
                 new[] { "gonder", Dil.T("Yayına gönder (F5 ile aynı)", "Send to air (same as F5)", "Auf Sendung (wie F5)") },
             };
         }
@@ -1495,9 +1644,10 @@ namespace Technoscope
                 bool yer = true; string yerHata = "";
                 for (int n = 1; n <= Ayar.EnFazla; n++)
                     foreach (var s in Yerlesim.Secenekler(n))
-                        for (int o = 0; o <= 1; o++)
+                        for (int o = 0; o <= 3; o++)
                         {
-                            var p = Yerlesim.Hesapla(s, o);
+                            var p = Yerlesim.Hesapla(s, o % 2, o >= 2);
+                            if (p.Any(w => w.Icerde != (o >= 2) || (w.Icerde && w.Kg != 0))) { yer = false; yerHata = n + ":" + Yerlesim.Metin(s) + " içeride"; }
                             if (s.Sum() != n || p.Count != n) { yer = false; yerHata = n + ":" + Yerlesim.Metin(s); }
                             foreach (var w in p)
                                 if (w.X < 47.9 || w.Y < 85.9 || w.X + w.W > 1872.1 || w.Y + w.H + w.Kg + w.Kh > 911.1 || w.W < 100 || w.H < 50) { yer = false; yerHata = n + ":" + Yerlesim.Metin(s) + "/" + o; }
@@ -1512,6 +1662,20 @@ namespace Technoscope
                         }
                 kontrol(yer && Yerlesim.Secenekler(9).Count >= 2, "Yerleşimler 1–9 konuk" + (yer ? "" : " (" + yerHata + ")"));
                 kontrol(Yerlesim.Metin(Yerlesim.Gecerli("4,4", 5)) == "5" && Yerlesim.Metin(Yerlesim.Gecerli("2,3", 5)) == "2,3", "Uymayan yerleşim düzeltilir");
+                // ---- İsimlik yeri ----
+                kontrol(!Yerlesim.Icerde(0, 9) && Yerlesim.Icerde(1, 1) && !Yerlesim.Icerde(2, 4) && Yerlesim.Icerde(2, 5), "İsimlik yeri: otomatik 5+ konukta içeride");
+                var alt3 = Yerlesim.Hesapla(new[] { 3 }, 0, false)[0]; var ic3 = Yerlesim.Hesapla(new[] { 3 }, 0, true)[0];
+                kontrol(Math.Abs(ic3.Y + ic3.H + ic3.Kh - (alt3.Y + alt3.H + alt3.Kg + alt3.Kh)) < 0.02 && ic3.H > alt3.H && ic3.Kg == 0, "İçeride: kamera isimliğin üstünde biter, alan aynı");
+                var ic169 = Yerlesim.Hesapla(new[] { 3, 2 }, 1, true);
+                kontrol(ic169.All(w => Math.Abs(w.W / w.H - 16.0 / 9) < 0.01), "İçeride 16:9 pencereler");
+                var ia = new Ayar { Sayi = 5, Duzen = "3,2", IsimlikYeri = 2 };
+                string ijs = Cikti.AyarlarJs(ia, null);
+                ia.IsimlikYeri = 0;
+                kontrol(ijs.Contains("\"isimlikYeri\": \"icerde\"") && ijs.Contains("\"kg\": 0 }") && Cikti.AyarlarJs(ia, null).Contains("\"isimlikYeri\": \"alt\"") && Cikti.AyarlarJs(ia, null).Contains("\"kg\": 8 }"), "İsimlik yeri şablona gider");
+                ia.IsimlikYeri = 1;
+                var ipk = Yerlesim.Hesapla(ia)[0];
+                var iv = Cikti.Katman(ipk, 2, 1920, 1080);
+                kontrol(Math.Abs(iv.Y + iv.CY2 * iv.Zoom - (ipk.Y + ipk.H) * 2) < 1.5 && Cikti.Konumlar(ia).Contains("Y " + Cikti.Sayi(ipk.Y * 2)), "İçeride: vMix Crop değerleri yeni pencereye göre");
 
                 var a = new Ayar();
                 a.K[0].Ad = "Ayşe Demir"; a.K[0].Unvan = "Ses \"Mühendisi\"";
@@ -1619,6 +1783,10 @@ namespace Technoscope
                 KontrolSunucu.AdresAyir("/isimlik/2/gizle", out ky, out kq);
                 kontrol(ky == "isimlik/2/gizle" && kq.Count == 0 && KontrolSunucu.Komutlar().Length >= 10, "Kontrol komutları");
                 kontrol(Cikti.Sablon().Contains("id=\"soruKart\"") && Cikti.Sablon().Contains("--ticker-scale"), "Şablonda soru kartı ve kayan yazı boyutu");
+                string sb0 = Cikti.Sablon();
+                int bant = sb0.IndexOf("<div class=\"bottom-bar\">"), kartYer = sb0.IndexOf("id=\"soruKart\"");
+                kontrol(bant > 0 && kartYer > bant && sb0.Contains("kart-acik") && sb0.Contains("--topic-scale") && sb0.Contains("kj-card.icerde"), "Şablon: soru kartı alt bantta, gündem boyutu, isimlik içeride");
+                kontrol(Cikti.AyarlarJs(new Ayar { GundemBoyutu = 140 }, null).Contains("\"gundemBoyutu\": 140"), "Gündem boyutu şablona gider");
                 try
                 {
                     string gelenYol = null, gelenAd = null;
@@ -1682,11 +1850,50 @@ namespace Technoscope
                 b = Depo.Yukle(ayarDosya);
                 kontrol(b.K[0].Ad == "ESKİ" && b.K[2].Unvan == "Unvan" && b.Sayi == 3 && b.Duzen == "3" && !b.YerGoster && b.Renk[0] == "#00F0FF" && b.Renk[9] == "#00A8FF" && b.CerceveKalinlik == 2, "v1.0 ayarları okunur");
 
+                // ---- Hazır ayarlar ----
+                var ha = new Ayar { Baslik = "Pazar", Kayan = "KAYAN", Sayi = 2, Klasor = @"C:\vmix", YtAnahtar = "AIza-x", GundemBoyutu = 120, IsimlikYeri = 1 };
+                ha.K[0].Ad = "Deniz"; ha.Renk[0] = "#112233"; ha.Kamera[0] = "3840x2160";
+                var h1 = Depo.HazirOlustur(ha, "Pazar | Sohbeti");
+                kontrol(h1.Ad == "Pazar / Sohbeti" && h1.D["k0ad"] == "Deniz" && !h1.D.ContainsKey("klasor") && !h1.D.ContainsKey("ytAnahtar") && !h1.D.ContainsKey("k0kamera") && !h1.D.ContainsKey("cozunurluk") && h1.D["gundemBoyutu"] == "120", "Hazır ayar: içerik");
+                ha.Hazirlar.Add(h1);
+                ha.Hazirlar.Add(Depo.HazirOlustur(new Ayar { Baslik = "İkinci", Sayi = 7 }, "Şükrü Öğle"));
+                var hb = new Ayar { Klasor = @"D:\baska", YtAnahtar = "AIza-y" };
+                hb.Kamera[0] = "1280x720";
+                Depo.HazirUygula(hb, h1);
+                kontrol(hb.Baslik == "Pazar" && hb.K[0].Ad == "Deniz" && hb.Sayi == 2 && hb.Renk[0] == "#112233" && hb.IsimlikYeri == 1 && hb.GundemBoyutu == 120
+                    && hb.Klasor == @"D:\baska" && hb.YtAnahtar == "AIza-y" && hb.Kamera[0] == "1280x720", "Hazır ayar uygulanır; klasör, API anahtarı, kamera değişmez");
+                kontrol(Depo.HazirBul(ha.Hazirlar, "pazar / sohbeti") == h1 && Depo.HazirBul(ha.Hazirlar, "2").Ad == "Şükrü Öğle" && Depo.HazirBul(ha.Hazirlar, "şükrü öğle".ToLowerInvariant()) != null
+                    && Depo.HazirBul(ha.Hazirlar, "3") == null && Depo.HazirBul(ha.Hazirlar, "") == null, "Hazır ayar adla / numarayla bulunur");
+                string ky2; Dictionary<string, string> kq2;
+                KontrolSunucu.AdresAyir("/hazir/%C5%9E%C3%BCkr%C3%BC%20%C3%96%C4%9Fle", out ky2, out kq2);
+                kontrol(ky2.StartsWith("hazir/") && Depo.HazirBul(ha.Hazirlar, ky2.Substring(6)).Ad == "Şükrü Öğle", "Companion: hazir/<ad> (Türkçe harf, boşluk)");
+                Depo.Kaydet(ayarDosya, ha);
+                var hc = Depo.Yukle(ayarDosya);
+                kontrol(hc.Hazirlar.Count == 2 && hc.Hazirlar[0].Ad == "Pazar / Sohbeti" && hc.Hazirlar[0].D["k0ad"] == "Deniz" && hc.Hazirlar[1].D["sayi"] == "7" && hc.GundemBoyutu == 120 && hc.IsimlikYeri == 1, "Ayar kaydet / yükle: hazır ayarlar, gündem boyutu, isimlik yeri");
+                // ---- Dışa / içe aktar ----
+                string logo2 = Path.Combine(tmp, "kaynak", "logo2.png");
+                using (var bmp = new Bitmap(6, 4)) bmp.Save(logo2, System.Drawing.Imaging.ImageFormat.Png);
+                ha.Logo = 2; ha.OzelLogo = logo; ha.Hazirlar[1].D["ozelLogo"] = logo2; ha.Liste.Add(new Konuk { Ad = "Oğuz", Unvan = "Dost" });
+                ha.Yorumlar.Add(new Yorum { Ad = "x", Metin = "onaylı" });
+                var dis = Depo.DisaAktar(ha, false);
+                kontrol(dis[0].StartsWith(Depo.AktarimBasligi + "|") && dis.Contains("N|ytAnahtar|") && !dis.Any(x => x.Contains("AIza-x")) && dis.Count(x => x.StartsWith("G|")) == 2 && !dis.Any(x => x.StartsWith("Y|")), "Dışa aktar: API anahtarı yok, iki logo gömülü, yorumlar yok");
+                kontrol(Depo.DisaAktar(ha, true).Contains("N|ytAnahtar|AIza-x"), "Dışa aktar: istenirse API anahtarı");
+                string logoK = Path.Combine(tmp, "Logolar");
+                Directory.CreateDirectory(logoK);
+                File.WriteAllText(Path.Combine(logoK, "logom.png"), "başka dosya");
+                var ice = Depo.IceAktar(dis.ToArray(), logoK);
+                kontrol(ice != null && ice.Baslik == "Pazar" && ice.K[0].Ad == "Deniz" && ice.Liste.Count == 1 && ice.Liste[0].Ad == "Oğuz" && ice.Hazirlar.Count == 2 && ice.YtAnahtar == "" && ice.Kamera[0] == "3840x2160" && ice.Yorumlar.Count == 0,
+                    "İçe aktar: ayarlar, liste, hazır ayarlar");
+                kontrol(ice != null && ice.OzelLogo == Path.Combine(logoK, "logom (2).png") && File.ReadAllBytes(ice.OzelLogo).SequenceEqual(File.ReadAllBytes(logo))
+                    && ice.Hazirlar[1].D["ozelLogo"] == Path.Combine(logoK, "logo2.png") && File.Exists(ice.Hazirlar[1].D["ozelLogo"]) && File.ReadAllText(Path.Combine(logoK, "logom.png")) == "başka dosya", "İçe aktar: logolar çıkarılır, yollar düzelir, var olan dosya ezilmez");
+                kontrol(Depo.IceAktar(dis.ToArray(), logoK).OzelLogo == ice.OzelLogo, "İçe aktar: aynı logo ikinci kez kopyalanmaz");
+                kontrol(Depo.IceAktar(new[] { "N|baslik|x" }, logoK) == null && Depo.IceAktar(new string[0], logoK) == null, "Yabancı dosya içe aktarılmaz");
+
                 foreach (var kod in Dil.Kodlar)
                 {
                     var kmd = Kilavuz.Md(kod);
                     var html = kmd == null ? "" : Kilavuz.Html(kmd);
-                    var eksik = new[] { "hizli", "vmix", "konuklar", "yayin", "gorunum", "logo", "yorumlar", "kart", "companion", "sorunlar" }.Where(x => !html.Contains("id=\"" + x + "\"")).ToList();
+                    var eksik = new[] { "hizli", "vmix", "konuklar", "yayin", "gorunum", "logo", "yorumlar", "kart", "companion", "hazir", "yedek", "sorunlar" }.Where(x => !html.Contains("id=\"" + x + "\"")).ToList();
                     kontrol(kmd != null && eksik.Count == 0, "Kılavuz gömülü (" + kod + ")" + (eksik.Count > 0 ? " eksik: " + string.Join(",", eksik) : ""));
                 }
             }
@@ -1786,6 +1993,9 @@ namespace Technoscope
         NumericUpDown nudYorumSayisi;
         int yorumSurum = -1;
         readonly ToolTip ipucu = new ToolTip();
+        ComboBox cmbIsimlik, cmbHazir;
+        NumericUpDown nudGundemBoyut;
+        bool sonIcerde;
 
         public AnaForm()
         {
@@ -1908,6 +2118,8 @@ namespace Technoscope
             nudSure.ValueChanged += degis;
             nudBoyut.ValueChanged += degis;
             nudKayanBoyut.ValueChanged += degis;
+            nudGundemBoyut.ValueChanged += degis;
+            cmbIsimlik.SelectedIndexChanged += (o, e) => { if (yukleniyor) return; A.IsimlikYeri = cmbIsimlik.SelectedIndex; onizleme.Invalidate(); IsimlikKontrol(); Degisti(); };
             chkKayan.CheckedChanged += degis;
             nudKalinlik.ValueChanged += (o, e) => { onizleme.Invalidate(); Degisti(); };
             nudRadius.ValueChanged += degis;
@@ -1919,7 +2131,7 @@ namespace Technoscope
             cmbLogo.SelectedIndexChanged += (o, e) => { LogoDurumu(); Degisti(); };
             cmbSekil.SelectedIndexChanged += degis;
             cmbCoz.SelectedIndexChanged += (o, e) => { Degisti(); lblAltDurum.Text = Dil.T("vMix'te bu girişin Width / Height değerleri de ", "Also set Width / Height of this input in vMix to ", "In vMix auch Width / Height dieses Eingangs auf ") + CozYazi() + Dil.T(" olmalı.", ".", " stellen."); };
-            nudSayi.ValueChanged += (o, e) => { if (yukleniyor) return; A.Sayi = (int)nudSayi.Value; DuzenleriDoldur(); SatirlariGoster(); onizleme.Invalidate(); Degisti(); };
+            nudSayi.ValueChanged += (o, e) => { if (yukleniyor) return; A.Sayi = (int)nudSayi.Value; DuzenleriDoldur(); SatirlariGoster(); onizleme.Invalidate(); IsimlikKontrol(); Degisti(); };
             cmbDuzen.SelectedIndexChanged += (o, e) => { if (yukleniyor) return; DuzenAl(); onizleme.Invalidate(); Degisti(); };
             cmbOran.SelectedIndexChanged += (o, e) => { if (yukleniyor) return; A.Oran = cmbOran.SelectedIndex; onizleme.Invalidate(); Degisti(); };
             chkOto.CheckedChanged += (o, e) => { A.Otomatik = chkOto.Checked; Kaydet(); if (chkOto.Checked && degisti) Gonder(); };
@@ -1984,7 +2196,20 @@ namespace Technoscope
             var btnKonum = new Button { Text = Dil.T("Pencere konumları…", "Window positions…", "Fensterpositionen…"), Location = new Point(12, 52), Size = new Size(170, 30), FlatStyle = FlatStyle.System };
             ipucu.SetToolTip(btnKonum, Dil.T("vMix'te kameraları yerleştirmek için her pencerenin piksel konumu", "Pixel position of each window for placing cameras in vMix", "Pixelposition jedes Fensters zum Platzieren der Kameras in vMix"));
             btnKonum.Click += (o, e) => KonumlariGoster();
-            p.Controls.Add(Gri(Dil.T("Konuk sayısını değiştirince pencereler kendiliğinden yerleşir.", "Changing the number of guests arranges the windows automatically.", "Beim Ändern der Gästezahl ordnen sich die Fenster automatisch an."), 192, 58));
+            ipucu.SetToolTip(nudSayi, Dil.T("Konuk sayısını değiştirince pencereler kendiliğinden yerleşir.", "Changing the number of guests arranges the windows automatically.", "Beim Ändern der Gästezahl ordnen sich die Fenster automatisch an."));
+            // Hazır yayın ayarları
+            p.Controls.Add(new Label { Text = Dil.T("Hazır ayar", "Preset", "Vorlage"), Location = new Point(196, 58), AutoSize = true });
+            cmbHazir = new ComboBox { Location = new Point(276, 54), Size = new Size(200, 26), DropDownStyle = ComboBoxStyle.DropDownList };
+            ipucu.SetToolTip(cmbHazir, Dil.T("Kayıtlı yayın ayarları: konuklar, başlık, kayan yazı, renkler, logo, düzen", "Saved broadcast setups: guests, topic, ticker, colours, logo, layout", "Gespeicherte Sendungsvorlagen: Gäste, Thema, Laufschrift, Farben, Logo, Anordnung"));
+            var btnHazirUygula = new Button { Text = Dil.T("Uygula", "Apply", "Anwenden"), Location = new Point(482, 52), Size = new Size(86, 30), FlatStyle = FlatStyle.System };
+            var btnHazirKaydet = new Button { Text = Dil.T("Kaydet…", "Save…", "Speichern…"), Location = new Point(572, 52), Size = new Size(92, 30), FlatStyle = FlatStyle.System };
+            var btnHazirSil = new Button { Text = Dil.T("Sil", "Delete", "Löschen"), Location = new Point(668, 52), Size = new Size(70, 30), FlatStyle = FlatStyle.System };
+            ipucu.SetToolTip(btnHazirUygula, Dil.T("Seçili hazır ayarı forma yükle (yayına \"Yayına gönder\" ile gider)", "Load the selected preset into the form (goes to air with \"Send to air\")", "Gewählte Vorlage laden (geht mit \"Auf Sendung\" auf Sendung)"));
+            ipucu.SetToolTip(btnHazirKaydet, Dil.T("Şu anki konukları, yazıları, renkleri, logoyu ve düzeni bir adla sakla", "Save the current guests, texts, colours, logo and layout under a name", "Aktuelle Gäste, Texte, Farben, Logo und Anordnung unter einem Namen speichern"));
+            btnHazirUygula.Click += (o, e) => HazirUygula();
+            btnHazirKaydet.Click += (o, e) => HazirKaydet();
+            btnHazirSil.Click += (o, e) => HazirSil();
+            p.Controls.AddRange(new Control[] { cmbHazir, btnHazirUygula, btnHazirKaydet, btnHazirSil });
             onizleme = new PictureBox { Location = new Point(758, 8), Size = new Size(186, 105), BackColor = Color.FromArgb(40, 44, 52), Tag = "sabit" };
             onizleme.Paint += OnizlemeCiz;
             p.Controls.AddRange(new Control[] { nudSayi, cmbDuzen, cmbOran, btnKonum, onizleme });
@@ -2049,16 +2274,18 @@ namespace Technoscope
             using (var zemin = new System.Drawing.Drawing2D.LinearGradientBrush(onizleme.ClientRectangle, Color.FromArgb(58, 64, 74), Color.FromArgb(34, 38, 46), 90f))
                 g.FillRectangle(zemin, onizleme.ClientRectangle);
             int sayi = (int)nudSayi.Value;
-            var p = Yerlesim.Hesapla(Yerlesim.Gecerli(A.Duzen, sayi), cmbOran.SelectedIndex < 0 ? 0 : cmbOran.SelectedIndex);
+            bool icerde = Yerlesim.Icerde(Math.Max(0, cmbIsimlik.SelectedIndex), sayi);
+            var p = Yerlesim.Hesapla(Yerlesim.Gecerli(A.Duzen, sayi), cmbOran.SelectedIndex < 0 ? 0 : cmbOran.SelectedIndex, icerde);
             using (var cer = new Pen(renk(9), Math.Max(1f, (float)nudKalinlik.Value * k * 2)))
             using (var kj = new SolidBrush(renk(3)))
             using (var serit = new SolidBrush(renk(4)))
                 foreach (var w in p)
                 {
-                    g.DrawRectangle(cer, (float)w.X * k, (float)w.Y * k, (float)w.W * k, (float)w.H * k);
                     var r = new RectangleF((float)w.X * k, (float)(w.Y + w.H + w.Kg) * k, (float)w.W * k, Math.Max(2f, w.Kh * k));
                     g.FillRectangle(kj, r);
                     g.FillRectangle(serit, r.X, r.Y, 1.5f, r.Height);
+                    // İçeride: çerçeve kamerayı ve isimliği birlikte sarar
+                    g.DrawRectangle(cer, (float)w.X * k, (float)w.Y * k, (float)w.W * k, (float)(w.H + (w.Icerde ? w.Kh : 0)) * k);
                 }
             using (var bant = new SolidBrush(renk(2)))
             using (var cer = new Pen(renk(1)))
@@ -2072,7 +2299,7 @@ namespace Technoscope
         {
             Topla();
             int n = A.Sayi, olcek = A.Cozunurluk == 1 ? 1 : 2, satirH = 104;
-            var p = Yerlesim.Hesapla(A.Siralar, A.Oran);
+            var p = Yerlesim.Hesapla(A);
             int icerikH = n * satirH;
             int gorunur = Math.Min(icerikH, 520);
             using (var f = new Form
@@ -2249,38 +2476,46 @@ namespace Technoscope
 
             int x = 420;
             p.Controls.Add(new Label { Text = Dil.T("Yazı tipleri", "Fonts", "Schriften"), Location = new Point(x, 12), AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f) });
-            p.Controls.Add(new Label { Text = Dil.T("İsim yazı tipi", "Name font", "Namensschrift"), Location = new Point(x, 66), AutoSize = true });
-            cmbIsimFont = new ComboBox { Location = new Point(x + 150, 62), Size = new Size(260, 26), DropDownStyle = ComboBoxStyle.DropDown };
-            p.Controls.Add(new Label { Text = Dil.T("Unvan yazı tipi", "Title font", "Funktionsschrift"), Location = new Point(x, 102), AutoSize = true });
-            cmbUnvanFont = new ComboBox { Location = new Point(x + 150, 98), Size = new Size(260, 26), DropDownStyle = ComboBoxStyle.DropDown };
+            p.Controls.Add(new Label { Text = Dil.T("İsim yazı tipi", "Name font", "Namensschrift"), Location = new Point(x, 46), AutoSize = true });
+            cmbIsimFont = new ComboBox { Location = new Point(x + 150, 42), Size = new Size(260, 26), DropDownStyle = ComboBoxStyle.DropDown };
+            p.Controls.Add(new Label { Text = Dil.T("Unvan yazı tipi", "Title font", "Funktionsschrift"), Location = new Point(x, 78), AutoSize = true });
+            cmbUnvanFont = new ComboBox { Location = new Point(x + 150, 74), Size = new Size(260, 26), DropDownStyle = ComboBoxStyle.DropDown };
             foreach (var c in new[] { cmbIsimFont, cmbUnvanFont }) { c.Items.AddRange(Cikti.GoogleFontlari); c.MaxDropDownItems = 14; }
-            p.Controls.Add(new Label { Text = Dil.T("İsim boyutu", "Name size", "Namensgröße"), Location = new Point(x, 138), AutoSize = true });
-            nudBoyut = new NumericUpDown { Location = new Point(x + 150, 134), Size = new Size(64, 26), Minimum = 50, Maximum = 200, Increment = 5, Value = 100 };
-            p.Controls.Add(Gri("%", x + 220, 138));
-            p.Controls.Add(new Label { Text = Dil.T("Kayan yazı boyutu", "Ticker size", "Laufschriftgröße"), Location = new Point(x + 262, 138), AutoSize = true });
-            nudKayanBoyut = new NumericUpDown { Location = new Point(x + 410, 134), Size = new Size(64, 26), Minimum = 60, Maximum = 150, Increment = 10, Value = 100 };
-            p.Controls.Add(Gri("%", x + 480, 138));
-            p.Controls.Add(nudKayanBoyut);
+            p.Controls.Add(new Label { Text = Dil.T("İsim boyutu", "Name size", "Namensgröße"), Location = new Point(x, 110), AutoSize = true });
+            nudBoyut = new NumericUpDown { Location = new Point(x + 150, 106), Size = new Size(64, 26), Minimum = 50, Maximum = 200, Increment = 5, Value = 100 };
+            p.Controls.Add(Gri("%", x + 220, 110));
+            p.Controls.Add(new Label { Text = Dil.T("Kayan yazı boyutu", "Ticker size", "Laufschriftgröße"), Location = new Point(x + 262, 110), AutoSize = true });
+            nudKayanBoyut = new NumericUpDown { Location = new Point(x + 410, 106), Size = new Size(64, 26), Minimum = 60, Maximum = 150, Increment = 10, Value = 100 };
+            p.Controls.Add(Gri("%", x + 480, 110));
+            p.Controls.Add(new Label { Text = Dil.T("Gündem boyutu", "Topic size", "Themengröße"), Location = new Point(x, 142), AutoSize = true });
+            nudGundemBoyut = new NumericUpDown { Location = new Point(x + 150, 138), Size = new Size(64, 26), Minimum = 60, Maximum = 150, Increment = 10, Value = 100 };
+            p.Controls.Add(Gri("%  " + Dil.T("(başlık ve GÜNDEM etiketi)", "(topic and TOPIC label)", "(Thema und THEMA-Label)"), x + 220, 142));
+            ipucu.SetToolTip(nudGundemBoyut, Dil.T("Gündem başlığı ile kayan yazı birlikte banda sığmazsa ikisi de orantılı küçülür.", "If topic and ticker don't fit the bar together, both shrink proportionally.", "Passen Thema und Laufschrift nicht zusammen in die Leiste, werden beide anteilig kleiner."));
+            p.Controls.AddRange(new Control[] { nudKayanBoyut, nudGundemBoyut });
             p.Controls.Add(new Label
             {
-                Location = new Point(x, 168), Size = new Size(510, 96), ForeColor = Color.FromArgb(60, 70, 85),
-                Text = Dil.T("Listedeki yazı tipleri internetten yüklenir (Google Fonts) ve Türkçe karakterleri destekler.\r\n\r\nBilgisayarınızda kurulu bir yazı tipinin adını da yazabilirsiniz (örn. Segoe UI, Arial, Bahnschrift). O zaman internet gerekmez; vMix'in çalıştığı bilgisayarda kurulu olmalı.",
-                             "Fonts in the list are loaded from the internet (Google Fonts) and support Turkish and German characters.\r\n\r\nYou can also type the name of a font installed on your computer (e.g. Segoe UI, Arial, Bahnschrift). No internet needed then; it must be installed on the vMix computer.",
-                             "Die Schriften in der Liste werden aus dem Internet geladen (Google Fonts) und unterstützen Umlaute und türkische Zeichen.\r\n\r\nSie können auch den Namen einer installierten Schrift eingeben (z. B. Segoe UI, Arial, Bahnschrift). Dann ist kein Internet nötig; sie muss auf dem vMix-Rechner installiert sein.")
+                Location = new Point(x, 172), Size = new Size(516, 76), ForeColor = Color.FromArgb(60, 70, 85),
+                Text = Dil.T("Listedeki yazı tipleri internetten (Google Fonts) yüklenir ve Türkçe karakterleri destekler. Bilgisayarınızda kurulu bir yazı tipinin adını da yazabilirsiniz (örn. Segoe UI, Arial, Bahnschrift); o zaman internet gerekmez, ama vMix'in çalıştığı bilgisayarda kurulu olmalı.",
+                             "Fonts in the list are loaded from the internet (Google Fonts) and support Turkish and German characters. You can also type the name of a font installed on your computer (e.g. Segoe UI, Arial, Bahnschrift); no internet needed then, but it must be installed on the vMix computer.",
+                             "Die Schriften in der Liste werden aus dem Internet geladen (Google Fonts) und unterstützen Umlaute und türkische Zeichen. Sie können auch eine installierte Schrift eingeben (z. B. Segoe UI, Arial, Bahnschrift); dann ist kein Internet nötig, sie muss aber auf dem vMix-Rechner installiert sein.")
             });
             p.Controls.AddRange(new Control[] { cmbIsimFont, cmbUnvanFont, nudBoyut });
 
-            p.Controls.Add(new Label { Text = Dil.T("Pencere çerçevesi", "Window frame", "Fensterrahmen"), Location = new Point(x, 278), AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f) });
-            p.Controls.Add(new Label { Text = Dil.T("Kalınlık", "Thickness", "Stärke"), Location = new Point(x, 314), AutoSize = true });
-            nudKalinlik = new NumericUpDown { Location = new Point(x + 150, 310), Size = new Size(64, 26), Minimum = 0, Maximum = 20, Value = 2 };
-            p.Controls.Add(Gri("px  (0 = " + Dil.T("çerçeve yok", "no frame", "kein Rahmen") + ")", x + 220, 314));
-            p.Controls.Add(new Label { Text = Dil.T("Köşe yuvarlaklığı", "Corner radius", "Eckenradius"), Location = new Point(x, 350), AutoSize = true });
-            nudRadius = new NumericUpDown { Location = new Point(x + 150, 346), Size = new Size(64, 26), Minimum = 0, Maximum = 80, Value = 14 };
-            p.Controls.Add(Gri("px  (0 = " + Dil.T("köşeli", "square", "eckig") + ")", x + 220, 350));
-            chkKose = new CheckBox { Text = Dil.T("Köşe vurguları", "Corner accents", "Eckakzente"), Location = new Point(x, 384), AutoSize = true };
-            chkParlama = new CheckBox { Text = Dil.T("Parlama", "Glow", "Leuchten"), Location = new Point(x + 150, 384), AutoSize = true };
-            p.Controls.Add(Gri(Dil.T("Renk: soldaki \"Pencere çerçevesi\". Değerler 1080p ölçeğinde; 4K'da iki katı çizilir.", "Colour: \"Window frame\" on the left. Values in 1080p scale; drawn twice as large in 4K.", "Farbe: \"Fensterrahmen\" links. Werte im 1080p-Maßstab; in 4K doppelt so groß."), x, 410));
-            p.Controls.AddRange(new Control[] { nudKalinlik, nudRadius, chkKose, chkParlama });
+            p.Controls.Add(new Label { Text = Dil.T("Pencere çerçevesi", "Window frame", "Fensterrahmen"), Location = new Point(x, 252), AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f) });
+            p.Controls.Add(new Label { Text = Dil.T("Kalınlık", "Thickness", "Stärke"), Location = new Point(x, 284), AutoSize = true });
+            nudKalinlik = new NumericUpDown { Location = new Point(x + 150, 280), Size = new Size(64, 26), Minimum = 0, Maximum = 20, Value = 2 };
+            p.Controls.Add(Gri("px  (0 = " + Dil.T("çerçeve yok", "no frame", "kein Rahmen") + ")", x + 220, 284));
+            p.Controls.Add(new Label { Text = Dil.T("Köşe yuvarlaklığı", "Corner radius", "Eckenradius"), Location = new Point(x, 316), AutoSize = true });
+            nudRadius = new NumericUpDown { Location = new Point(x + 150, 312), Size = new Size(64, 26), Minimum = 0, Maximum = 80, Value = 14 };
+            p.Controls.Add(Gri("px  (0 = " + Dil.T("köşeli", "square", "eckig") + ")", x + 220, 316));
+            p.Controls.Add(new Label { Text = Dil.T("İsimlik yeri", "Name strap", "Bauchbinde"), Location = new Point(x, 348), AutoSize = true });
+            cmbIsimlik = new ComboBox { Location = new Point(x + 150, 344), Size = new Size(300, 26), DropDownStyle = ComboBoxStyle.DropDownList };
+            cmbIsimlik.Items.AddRange(new object[] { Dil.T("Pencerenin altında", "Below the window", "Unter dem Fenster"), Dil.T("Çerçevenin içinde", "Inside the frame", "Im Rahmen"), Dil.T("Otomatik (5+ konukta içeride)", "Automatic (inside with 5+ guests)", "Automatisch (ab 5 Gästen im Rahmen)") });
+            ipucu.SetToolTip(cmbIsimlik, Dil.T("Çerçevenin içinde: çerçeve kamerayı ve isimliği birlikte sarar, kamera isimliğin üstünde biter. Değiştirince vMix'teki kamera değerlerini yeniden yapıştırın.", "Inside the frame: the frame wraps camera and name strap together; the camera ends above the strap. After changing, paste the camera values into vMix again.", "Im Rahmen: der Rahmen umschließt Kamera und Bauchbinde; die Kamera endet über der Bauchbinde. Nach dem Ändern die Kamerawerte in vMix neu einfügen."));
+            chkKose = new CheckBox { Text = Dil.T("Köşe vurguları", "Corner accents", "Eckakzente"), Location = new Point(x, 380), AutoSize = true };
+            chkParlama = new CheckBox { Text = Dil.T("Parlama", "Glow", "Leuchten"), Location = new Point(x + 150, 380), AutoSize = true };
+            p.Controls.Add(Gri(Dil.T("Renk: soldaki \"Pencere çerçevesi\". Değerler 1080p ölçeğinde; 4K'da iki katı çizilir.", "Colour: \"Window frame\" on the left. Values in 1080p scale; drawn twice as large in 4K.", "Farbe: \"Fensterrahmen\" links. Werte im 1080p-Maßstab; in 4K doppelt so groß."), x, 408));
+            p.Controls.AddRange(new Control[] { nudKalinlik, nudRadius, cmbIsimlik, chkKose, chkParlama });
         }
 
         void RenkYazildi(int i)
@@ -2405,6 +2640,15 @@ namespace Technoscope
                 yukleniyor = true; c.Checked = durum(c.Checked, p[1]); yukleniyor = false;
                 Gonder(); return "OK";
             }
+            if (p[0] == "hazir" && (p.Length == 2 || (p.Length == 1 && q.ContainsKey("ad"))))
+            {
+                string ad = p.Length == 2 ? p[1] : q["ad"];
+                var h = Depo.HazirBul(A.Hazirlar, ad);
+                if (h == null) return "hazir ayar yok: " + ad;
+                HazirYukle(h);
+                Gonder();
+                return "OK";
+            }
             if (p.Length == 2 && p[0] == "kart")
             {
                 string ad, metin;
@@ -2426,6 +2670,12 @@ namespace Technoscope
             var sb = new StringBuilder("<!doctype html><meta charset=utf-8><title>vMix Guest Panel</title><style>body{font:15px Segoe UI,sans-serif;background:#0b1424;color:#e6eef8;margin:24px}a{color:#4fc3ff}td{padding:4px 14px 4px 0}</style><h2>vMix Guest Panel · Stream Deck / Companion</h2><table>");
             foreach (var k in KontrolSunucu.Komutlar())
                 sb.Append("<tr><td><a href=\"/").Append(k[0]).Append("\">").Append(KontrolAdresi()).Append(k[0]).Append("</a></td><td>").Append(System.Security.SecurityElement.Escape(k[1])).Append("</td></tr>");
+            for (int i = 0; i < A.Hazirlar.Count; i++)
+            {
+                string yol = "hazir/" + Uri.EscapeDataString(A.Hazirlar[i].Ad);
+                sb.Append("<tr><td><a href=\"/").Append(yol).Append("\">").Append(System.Security.SecurityElement.Escape(KontrolAdresi() + "hazir/" + A.Hazirlar[i].Ad)).Append("</a></td><td>")
+                  .Append(System.Security.SecurityElement.Escape(Dil.T("Hazır ayar ", "Preset ", "Vorlage ") + (i + 1))).Append("</td></tr>");
+            }
             return sb.Append("</table>").ToString();
         }
 
@@ -2466,6 +2716,7 @@ namespace Technoscope
                 {
                     lv.Items.Clear();
                     foreach (var k in KontrolSunucu.Komutlar()) lv.Items.Add(new ListViewItem(new[] { "http://localhost:" + nudPort.Value + "/" + k[0], k[1] }));
+                    for (int i = 0; i < A.Hazirlar.Count; i++) lv.Items.Add(new ListViewItem(new[] { "http://localhost:" + nudPort.Value + "/hazir/" + (i + 1), Dil.T("Hazır ayar: ", "Preset: ", "Vorlage: ") + A.Hazirlar[i].Ad }));
                 };
                 doldur();
                 nudPort.ValueChanged += (o, e) => doldur();
@@ -2584,13 +2835,174 @@ namespace Technoscope
             return temizlendi;
         }
 
+        // ---- İsimlik yeri değişince vMix'teki kamera değerleri de değişir ----
+        void IsimlikKontrol()
+        {
+            bool icerde = Yerlesim.Icerde(Math.Max(0, cmbIsimlik.SelectedIndex), (int)nudSayi.Value);
+            if (icerde == sonIcerde) return;
+            sonIcerde = icerde;
+            lblAltDurum.Text = "⚠ " + (icerde ? Dil.T("İsimlikler artık çerçevenin içinde", "Name straps are now inside the frame", "Bauchbinden jetzt im Rahmen") : Dil.T("İsimlikler artık pencerenin altında", "Name straps are now below the window", "Bauchbinden jetzt unter dem Fenster"))
+                + Dil.T(": kamera pencereleri değişti. Konuklar → \"Pencere konumları…\" → \"vMix'e kopyala\" ile vMix'e yeniden yapıştırın.", ": camera windows changed. Guests → \"Window positions…\" → \"Copy for vMix\" and paste into vMix again.", ": Kamerafenster geändert. Gäste → \"Fensterpositionen…\" → \"Für vMix kopieren\" und in vMix neu einfügen.");
+        }
+
+        // ---- Hazır yayın ayarları ----
+        void HazirlariYenile(string secili)
+        {
+            if (secili == null && cmbHazir.SelectedItem != null) secili = cmbHazir.SelectedItem.ToString();
+            bool eski = yukleniyor; yukleniyor = true;
+            cmbHazir.BeginUpdate();
+            cmbHazir.Items.Clear();
+            foreach (var h in A.Hazirlar) cmbHazir.Items.Add(h.Ad);
+            cmbHazir.EndUpdate();
+            int i = secili == null ? -1 : A.Hazirlar.FindIndex(h => h.Ad == secili);
+            cmbHazir.SelectedIndex = i >= 0 ? i : cmbHazir.Items.Count > 0 ? 0 : -1;
+            yukleniyor = eski;
+        }
+
+        Hazir SeciliHazir() { int i = cmbHazir.SelectedIndex; return i >= 0 && i < A.Hazirlar.Count ? A.Hazirlar[i] : null; }
+
+        void HazirUygula()
+        {
+            var h = SeciliHazir();
+            if (h == null) { lblAltDurum.Text = Dil.T("Önce \"Kaydet…\" ile bir hazır ayar oluşturun.", "Create a preset first with \"Save…\".", "Zuerst mit \"Speichern…\" eine Vorlage anlegen."); return; }
+            if (degisti && !chkOto.Checked && MessageBox.Show(this, Dil.T("Gönderilmemiş değişiklikler var. Yerine \"", "There are unsent changes. Replace them with \"", "Es gibt nicht gesendete Änderungen. Durch \"") + h.Ad + Dil.T("\" yüklensin mi?", "\"?", "\" ersetzen?"),
+                    Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            HazirYukle(h);
+            Degisti();
+            lblAltDurum.Text = Dil.T("Hazır ayar yüklendi: ", "Preset loaded: ", "Vorlage geladen: ") + h.Ad + (chkOto.Checked ? "" : Dil.T(" · yayına göndermek için F5", " · press F5 to send to air", " · F5 zum Senden"));
+        }
+
+        // Forma yükler (yayına göndermez); isimlik yeri değiştiyse hatırlatır
+        void HazirYukle(Hazir h)
+        {
+            Topla();
+            bool once = A.Icerde;
+            Depo.HazirUygula(A, h);
+            Doldur();
+            HazirlariYenile(h.Ad);
+            sonIcerde = once;
+            IsimlikKontrol();
+            Kaydet();
+        }
+
+        void HazirKaydet()
+        {
+            Topla();
+            var h0 = SeciliHazir();
+            string ad = Sor(Dil.T("Hazır ayarı kaydet", "Save preset", "Vorlage speichern"), Dil.T("Ad (örn. Pazar sohbeti)", "Name (e.g. Sunday talk)", "Name (z. B. Sonntagsrunde)"), h0 != null ? h0.Ad : A.Baslik);
+            if (ad == null) return;
+            ad = ad.Replace("|", "/").Trim();
+            if (ad == "") return;
+            int i = A.Hazirlar.FindIndex(x => string.Equals(x.Ad, ad, StringComparison.CurrentCultureIgnoreCase));
+            if (i >= 0 && MessageBox.Show(this, "\"" + A.Hazirlar[i].Ad + "\"" + Dil.T(" zaten var. Üzerine yazılsın mı?", " already exists. Overwrite?", " existiert bereits. Überschreiben?"), Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            var h = Depo.HazirOlustur(A, ad);
+            if (i >= 0) A.Hazirlar[i] = h; else A.Hazirlar.Add(h);
+            Kaydet();
+            HazirlariYenile(h.Ad);
+            lblAltDurum.Text = Dil.T("Hazır ayar kaydedildi: ", "Preset saved: ", "Vorlage gespeichert: ") + h.Ad + "  ·  Stream Deck: hazir/" + (A.Hazirlar.IndexOf(h) + 1);
+        }
+
+        void HazirSil()
+        {
+            var h = SeciliHazir();
+            if (h == null) return;
+            if (MessageBox.Show(this, "\"" + h.Ad + "\"" + Dil.T(" silinsin mi?", " — delete?", " löschen?"), Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            A.Hazirlar.Remove(h);
+            Kaydet();
+            HazirlariYenile(null);
+            lblAltDurum.Text = Dil.T("Hazır ayar silindi: ", "Preset deleted: ", "Vorlage gelöscht: ") + h.Ad;
+        }
+
+        // Tek satırlık metin sorusu; İptal'de null
+        string Sor(string baslik, string etiket, string deger)
+        {
+            using (var f = new Form { Text = baslik, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(460, 120), Font = Font, ShowInTaskbar = false })
+            {
+                f.Controls.Add(new Label { Text = etiket, Location = new Point(14, 14), AutoSize = true });
+                var t = new TextBox { Text = deger ?? "", Location = new Point(14, 38), Size = new Size(432, 26) };
+                var tamam = new Button { Text = Dil.T("Kaydet", "Save", "Speichern"), Location = new Point(260, 78), Size = new Size(90, 30), FlatStyle = FlatStyle.System, DialogResult = DialogResult.OK };
+                var iptal = new Button { Text = Dil.T("İptal", "Cancel", "Abbrechen"), Location = new Point(356, 78), Size = new Size(90, 30), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel };
+                f.Controls.AddRange(new Control[] { t, tamam, iptal });
+                f.AcceptButton = tamam; f.CancelButton = iptal;
+                Tema.Uygula(f);
+                return f.ShowDialog(this) == DialogResult.OK ? t.Text : null;
+            }
+        }
+
+        // ---- Ayarları dışa / içe aktar ----
+        void DisaAktar()
+        {
+            Topla();
+            bool anahtar = false;
+            if (A.YtAnahtar != "")
+                using (var f = new Form { Text = Dil.T("Ayarları dışa aktar", "Export settings", "Einstellungen exportieren"), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(520, 150), Font = Font, ShowInTaskbar = false })
+                {
+                    f.Controls.Add(new Label { Location = new Point(14, 14), Size = new Size(492, 56), Text = Dil.T("Dosyaya ayarlar, konuk listesi, hazır ayarlar ve logonuz yazılır. YouTube API anahtarı kişiseldir; dosyayı başkasına verecekseniz eklemeyin.", "The file holds settings, guest list, presets and your logo. The YouTube API key is personal; don't include it if you give the file to someone else.", "Die Datei enthält Einstellungen, Gästeliste, Vorlagen und Ihr Logo. Der YouTube-API-Schlüssel ist persönlich; nicht einschließen, wenn Sie die Datei weitergeben.") });
+                    var chk = new CheckBox { Text = Dil.T("YouTube API anahtarını da ekle", "Include the YouTube API key", "YouTube-API-Schlüssel einschließen"), Location = new Point(14, 76), AutoSize = true };
+                    var tamam = new Button { Text = Dil.T("Devam…", "Continue…", "Weiter…"), Location = new Point(320, 108), Size = new Size(96, 30), FlatStyle = FlatStyle.System, DialogResult = DialogResult.OK };
+                    var iptal = new Button { Text = Dil.T("İptal", "Cancel", "Abbrechen"), Location = new Point(422, 108), Size = new Size(84, 30), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel };
+                    f.Controls.AddRange(new Control[] { chk, tamam, iptal });
+                    f.AcceptButton = tamam; f.CancelButton = iptal;
+                    Tema.Uygula(f);
+                    if (f.ShowDialog(this) != DialogResult.OK) return;
+                    anahtar = chk.Checked;
+                }
+            using (var d = new SaveFileDialog
+            {
+                Title = Dil.T("Ayarları dışa aktar", "Export settings", "Einstellungen exportieren"),
+                Filter = "vMix Guest Panel (*.vgp)|*.vgp|" + Dil.T("Tüm dosyalar", "All files", "Alle Dateien") + " (*.*)|*.*",
+                FileName = "vMix Guest Panel " + DateTime.Now.ToString("yyyy-MM-dd") + ".vgp"
+            })
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    File.WriteAllLines(d.FileName, Depo.DisaAktar(A, anahtar).ToArray(), new UTF8Encoding(false));
+                    lblAltDurum.Text = Dil.T("Dışa aktarıldı: ", "Exported: ", "Exportiert: ") + d.FileName + (anahtar ? Dil.T("  (API anahtarı dahil)", "  (API key included)", "  (mit API-Schlüssel)") : "");
+                }
+                catch (Exception ex) { lblAltDurum.Text = ex.Message; }
+            }
+        }
+
+        void IceAktar()
+        {
+            using (var d = new OpenFileDialog
+            {
+                Title = Dil.T("Ayarları içe aktar", "Import settings", "Einstellungen importieren"),
+                Filter = "vMix Guest Panel (*.vgp)|*.vgp|" + Dil.T("Tüm dosyalar", "All files", "Alle Dateien") + " (*.*)|*.*"
+            })
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                Ayar b;
+                try { b = Depo.IceAktar(File.ReadAllLines(d.FileName, Encoding.UTF8), Path.Combine(Path.GetDirectoryName(AyarDosyasi), "Logolar")); }
+                catch (Exception ex) { lblAltDurum.Text = ex.Message; return; }
+                if (b == null) { MessageBox.Show(this, Dil.T("Bu dosya vMix Guest Panel'den dışa aktarılmış bir ayar dosyası değil.", "This file is not a settings file exported from vMix Guest Panel.", "Diese Datei ist keine aus vMix Guest Panel exportierte Einstellungsdatei."), Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                if (MessageBox.Show(this, Dil.T("Şu anki ayarlar, konuk listesi ve hazır ayarlar dosyadakilerle değiştirilecek. Dil, tema ve onaylı YouTube yorumları kalır. Devam edilsin mi?", "Current settings, guest list and presets will be replaced by the file. Language, theme and approved YouTube comments stay. Continue?", "Aktuelle Einstellungen, Gästeliste und Vorlagen werden durch die Datei ersetzt. Sprache, Thema und freigegebene YouTube-Kommentare bleiben. Fortfahren?"),
+                        Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                Topla();
+                // Bu bilgisayara ait olanlar: dosyada yoksa ya da burada geçersizse eskisi kalır
+                if (b.YtAnahtar == "") b.YtAnahtar = A.YtAnahtar;
+                if (b.Klasor == "" || !Directory.Exists(b.Klasor)) b.Klasor = A.Klasor;
+                b.Yorumlar = A.Yorumlar; b.YorumVideo = A.YorumVideo;
+                bool once = A.Icerde;
+                A = b;
+                Doldur();
+                sonIcerde = once;
+                Kaydet();
+                KontrolBaslat();
+                Degisti();
+                lblAltDurum.Text = Dil.T("İçe aktarıldı: ", "Imported: ", "Importiert: ") + Path.GetFileName(d.FileName) + Dil.T(" · yayına göndermek için F5", " · press F5 to send to air", " · F5 zum Senden");
+                IsimlikKontrol();
+            }
+        }
+
         // Fabrika ayarları: isimler, konuk listesi, yazılar, renkler, logo, klasör, YouTube bilgileri silinir; dil ve tema kalır
         void AyarlariSifirla()
         {
             var c = MessageBox.Show(this,
-                Dil.T("Bütün ayarlar ilk kurulum haline dönecek:\n\n• konuk isimleri ve konuk listesi\n• yayın bilgileri, renkler, yazı tipleri, logo\n• şablon klasörü\n• YouTube bağlantısı, API anahtarı ve yorumlar\n\nDil ve tema korunur. Bu işlem geri alınamaz. Devam edilsin mi?",
-                      "All settings will return to first-run state:\n\n• guest names and guest list\n• broadcast details, colours, fonts, logo\n• template folder\n• YouTube link, API key and comments\n\nLanguage and theme are kept. This cannot be undone. Continue?",
-                      "Alle Einstellungen werden auf den Erststart zurückgesetzt:\n\n• Gästenamen und Gästeliste\n• Sendungsangaben, Farben, Schriften, Logo\n• Vorlagenordner\n• YouTube-Link, API-Schlüssel und Kommentare\n\nSprache und Thema bleiben erhalten. Dies kann nicht rückgängig gemacht werden. Fortfahren?"),
+                Dil.T("Bütün ayarlar ilk kurulum haline dönecek:\n\n• konuk isimleri ve konuk listesi\n• yayın bilgileri, renkler, yazı tipleri, logo\n• hazır ayarlar\n• şablon klasörü\n• YouTube bağlantısı, API anahtarı ve yorumlar\n\nDil ve tema korunur. Bu işlem geri alınamaz. Devam edilsin mi?",
+                      "All settings will return to first-run state:\n\n• guest names and guest list\n• broadcast details, colours, fonts, logo\n• presets\n• template folder\n• YouTube link, API key and comments\n\nLanguage and theme are kept. This cannot be undone. Continue?",
+                      "Alle Einstellungen werden auf den Erststart zurückgesetzt:\n\n• Gästenamen und Gästeliste\n• Sendungsangaben, Farben, Schriften, Logo\n• Vorlagen\n• Vorlagenordner\n• YouTube-Link, API-Schlüssel und Kommentare\n\nSprache und Thema bleiben erhalten. Dies kann nicht rückgängig gemacht werden. Fortfahren?"),
                 Dil.T("Ayarları sıfırla", "Reset settings", "Einstellungen zurücksetzen"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
             if (c != DialogResult.Yes) return;
             YorumIzleyici.Durdur();
@@ -2720,15 +3132,21 @@ namespace Technoscope
                                      "In vMix → Add Input → Web Browser → URL einfügen. Width / Height wie die Auflösung (3840, nicht 4096)."), 130, 336));
             p.Controls.AddRange(new Control[] { cmbCoz, txtKlasor, btnKlasor, btnKur, btnUrl, txtUrl });
 
-            p.Controls.Add(new Label { Text = Dil.T("Ayarlar", "Settings", "Einstellungen"), Location = new Point(12, 372), AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f) });
-            var btnSifirla = new Button { Text = Dil.T("Ayarları sıfırla…", "Reset settings…", "Einstellungen zurücksetzen…"), Location = new Point(130, 368), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
+            p.Controls.Add(new Label { Text = Dil.T("Ayarlar", "Settings", "Einstellungen"), Location = new Point(12, 366), AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f) });
+            var btnDisa = new Button { Text = Dil.T("Dışa aktar…", "Export…", "Exportieren…"), Location = new Point(130, 360), Size = new Size(150, 32), FlatStyle = FlatStyle.System };
+            btnDisa.Click += (o, e) => DisaAktar();
+            ipucu.SetToolTip(btnDisa, Dil.T("Ayarları, konuk listesini, hazır ayarları ve logoyu tek dosyaya yaz (yedek ya da başka bilgisayar için)", "Write settings, guest list, presets and logo into one file (backup or another computer)", "Einstellungen, Gästeliste, Vorlagen und Logo in eine Datei schreiben (Sicherung oder anderer Rechner)"));
+            var btnIce = new Button { Text = Dil.T("İçe aktar…", "Import…", "Importieren…"), Location = new Point(286, 360), Size = new Size(150, 32), FlatStyle = FlatStyle.System };
+            btnIce.Click += (o, e) => IceAktar();
+            ipucu.SetToolTip(btnIce, Dil.T("Dışa aktarılmış dosyadan ayarları yükle", "Load settings from an exported file", "Einstellungen aus exportierter Datei laden"));
+            var btnSifirla = new Button { Text = Dil.T("Ayarları sıfırla…", "Reset settings…", "Einstellungen zurücksetzen…"), Location = new Point(442, 360), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
             btnSifirla.Click += (o, e) => AyarlariSifirla();
-            p.Controls.Add(btnSifirla);
+            p.Controls.AddRange(new Control[] { btnDisa, btnIce, btnSifirla });
             ipucu.SetToolTip(btnSifirla, Dil.T("İsimleri, listeyi, API anahtarını ve diğer bütün ayarları siler. Dil ve tema kalır.", "Clears names, list, API key and all other settings. Language and theme stay.", "Löscht Namen, Liste, API-Schlüssel und alle anderen Einstellungen. Sprache und Thema bleiben."));
-            var btnKontrol = new Button { Text = Dil.T("Stream Deck / Companion…", "Stream Deck / Companion…", "Stream Deck / Companion…"), Location = new Point(338, 368), Size = new Size(220, 32), FlatStyle = FlatStyle.System };
+            var btnKontrol = new Button { Text = Dil.T("Stream Deck / Companion…", "Stream Deck / Companion…", "Stream Deck / Companion…"), Location = new Point(130, 398), Size = new Size(220, 32), FlatStyle = FlatStyle.System };
             btnKontrol.Click += (o, e) => KontrolAyarlari();
             p.Controls.Add(btnKontrol);
-            lblKontrol = new Label { Location = new Point(566, 376), Size = new Size(380, 20), Tag = "sabit", ForeColor = Tema.Ikincil, AutoEllipsis = true };
+            lblKontrol = new Label { Location = new Point(358, 406), Size = new Size(590, 20), Tag = "sabit", ForeColor = Tema.Ikincil, AutoEllipsis = true };
             p.Controls.Add(lblKontrol);
             btnLogoSec.Click += (o, e) => LogoSec();
             btnKlasor.Click += (o, e) => KlasorSec();
@@ -2761,6 +3179,9 @@ namespace Technoscope
             cmbLogo.SelectedIndex = A.Logo; cmbSekil.SelectedIndex = A.OzelSekil; cmbCoz.SelectedIndex = A.Cozunurluk;
             chkOto.Checked = A.Otomatik;
             nudKayanBoyut.Value = Math.Max(60, Math.Min(150, A.KayanBoyutu)); chkKayan.Checked = A.KayanGoster; nudKartSure.Value = Math.Max(0, Math.Min(600, A.KartSure));
+            nudGundemBoyut.Value = Math.Max(60, Math.Min(150, A.GundemBoyutu)); cmbIsimlik.SelectedIndex = Math.Max(0, Math.Min(2, A.IsimlikYeri));
+            sonIcerde = A.Icerde;
+            HazirlariYenile(null);
             KontrolDurumu();
             txtYtAdres.Text = A.YtAdres; txtYtAnahtar.Text = A.YtAnahtar; chkYorumGoster.Checked = A.YorumGoster; nudYorumSayisi.Value = A.YorumSayisi;
             OnayliYenile();
@@ -2789,6 +3210,7 @@ namespace Technoscope
             A.Logo = Math.Max(0, cmbLogo.SelectedIndex); A.OzelSekil = Math.Max(0, cmbSekil.SelectedIndex); A.Cozunurluk = Math.Max(0, cmbCoz.SelectedIndex);
             A.Otomatik = chkOto.Checked;
             A.KayanBoyutu = (int)nudKayanBoyut.Value; A.KayanGoster = chkKayan.Checked; A.KartSure = (int)nudKartSure.Value;
+            A.GundemBoyutu = (int)nudGundemBoyut.Value; A.IsimlikYeri = Math.Max(0, cmbIsimlik.SelectedIndex);
             A.YtAdres = txtYtAdres.Text.Trim(); A.YtAnahtar = txtYtAnahtar.Text.Trim(); A.YorumGoster = chkYorumGoster.Checked; A.YorumSayisi = (int)nudYorumSayisi.Value;
         }
 
@@ -3000,6 +3422,9 @@ namespace Technoscope
             YorumIzleyici.Calisiyor = true;
             YorumIzleyici.Durum = Dil.T("● Bağlı: Technoscope Canlı · IP yayın sistemleri · son kontrol 20:31:02", "● Connected: Technoscope Live · IP broadcast systems · last check 20:31:02", "● Verbunden: Technoscope Live · IP-Sendesysteme · letzte Prüfung 20:31:02");
             A.KartAd = gelen[1].Ad; A.KartMetin = gelen[1].Metin; A.KartYoutube = true; A.KartGoster = true; A.KartBitis = 0;
+            A.IsimlikYeri = 2;
+            A.Hazirlar.Add(Depo.HazirOlustur(A, Dil.T("Pazar sohbeti", "Sunday talk", "Sonntagsrunde")));
+            A.Hazirlar.Add(Depo.HazirOlustur(A, Dil.T("Teknik söyleşi", "Tech interview", "Technik-Interview")));
             Doldur();
             txtKartAd.Text = A.KartAd; txtKartMetin.Text = A.KartMetin; chkKartYt.Checked = true;
             KartDurumu();

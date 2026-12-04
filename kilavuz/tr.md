@@ -31,6 +31,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 ## Konuklar {#konuklar}
 
 - **Konuk sayısı** 1 ile 9 arasıdır. Sayıyı değiştirince pencereler kendiliğinden yerleşir.
+- **Hazır ayar:** sık yaptığınız yayınları (konuklar, başlık, kayan yazı, renkler, logo, düzen) bir adla saklayıp listeden tek tuşla geri yükleyin. Ayrıntı: [Hazır yayın ayarları](#hazir).
 - **Yerleşim:** aynı sayı için farklı düzenler (örn. 5 konuk: tek sıra, 3 + 2 ya da 2 + 3). Sağdaki küçük resim seçimi gösterir.
 - **Çerçeve:** *Alanı doldur* ekranı tam kullanır; *16:9 kamera oranı* çerçeveleri kamera görüntüsüyle aynı orana getirir, vMix'te kırpma gerekmez.
 - **Pencere konumları…** her konuğun kamera çözünürlüğünü seçmenizi ister ve vMix'e yazılacak değerleri verir: grafik girişinin **Layers** sekmesinde katmanı seçip **Move**'a X, Y, Width, Height; **Position** sekmesinde **Cropping**'i açıp Crop X1, Y1, X2, Y2. **En kolayı: vMix'e kopyala.** Konuğun satırındaki mavi düğmeye basın, sonra vMix'te grafik girişinin **Position** sekmesinde üstteki listeden o kameranın katmanını seçip **Paste**'e basın; zoom, kaydırma ve kırpma tek seferde gelir. Bu düğme 16:9 kameralarda çalışır (1920×1080, 3840×2160, 1280×720). 4096×2160 gibi 16:9 olmayan bir kamerayı vMix'te 3840×2160'a ayarlayın ya da sayıları tek tek girin. Her sayı ayrı bir düğmedir: tıklayınca sadece o sayı kopyalanır, vMix'te ilgili kutuya yapıştırırsınız (Ctrl+V). Kamera pencereye tam oturur, taşan kısım kenarlardan eşit kırpılır. Sayılar Windows'un ondalık işaretiyle (virgül) yazılır.
@@ -70,7 +71,14 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 
 **Pencere çerçevesi:** rengi (renk listesinde "Pencere çerçevesi"), kalınlığı (0 = çerçeve yok) ve köşe yuvarlaklığı (0 = köşeli) ayarlanır; köşe vurguları ve parlama açılıp kapatılır. Çerçeve kameranın etrafına çizilir; vMix'te kamera katmanı üstte olsa da görünür, kameraların yeri değişmez.
 
-**Yazı tipleri:** isim ve unvan için ayrı yazı tipi seçilir; **İsim boyutu** ile isim, **Kayan yazı boyutu** ile alt banttaki kayan yazı büyütülüp küçültülür (60–150 %).
+**İsimlik yeri** (Pencere çerçevesi altında):
+
+- **Pencerenin altında:** isimlik kameranın altında, çerçevenin dışında durur (önceki sürümlerdeki gibi).
+- **Çerçevenin içinde:** çerçeve kamerayı ve isimliği birlikte sarar; kamera üst kısmı doldurur, isimlik çerçevenin alt şeridinde durur. Kamera isimliğin üstüne inmez: vMix'te kamera grafiğin üstünde durduğu için pencere isimliğin hemen üstünde biter. Çok konuklu yayınlarda daha toplu görünür.
+- **Otomatik:** 4 konuğa kadar altta, 5 ve daha fazla konukta içeride.
+- Kamera pencerelerinin boyutu değiştiği için seçimi (ya da otomatik modda konuk sayısını 4 ↔ 5) değiştirince program alt satırda uyarır: **Konuklar → Pencere konumları… → vMix'e kopyala** ile vMix'teki değerleri yeniden yapıştırın.
+
+**Yazı tipleri:** isim ve unvan için ayrı yazı tipi seçilir; **İsim boyutu** ile isim, **Kayan yazı boyutu** ile alt banttaki kayan yazı büyütülüp küçültülür (60–150 %). **Gündem boyutu** gündem başlığını ve GÜNDEM etiketini birlikte büyütür ya da küçültür (60–150 %). Gündem ve kayan yazı birlikte alt banda sığmazsa ikisi de orantılı küçülür.
 
 - Listedeki yazı tipleri internetten (Google Fonts) yüklenir ve Türkçe karakterleri destekler.
 - Bilgisayarda kurulu bir yazı tipinin adını da yazabilirsiniz (örn. Segoe UI, Bahnschrift). O zaman internet gerekmez; yazı tipi vMix'in çalıştığı bilgisayarda kurulu olmalı.
@@ -81,7 +89,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 - **Kendi logom:** **Dosya seç…** ile PNG, JPG, WEBP, SVG ya da GIF seçin. Şeffaf arka planlı PNG en iyisidir. **Yuvarlak** ya da **Yatay** görünümü seçin (program resmin oranına bakıp tahmin eder).
 - Program logoyu şablon klasörüne `ozel_logo` adıyla kopyalar. Aynı dosyayı değiştirip tekrar gönderirseniz yeni hali görünür.
 
-**Ayarları sıfırla…** (Logo ve vMix sekmesi) programı ilk kurulum haline döndürür: konuk isimleri ve listesi, yayın bilgileri, renkler, logo, şablon klasörü, YouTube bağlantısı, API anahtarı ve yorumlar silinir. Dil ve tema korunur. Programı başkasına vermeden ya da ekran kaydından önce kullanın.
+**Ayarları sıfırla…** (Logo ve vMix sekmesi) programı ilk kurulum haline döndürür: konuk isimleri ve listesi, yayın bilgileri, renkler, logo, şablon klasörü, YouTube bağlantısı, API anahtarı, yorumlar ve hazır ayarlar silinir. Önce yedek almak isterseniz [Dışa aktar…](#yedek) kullanın. Dil ve tema korunur. Programı başkasına vermeden ya da ekran kaydından önce kullanın.
 
 ## YouTube yorumları {#yorumlar}
 
@@ -115,7 +123,7 @@ Canlı yayındaki YouTube yorumlarını programda görür, beğendiklerinizi ona
 
 ![Soru kartı](../ekran/kart-tr.png)
 
-Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bandın hemen üstünde büyük bir kartla gösterir. Kartta isim vurgu renginde, soru isim yazısı renginde yazılır. YouTube yorumlarında YouTube simgesi, elle yazılanlarda **SORU** etiketi görünür.
+Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir: kart açıkken gündem başlığı ile kayan yazının yerini kaplar, logo ve saat yerinde kalır. Kart kamera alanına çıkmadığı için vMix'te kameraların altında kalmaz. Soru en fazla iki satır görünür; uzun sorularda yazı kendiliğinden küçülür. Kartta isim vurgu renginde, soru isim yazısı renginde yazılır. YouTube yorumlarında YouTube simgesi, elle yazılanlarda **SORU** etiketi görünür.
 
 - **YouTube yorumları** sekmesinde bir yorumu seçip **Soru kartında göster**'e basın; kart hemen yayına çıkar.
 - **Soru kartı** sekmesinde isim ve soruyu kendiniz de yazabilirsiniz; **Ekranda göster** ile gösterin.
@@ -139,11 +147,33 @@ Program, Stream Deck ya da Bitfocus Companion tuşlarından kontrol edilebilir. 
 | `canli/degistir` (goster, gizle) | CANLI rozeti |
 | `kayan/degistir` (goster, gizle) | Kayan yazı |
 | `yorumlar/degistir` (goster, gizle) | Kayan yazıdaki YouTube yorumları |
+| `hazir/1`, `hazir/Pazar sohbeti` | Hazır ayarı (sıra numarası ya da adıyla) yükle ve yayına gönder |
 | `gonder` | Yayına gönder (F5) |
 
 - Varsayılan olarak adrese sadece bu bilgisayar erişir. Companion başka bir bilgisayardaysa **Ağdaki diğer bilgisayarlar da erişebilsin** kutusunu işaretleyin ve Companion'da `localhost` yerine bu bilgisayarın IP adresini yazın; Windows güvenlik duvarı bir kez izin isteyebilir.
 - Port doluysa (başka bir program kullanıyorsa) sekmede kırmızı uyarı çıkar; farklı bir port seçin.
 - `http://localhost:8099/` adresini tarayıcıda açınca bütün komutlar tıklanabilir liste olarak görünür.
+
+## Hazır yayın ayarları {#hazir}
+
+Her hafta tekrarlanan yayınlar için bütün yayın ayarlarını bir adla saklayıp tek tuşla geri yükleyin. Liste **Konuklar** sekmesinin üstündedir.
+
+- **Kaydet…** şu anki ayarları bir adla saklar (örn. *Pazar sohbeti*). Aynı ad varsa üzerine yazmadan önce sorar.
+- Listeden seçip **Uygula**'ya basınca ayarlar forma yüklenir; yayına **Yayına gönder** (F5) ile gider. "Her değişiklikte otomatik gönder" açıksa hemen gider.
+- **Sil** seçili hazır ayarı siler.
+- Hazır ayara girenler: konuklar (sayı, yerleşim, çerçeve oranı, isim ve unvanlar), gündem etiketi ve başlığı, kayan yazı, üst etiket, CANLI rozeti, saat ve yer bilgisi, renkler, logo, yazı tipleri ve boyutlar, pencere çerçevesi, isimlik yeri.
+- Girmeyenler (bu bilgisayara ait olanlar): şablon klasörü, çözünürlük, kamera çözünürlükleri, YouTube bağlantısı ve API anahtarı, Stream Deck / Companion ayarları.
+- Stream Deck / Companion: `hazir/1` (listedeki sıra) ya da `hazir/Pazar sohbeti` (ad) hazır ayarı yükler ve hemen yayına gönderir.
+
+## Ayarları dışa / içe aktar {#yedek}
+
+**Logo ve vMix** sekmesinde, **Ayarları sıfırla…** yanında. Yedek almak ya da ayarları başka bir bilgisayara taşımak için.
+
+- **Dışa aktar…** bütün ayarları, konuk listesini, hazır ayarları ve kendi logolarınızı tek bir `.vgp` dosyasına yazar. Logolar dosyanın içine gömülür; başka bilgisayarda ayrıca kopyalamanız gerekmez.
+- YouTube API anahtarı kişiseldir ve varsayılan olarak dosyaya yazılmaz. İsterseniz açılan pencerede **YouTube API anahtarını da ekle** kutusunu işaretleyin. Dosyayı başkasına verecekseniz eklemeyin.
+- **İçe aktar…** onay sorup şu anki ayarların, konuk listesinin ve hazır ayarların yerine dosyadakileri koyar. Dil, tema ve onaylı YouTube yorumları değişmez. Dosyada API anahtarı yoksa ya da şablon klasörü bu bilgisayarda yoksa mevcutları kalır.
+- Gömülü logolar `%APPDATA%\Technoscope\Logolar` klasörüne çıkarılır.
+- İçe aktardıktan sonra **Yayına gönder** (F5); isimlik yeri değiştiyse vMix'teki kamera değerlerini yeniden yapıştırın.
 
 ## Sorunlar {#sorunlar}
 
