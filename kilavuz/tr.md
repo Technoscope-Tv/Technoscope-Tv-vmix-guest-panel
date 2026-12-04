@@ -155,6 +155,8 @@ Program, Stream Deck ya da Bitfocus Companion tuşlarından kontrol edilebilir. 
 - Port doluysa (başka bir program kullanıyorsa) sekmede kırmızı uyarı çıkar; farklı bir port seçin.
 - `http://localhost:8099/` adresini tarayıcıda açınca bütün komutlar tıklanabilir liste olarak görünür.
 
+**Grafiği ağdaki başka bilgisayarda açmak** (örn. vMix başka bilgisayardaysa ya da tablette izlemek için): **Stream Deck / Companion…** penceresinde **Ağdaki diğer bilgisayarlar da erişebilsin** kutusunu işaretleyin. Listenin en üstünde `http://<bu bilgisayarın IP'si>:8099/grafik/?vmix` adresi çıkar; aynı adres Logo ve vMix sekmesinin altında da yazar. Bu adresi diğer bilgisayardaki vMix'te **Web Browser** girişinin URL'sine yapıştırın (Width / Height çözünürlükle aynı). Grafik dosya paylaşımı gerekmeden, bu programdan güncellenir. Tarayıcıda sadece bakmak için adresin sonundaki `?vmix`'i silin. Windows güvenlik duvarı ilk seferde izin isteyebilir; **Özel ağ** için izin verin. Program kapalıyken bu adres çalışmaz.
+
 ## Hazır yayın ayarları {#hazir}
 
 Her hafta tekrarlanan yayınlar için bütün yayın ayarlarını bir adla saklayıp tek tuşla geri yükleyin. Liste **Konuklar** sekmesinin üstündedir.

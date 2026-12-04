@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.16.0.0")]
+[assembly: AssemblyVersion("1.17.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -1278,6 +1278,82 @@ namespace Technoscope
         static TcpListener dinleyici;
         static int nesil;
         public static Func<string, Dictionary<string, string>, string> Isleyici;   // UI iş parçacığında çalıştırılır
+        public static Func<string> Klasor;   // şablon klasörü: /grafik/ altında sunulur (ağdaki başka bilgisayar, tablet, vMix)
+
+        // Bu bilgisayarın yerel ağ adresi (ağdaki diğer cihazlara verilecek adres için)
+        public static string YerelIp()
+        {
+            try
+            {
+                foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up || ni.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Loopback) continue;
+                    var ip = ni.GetIPProperties();
+                    if (ip.GatewayAddresses.Count == 0) continue;
+                    foreach (var u in ip.UnicastAddresses)
+                        if (u.Address.AddressFamily == AddressFamily.InterNetwork) return u.Address.ToString();
+                }
+                foreach (var a in Dns.GetHostAddresses(Dns.GetHostName()))
+                    if (a.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a)) return a.ToString();
+            }
+            catch { }
+            return "";
+        }
+
+        static string Tur(string dosya)
+        {
+            switch (Path.GetExtension(dosya).ToLowerInvariant())
+            {
+                case ".html": case ".htm": return "text/html; charset=utf-8";
+                case ".js": return "application/javascript; charset=utf-8";
+                case ".css": return "text/css; charset=utf-8";
+                case ".png": return "image/png";
+                case ".jpg": case ".jpeg": return "image/jpeg";
+                case ".webp": return "image/webp";
+                case ".gif": return "image/gif";
+                case ".svg": return "image/svg+xml";
+                default: return "application/octet-stream";
+            }
+        }
+
+        // /grafik → /grafik/ (göreli adresler doğru çözülsün); /grafik/<dosya> → şablon klasöründeki dosya (alt klasör yok)
+        // Dönüş: true = cevap verildi
+        static bool GrafikSun(Stream ns, string hedef)
+        {
+            int s = hedef.IndexOf('?');
+            string yol = s >= 0 ? hedef.Substring(0, s) : hedef, sorgu = s >= 0 ? hedef.Substring(s) : "";
+            try { yol = Uri.UnescapeDataString(yol); } catch { }
+            if (string.Equals(yol, "/grafik", StringComparison.OrdinalIgnoreCase))
+            {
+                Yanit(ns, 302, "text/plain; charset=utf-8", new byte[0], "Location: /grafik/" + sorgu + "\r\n");
+                return true;
+            }
+            if (!yol.StartsWith("/grafik/", StringComparison.OrdinalIgnoreCase)) return false;
+            string ad = yol.Substring(8);
+            if (ad == "") ad = Cikti.SablonAdi;
+            string klasor = Klasor == null ? "" : Klasor();
+            string dosya = null;
+            if (!string.IsNullOrEmpty(klasor) && ad.IndexOfAny(new[] { '/', '\\', ':' }) < 0 && !ad.StartsWith(".") && ad == Path.GetFileName(ad))
+                dosya = Path.Combine(klasor, ad);
+            if (dosya == null || !File.Exists(dosya))
+            {
+                Yanit(ns, 404, "text/plain; charset=utf-8", Encoding.UTF8.GetBytes(string.IsNullOrEmpty(klasor) ? "sablon klasoru secilmedi" : "yok: " + ad), "");
+                return true;
+            }
+            byte[] b;
+            try { b = File.ReadAllBytes(dosya); }
+            catch { Thread.Sleep(60); b = File.ReadAllBytes(dosya); }   // ayarlar.js tam o an yazılıyorsa
+            Yanit(ns, 200, Tur(dosya), b, "");
+            return true;
+        }
+
+        static void Yanit(Stream ns, int kod, string tur, byte[] govde, string ek)
+        {
+            var bas = Encoding.ASCII.GetBytes("HTTP/1.1 " + kod + (kod == 200 ? " OK" : kod == 302 ? " Found" : kod == 404 ? " Not Found" : " Bad Request") +
+                "\r\nContent-Type: " + tur + "\r\n" + ek + "Access-Control-Allow-Origin: *\r\nCache-Control: no-store\r\nContent-Length: " + govde.Length + "\r\nConnection: close\r\n\r\n");
+            ns.Write(bas, 0, bas.Length);
+            ns.Write(govde, 0, govde.Length);
+        }
         public static volatile string Durum = "";
         public static volatile bool Calisiyor;
 
@@ -1344,6 +1420,7 @@ namespace Technoscope
                     string ilk = oku.ReadLine() ?? "";
                     while (!string.IsNullOrEmpty(oku.ReadLine())) { }
                     var p = ilk.Split(' ');
+                    if (p.Length >= 2 && p[0] == "GET" && GrafikSun(ns, p[1])) return;
                     string yanit, tur = "text/plain";
                     int kod = 200;
                     if (p.Length < 2 || (p[0] != "GET" && p[0] != "POST")) { kod = 400; yanit = "?"; }
@@ -1387,6 +1464,7 @@ namespace Technoscope
                 new[] { "yorumlar/degistir", Dil.T("Kayan yazıdaki YouTube yorumlarını aç / kapat", "Toggle YouTube comments in the ticker", "YouTube-Kommentare in der Laufschrift umschalten") },
                 new[] { "hazir/1", Dil.T("1. hazır ayarı yükle ve yayına gönder (hazir/<ad> ya da sıra no)", "Load preset 1 and send to air (hazir/<name> or number)", "Vorlage 1 laden und senden (hazir/<Name> oder Nummer)") },
                 new[] { "gonder", Dil.T("Yayına gönder (F5 ile aynı)", "Send to air (same as F5)", "Auf Sendung (wie F5)") },
+                new[] { "grafik/", Dil.T("Grafiği tarayıcıda göster (ağdaki başka bilgisayar / vMix için: \"Ağdan erişim\" açık, adres http://<bu PC'nin IP'si>:port/grafik/)", "Show the graphic in a browser (other computers / vMix on the network: enable \"Network access\", use http://<this PC's IP>:port/grafik/)", "Grafik im Browser zeigen (andere Rechner / vMix im Netz: \"Netzwerkzugriff\" an, http://<IP dieses PCs>:Port/grafik/)") },
             };
         }
     }
@@ -1801,9 +1879,25 @@ namespace Technoscope
                     bool bulunamadi = false;
                     try { using (var wc = new WebClient { Proxy = null }) wc.DownloadString("http://127.0.0.1:" + port + "/bilinmez"); }
                     catch (WebException wex) { var hr = wex.Response as HttpWebResponse; bulunamadi = hr != null && (int)hr.StatusCode == 404; }
+                    // Grafik sunumu: /grafik/ → şablon klasöründeki dosyalar
+                    string gk = Path.Combine(tmp, "grafik-klasor");
+                    Directory.CreateDirectory(gk);
+                    Cikti.Yaz(new Ayar { Klasor = gk, Baslik = "AĞ" });
+                    File.WriteAllText(Path.Combine(tmp, "gizli.txt"), "x");
+                    KontrolSunucu.Klasor = () => gk;
+                    string html, gjs; int durum302 = 0, gizli = 0;
+                    using (var wc = new WebClient { Proxy = null }) { wc.Encoding = Encoding.UTF8; html = wc.DownloadString("http://127.0.0.1:" + port + "/grafik?vmix"); gjs = wc.DownloadString("http://127.0.0.1:" + port + "/grafik/ayarlar.js?v=1"); }
+                    var istek = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/grafik?vmix"); istek.AllowAutoRedirect = false; istek.Proxy = null;
+                    try { using (var r = (HttpWebResponse)istek.GetResponse()) durum302 = (int)r.StatusCode == 302 && r.Headers["Location"] == "/grafik/?vmix" ? 1 : 0; } catch (WebException wex) { var hr = wex.Response as HttpWebResponse; durum302 = hr != null && (int)hr.StatusCode == 302 ? 1 : 0; }
+                    foreach (var kotu in new[] { "/grafik/..%5Cgizli.txt", "/grafik/../gizli.txt", "/grafik/%2E%2E%2Fgizli.txt", "/grafik/C:%5Cwindows%5Cwin.ini" })
+                        try { using (var wc = new WebClient { Proxy = null }) if (wc.DownloadString("http://127.0.0.1:" + port + kotu) != "x") gizli++; }
+                        catch (WebException wex) { var hr = wex.Response as HttpWebResponse; if (hr == null || (int)hr.StatusCode == 404 || (int)hr.StatusCode == 400) gizli++; }
+                    KontrolSunucu.Klasor = null;
                     KontrolSunucu.Durdur();
                     KontrolSunucu.Isleyici = null;
                     kontrol(cevap == "OK" && ilkYol == "isimlik/hepsi/gizle" && ilkAd == "Özgen" && bulunamadi, "Kontrol sunucusu istek alır");
+                    kontrol(html.Contains("id=\"soruKart\"") && gjs.Contains("\"yayinBasligi\": \"AĞ\"") && durum302 == 1, "Ağ grafiği: /grafik/ şablonu ve ayarlar.js'i sunar");
+                    kontrol(gizli == 4, "Ağ grafiği: klasör dışına çıkılamaz");
                 }
                 catch (Exception ex) { kontrol(false, "Kontrol sunucusu: " + ex.Message); }
                 // ---- Sıfırlama ve yeni yayında yorum temizliği ----
@@ -2118,6 +2212,8 @@ namespace Technoscope
             if (!Demo) { A = Depo.Yukle(AyarDosyasi); Doldur(); }
             Etkin = this;
             FormClosed += (o, e) => { if (Etkin == this) Etkin = null; };
+            if (KontrolSunucu.Klasor == null)
+                KontrolSunucu.Klasor = () => { var f = Etkin; return f == null ? "" : f.A.Klasor; };
             if (KontrolSunucu.Isleyici == null)
                 KontrolSunucu.Isleyici = (yol, q) =>
                 {
@@ -2712,7 +2808,13 @@ namespace Technoscope
             if (lblKontrol == null) return;
             if (Demo) { lblKontrol.Text = "● " + Dil.T("Kontrol adresi: ", "Control address: ", "Steueradresse: ") + KontrolAdresi(); lblKontrol.ForeColor = Tema.Yesil; return; }
             if (!A.KontrolAcik) { lblKontrol.Text = Dil.T("Kontrol adresi kapalı.", "Control address is off.", "Steueradresse ist aus."); lblKontrol.ForeColor = Tema.Ikincil; }
-            else if (KontrolSunucu.Calisiyor) { lblKontrol.Text = "● " + Dil.T("Kontrol adresi: ", "Control address: ", "Steueradresse: ") + KontrolAdresi(); lblKontrol.ForeColor = Tema.Yesil; }
+            else if (KontrolSunucu.Calisiyor)
+            {
+                string ip = A.KontrolAg ? KontrolSunucu.YerelIp() : "";
+                lblKontrol.Text = "● " + Dil.T("Kontrol adresi: ", "Control address: ", "Steueradresse: ") + KontrolAdresi()
+                    + (ip != "" ? "  ·  " + Dil.T("Ağ grafiği: ", "Network graphic: ", "Netzwerk-Grafik: ") + "http://" + ip + ":" + A.KontrolPort + "/grafik/?vmix" : "");
+                lblKontrol.ForeColor = Tema.Yesil;
+            }
             else { lblKontrol.Text = Dil.T("Kontrol adresi açılamadı: ", "Control address could not open: ", "Steueradresse nicht verfügbar: ") + KontrolSunucu.Durum; lblKontrol.ForeColor = Tema.Kirmizi; }
         }
 
@@ -2723,7 +2825,7 @@ namespace Technoscope
                 var chkAcik = new CheckBox { Text = Dil.T("Kontrol adresini aç", "Enable control address", "Steueradresse aktivieren"), Location = new Point(16, 16), AutoSize = true, Checked = A.KontrolAcik };
                 f.Controls.Add(new Label { Text = "Port", Location = new Point(260, 18), AutoSize = true });
                 var nudPort = new NumericUpDown { Location = new Point(300, 14), Size = new Size(90, 26), Minimum = 1024, Maximum = 65535, Value = A.KontrolPort };
-                var chkAg = new CheckBox { Text = Dil.T("Ağdaki diğer bilgisayarlar da erişebilsin (Companion başka bilgisayardaysa)", "Allow other computers on the network (if Companion runs elsewhere)", "Andere Rechner im Netzwerk zulassen (wenn Companion woanders läuft)"), Location = new Point(16, 48), AutoSize = true, Checked = A.KontrolAg };
+                var chkAg = new CheckBox { Text = Dil.T("Ağdaki diğer bilgisayarlar da erişebilsin (Companion ya da vMix başka bilgisayardaysa)", "Allow other computers on the network (if Companion or vMix runs elsewhere)", "Andere Rechner im Netzwerk zulassen (wenn Companion oder vMix woanders läuft)"), Location = new Point(16, 48), AutoSize = true, Checked = A.KontrolAg };
                 var aciklama = new Label
                 {
                     Location = new Point(16, 80), Size = new Size(728, 76),
@@ -2738,9 +2840,13 @@ namespace Technoscope
                     lv.Items.Clear();
                     foreach (var k in KontrolSunucu.Komutlar()) lv.Items.Add(new ListViewItem(new[] { "http://localhost:" + nudPort.Value + "/" + k[0], k[1] }));
                     for (int i = 0; i < A.Hazirlar.Count; i++) lv.Items.Add(new ListViewItem(new[] { "http://localhost:" + nudPort.Value + "/hazir/" + (i + 1), Dil.T("Hazır ayar: ", "Preset: ", "Vorlage: ") + A.Hazirlar[i].Ad }));
+                    string ip = KontrolSunucu.YerelIp();
+                    if (chkAg.Checked && ip != "")
+                        lv.Items.Insert(0, new ListViewItem(new[] { "http://" + ip + ":" + nudPort.Value + "/grafik/?vmix", Dil.T("Grafik: ağdaki başka bilgisayarın vMix'i için Web Browser adresi", "Graphic: Web Browser address for vMix on another computer", "Grafik: Web-Browser-Adresse für vMix auf einem anderen Rechner") }));
                 };
                 doldur();
                 nudPort.ValueChanged += (o, e) => doldur();
+                chkAg.CheckedChanged += (o, e) => doldur();
                 var btnKopya = new Button { Text = Dil.T("Seçili adresi kopyala", "Copy selected address", "Gewählte Adresse kopieren"), Location = new Point(16, 422), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
                 btnKopya.Click += (o, e) => { if (lv.SelectedItems.Count > 0) try { Clipboard.SetText(lv.SelectedItems[0].Text); } catch { } };
                 lv.DoubleClick += (o, e) => { if (lv.SelectedItems.Count > 0) try { Clipboard.SetText(lv.SelectedItems[0].Text); } catch { } };

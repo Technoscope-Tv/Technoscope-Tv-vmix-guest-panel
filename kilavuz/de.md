@@ -154,6 +154,8 @@ Das Programm lässt sich über Stream Deck oder Bitfocus Companion steuern. Im R
 - Ist der Port belegt, erscheint ein roter Hinweis; anderen Port wählen.
 - `http://localhost:8099/` im Browser zeigt alle Befehle als anklickbare Liste.
 
+**Grafik auf einem anderen Rechner öffnen** (z. B. vMix läuft auf einem anderen PC, oder zum Anschauen auf dem Tablet): im Fenster **Stream Deck / Companion…** **Andere Rechner im Netzwerk zulassen** ankreuzen. Ganz oben in der Liste steht dann `http://<IP dieses Rechners>:8099/grafik/?vmix`, ebenso unten im Reiter Logo und vMix. Diese Adresse in vMix auf dem anderen Rechner als URL eines **Web Browser**-Eingangs einfügen (Width / Height wie die Auflösung). Die Grafik wird ohne Dateifreigabe von diesem Programm aktualisiert. Zum bloßen Ansehen im Browser `?vmix` am Ende entfernen. Die Windows-Firewall fragt eventuell einmal; für **Private Netzwerke** zulassen. Die Adresse funktioniert nur, solange das Programm läuft.
+
 ## Vorlagen {#hazir}
 
 Für wöchentlich wiederkehrende Sendungen alle Sendungseinstellungen unter einem Namen speichern und mit einem Klick laden. Die Liste steht oben im Reiter **Gäste**.
