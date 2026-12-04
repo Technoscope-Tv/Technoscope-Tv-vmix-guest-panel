@@ -45,6 +45,22 @@ jobs:
           $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","acilis.png","tr","acik" -Wait -PassThru -RedirectStandardOutput acilis.txt
           Get-Content acilis.txt
           if ($p.ExitCode -ne 0 -or -not (Test-Path acilis.png)) { throw "Ana pencere açılamadı" }
+      - name: Normal açılış (eski ayarlarla)
+        shell: pwsh
+        run: |
+          $d = Join-Path $env:APPDATA "Technoscope"
+          New-Item -ItemType Directory -Force $d | Out-Null
+          $k = Join-Path $env:RUNNER_TEMP "vmixsablon"
+          New-Item -ItemType Directory -Force $k | Out-Null
+          "eski sablon" | Out-File -Encoding utf8 (Join-Path $k "Technoscope_3Konuk_Overlay.html")
+          @("AYAR|dil|tr","AYAR|tema|acik","N|k0ad|Deniz Önal","N|k0unvan|Kadim Dost","N|k0goster|1","N|k1ad|OĞUZ ÇORAK","N|k2ad|Kamil","N|gundemEtiketi|GÜNDEM","N|baslik|Test","N|kayan|","N|kayanSure|28","N|ust|TECHNOSCOPE","N|ustGoster|1","N|canli|CANLI","N|canliGoster|1","N|saat|1","N|yer|Bad Kreuznach","N|yerGoster|0","N|logo|0","N|ozelLogo|","N|ozelSekil|0","N|cozunurluk|0","N|klasor|$k","N|otomatik|0","L|DENİZ ÖNAL|Kadim Dost") | Out-File -Encoding utf8 (Join-Path $d "VmixKonukPaneli.txt")
+          $p = Start-Process -FilePath ".\$env:EXE" -PassThru
+          Start-Sleep -Seconds 8
+          $h = Join-Path $d "VmixKonukPaneli-hata.txt"
+          if (Test-Path $h) { Get-Content $h; Stop-Process -Id $p.Id -Force; throw "Normal açılışta hata" }
+          if ($p.HasExited) { throw "Program kendiliğinden kapandı: $($p.ExitCode)" }
+          "Açık, hata yok"
+          Stop-Process -Id $p.Id -Force
       - name: Ekran görüntüleri
         shell: pwsh
         continue-on-error: true
