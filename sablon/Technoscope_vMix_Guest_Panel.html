@@ -62,6 +62,17 @@
     color: var(--text-white);
   }
 
+  /* vMix'teki Browser girişinin boyutu yanlışsa çıkan uyarı */
+  .boyut-uyari {
+    position: fixed; left: 50%; top: 40%; transform: translateX(-50%); z-index: 9999;
+    max-width: 90vw; padding: 1.2vw 2vw; border-radius: 0.6vw;
+    background: #d81b1b; color: #fff; border: 0.25vw solid #fff;
+    font: 700 1.6vw/1.35 'Inter', 'Segoe UI', sans-serif; text-align: center;
+    box-shadow: 0 0 3vw rgba(0,0,0,.7);
+  }
+  .boyut-uyari small { display: block; font-weight: 500; font-size: 1.1vw; margin-top: .5vw; }
+  .boyut-uyari[hidden] { display: none; }
+
   /* Ana 1920x1080 Sahne */
   .stage {
     position: relative;
@@ -428,6 +439,7 @@
 </style>
 </head>
 <body>
+<div class="boyut-uyari" id="boyutUyari" hidden></div>
 
 <div class="stage">
   <div class="top-bar">
@@ -604,7 +616,28 @@
     }
   }
 
+  // Tarayıcının gerçek boyutu grafiğin çözünürlüğüyle aynı değilse kırmızı uyarı
+  var sonCfg = null;
+  var UYARI = {
+    tr: ["vMix'teki Browser girişi {g} piksel. Width {w}, Height {h} olmalı.", "Girişe sağ tıklayın → Input Settings → Web Browser → Width / Height. Doğru boyutta bu uyarı kendiliğinden kaybolur."],
+    en: ["The vMix Browser input is {g} pixels. Width must be {w}, Height {h}.", "Right-click the input → Input Settings → Web Browser → Width / Height. This warning disappears at the right size."],
+    de: ["Der vMix-Browser-Eingang hat {g} Pixel. Width muss {w}, Height {h} sein.", "Rechtsklick auf den Eingang → Input Settings → Web Browser → Width / Height. Bei richtiger Größe verschwindet dieser Hinweis."]
+  };
+  function boyutKontrol() {
+    if (!sonCfg) return;
+    var k = String(sonCfg.cozunurluk).indexOf("1080") !== -1, w = k ? 1920 : 3840, h = k ? 1080 : 2160;
+    var gw = window.innerWidth, gh = window.innerHeight, e = document.getElementById("boyutUyari");
+    var yanlis = gw > 0 && gh > 0 && (Math.abs(gw - w) > 2 || Math.abs(gh - h) > 2);
+    e.hidden = !yanlis;
+    if (!yanlis) return;
+    var m = UYARI[sonCfg.dil] || UYARI.tr;
+    e.textContent = m[0].replace("{g}", gw + " × " + gh).replace("{w}", w).replace("{h}", h);
+    var a = document.createElement("small"); a.textContent = m[1]; e.appendChild(a);
+  }
+  window.addEventListener("resize", boyutKontrol);
+
   function uygula(cfg) {
+    sonCfg = cfg; boyutKontrol();
     degisken("--olcek", String(cfg.cozunurluk).indexOf("1080") !== -1 ? 1 : 2);
     ay = AYLAR[cfg.dil] || AYLAR.tr;
     renkler(cfg.renkler || {});

@@ -114,7 +114,7 @@ See the YouTube comments of your live stream in the program, approve the ones yo
 
 **New features (number of guests, colours) don't show in vMix.** The template in the folder is an older version; the program says so at the bottom right. Press **Install / refresh template** and **Reload** once in vMix.
 
-**The graphic is shifted or cut off.** Width / Height of the vMix input must match the program's resolution (3840 × 2160 or 1920 × 1080).
+**The graphic is shifted or cut off.** Width / Height of the vMix input must match the program's resolution (3840 × 2160 or 1920 × 1080). If the size is wrong, a red warning with the input's actual size appears in the middle of the graphic; it disappears once fixed.
 
 **I want to update the template.** A new program version comes with a new template. Press **Install / refresh template**; names and settings are kept. Then right-click the input in vMix once and choose **Reload**.
 

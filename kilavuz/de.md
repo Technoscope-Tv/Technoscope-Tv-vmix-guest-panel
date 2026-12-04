@@ -114,7 +114,7 @@ Die YouTube-Kommentare des Livestreams im Programm sehen, passende freigeben und
 
 **Neue Funktionen (Gästezahl, Farben) erscheinen nicht in vMix.** Die Vorlage im Ordner ist veraltet; das Programm zeigt das unten rechts. **Vorlage installieren** drücken und in vMix einmal **Reload**.
 
-**Die Grafik ist verschoben oder abgeschnitten.** Width / Height des vMix-Eingangs müssen zur Auflösung im Programm passen (3840 × 2160 oder 1920 × 1080).
+**Die Grafik ist verschoben oder abgeschnitten.** Width / Height des vMix-Eingangs müssen zur Auflösung im Programm passen (3840 × 2160 oder 1920 × 1080). Bei falscher Größe erscheint mitten in der Grafik ein roter Hinweis mit der tatsächlichen Größe; nach der Korrektur verschwindet er.
 
 **Ich möchte die Vorlage aktualisieren.** Eine neue Programmversion bringt eine neue Vorlage mit. **Vorlage installieren** drücken; Namen und Einstellungen bleiben erhalten. Danach in vMix einmal mit Rechtsklick auf den Eingang **Reload** wählen.
 

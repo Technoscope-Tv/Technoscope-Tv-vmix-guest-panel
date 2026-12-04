@@ -21,8 +21,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.9.0.0")]
-[assembly: AssemblyFileVersion("1.9.0.0")]
+[assembly: AssemblyVersion("1.10.0.0")]
+[assembly: AssemblyFileVersion("1.10.0.0")]
 
 namespace Technoscope
 {
@@ -1465,6 +1465,7 @@ namespace Technoscope
                     && b.CerceveKalinlik == 6 && b.CerceveRadius == 0 && !b.KoseVurgu && b.Parlama && b.Renk[9] == "#FF0000", "Ayar kaydet / yükle: görünüm, çerçeve ve kameralar");
                 kontrol(b.Liste.Count == 2 && b.Liste[0].Ad == "AYŞE DEMİR" && b.Liste[1].Ad == "A/B" && b.Liste[1].Unvan == "x|y", "Ayar kaydet / yükle: konuk listesi");
 
+                kontrol(Cikti.Sablon().Contains("id=\"boyutUyari\"") && Cikti.Sablon().Contains("function boyutKontrol"), "Şablon yanlış giriş boyutunu uyarır");
                 // ---- YouTube yorumları ----
                 kontrol(YouTube.VideoId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5s") == "dQw4w9WgXcQ" && YouTube.VideoId("https://youtu.be/dQw4w9WgXcQ?si=x") == "dQw4w9WgXcQ"
                     && YouTube.VideoId("https://www.youtube.com/live/dQw4w9WgXcQ?feature=share") == "dQw4w9WgXcQ" && YouTube.VideoId(" dQw4w9WgXcQ ") == "dQw4w9WgXcQ"
