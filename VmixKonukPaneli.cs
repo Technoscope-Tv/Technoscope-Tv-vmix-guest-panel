@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.19.0.0")]
+[assembly: AssemblyVersion("1.20.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -3300,12 +3300,9 @@ namespace Technoscope
             var btnTarayici = new Button { Text = Dil.T("Tarayıcıda aç", "Open in browser", "Im Browser öffnen"), Location = new Point(546, 260), Size = new Size(160, 32), FlatStyle = FlatStyle.System };
             ipucu.SetToolTip(btnTarayici, Dil.T("Grafiği varsayılan tarayıcıda (Chrome, Edge…) aç. Boyut uyarısı burada çıkmaz; o yalnızca vMix adresinde.", "Open the graphic in the default browser (Chrome, Edge…). The size warning does not appear here; only with the vMix address.", "Grafik im Standardbrowser öffnen (Chrome, Edge…). Der Größenhinweis erscheint hier nicht, nur mit der vMix-Adresse."));
             btnTarayici.Click += (o, e) => TarayicidaAc();
-            var btnAgAdres = new Button { Text = Dil.T("Ağ adresini kopyala ▾", "Copy network address ▾", "Netzwerkadresse kopieren ▾"), Location = new Point(714, 260), Size = new Size(230, 32), FlatStyle = FlatStyle.System };
+            var btnAgAdres = new Button { Text = Dil.T("Ağ adresi…", "Network address…", "Netzwerkadresse…"), Location = new Point(714, 260), Size = new Size(230, 32), FlatStyle = FlatStyle.System };
             ipucu.SetToolTip(btnAgAdres, Dil.T("Ağdaki başka bir bilgisayar, tablet ya da vMix için grafiğin adresini (http://192.168…) panoya kopyala", "Copy the graphic's address (http://192.168…) for another computer, tablet or vMix on the network", "Adresse der Grafik (http://192.168…) für einen anderen Rechner, Tablet oder vMix im Netzwerk kopieren"));
-            var agMenu = new ContextMenuStrip();
-            agMenu.Items.Add(Dil.T("vMix için (Web Browser girişi)", "For vMix (Web Browser input)", "Für vMix (Web-Browser-Eingang)"), null, (o, e) => AgAdresiKopyala(true));
-            agMenu.Items.Add(Dil.T("Tarayıcıda bakmak için (Chrome, tablet, telefon)", "For viewing in a browser (Chrome, tablet, phone)", "Zum Ansehen im Browser (Chrome, Tablet, Handy)"), null, (o, e) => AgAdresiKopyala(false));
-            btnAgAdres.Click += (o, e) => agMenu.Show(btnAgAdres, new Point(0, btnAgAdres.Height));
+            btnAgAdres.Click += (o, e) => AgAdresiGoster();
             p.Controls.Add(btnAgAdres);
             p.Controls.AddRange(new Control[] { cmbCoz, txtKlasor, btnKlasor, btnKur, btnUrl, btnTarayici, txtUrl });
 
@@ -3350,8 +3347,8 @@ namespace Technoscope
             catch (Exception ex) { lblAltDurum.Text = ex.Message; }
         }
 
-        // Ağ adresi: gerekirse ağdan erişimi açar, adresi panoya kopyalar
-        void AgAdresiKopyala(bool vmix)
+        // Ağ adresi penceresi: gerekirse ağdan erişimi açar; vMix ve tarayıcı adresleri kopyalanabilir kutularda
+        void AgAdresiGoster()
         {
             if (!A.KontrolAcik || !A.KontrolAg || !KontrolSunucu.Calisiyor)
             {
@@ -3362,16 +3359,44 @@ namespace Technoscope
                 A.KontrolAcik = true; A.KontrolAg = true;
                 Kaydet();
                 KontrolBaslat();
-                if (!KontrolSunucu.Calisiyor) { lblAltDurum.Text = Dil.T("Ağ adresi açılamadı: ", "Network address could not open: ", "Netzwerkadresse nicht verfügbar: ") + KontrolSunucu.Durum; return; }
+                if (!KontrolSunucu.Calisiyor) { MessageBox.Show(this, Dil.T("Ağ adresi açılamadı: ", "Network address could not open: ", "Netzwerkadresse nicht verfügbar: ") + KontrolSunucu.Durum, Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
             }
             if (string.IsNullOrEmpty(A.Klasor)) { KlasorSec(); if (string.IsNullOrEmpty(A.Klasor)) return; }
             if (!Cikti.Kurulu(A.Klasor)) Gonder();
             string ip = KontrolSunucu.YerelIp();
-            if (ip == "") { lblAltDurum.Text = Dil.T("Bu bilgisayarın ağ adresi bulunamadı (ağa bağlı mı?).", "Could not find this computer's network address (is it connected?).", "Netzwerkadresse dieses Rechners nicht gefunden (verbunden?)."); return; }
-            string adres = "http://" + ip + ":" + A.KontrolPort + "/grafik/" + (vmix ? "?vmix" : "");
-            try { Clipboard.SetText(adres); } catch { }
-            lblAltDurum.Text = Dil.T("Kopyalandı: ", "Copied: ", "Kopiert: ") + adres + (vmix ? Dil.T("  ·  vMix → Web Browser → URL; Width / Height: ", "  ·  vMix → Web Browser → URL; Width / Height: ", "  ·  vMix → Web Browser → URL; Width / Height: ") + CozYazi()
-                : Dil.T("  ·  yalnızca aynı ağdaki cihazlarda, program açıkken çalışır", "  ·  works only on the same network while the program runs", "  ·  nur im selben Netzwerk, solange das Programm läuft"));
+            if (ip == "") { MessageBox.Show(this, Dil.T("Bu bilgisayarın ağ adresi bulunamadı. Bilgisayar ağa (Wi-Fi / kablo) bağlı mı?", "Could not find this computer's network address. Is it connected (Wi-Fi / cable)?", "Netzwerkadresse dieses Rechners nicht gefunden. Ist er verbunden (WLAN / Kabel)?"), Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            string temel = "http://" + ip + ":" + A.KontrolPort + "/grafik/";
+            using (var f = new Form { Text = Dil.T("Grafiğin ağ adresi", "Network address of the graphic", "Netzwerkadresse der Grafik"), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(640, 250), Font = Font, ShowInTaskbar = false })
+            {
+                int y = 16;
+                Action<string, string, string> satir = (baslik, adres, not) =>
+                {
+                    f.Controls.Add(new Label { Text = baslik, Location = new Point(16, y), AutoSize = true, Font = new Font(Font, FontStyle.Bold) });
+                    var t = new TextBox { Text = adres, Location = new Point(16, y + 24), Size = new Size(500, 26), ReadOnly = true, Font = new Font("Consolas", 10f) };
+                    var k = new Button { Text = Dil.T("Kopyala", "Copy", "Kopieren"), Location = new Point(524, y + 22), Size = new Size(100, 30), FlatStyle = FlatStyle.System };
+                    k.Click += (o, e) =>
+                    {
+                        try { Clipboard.SetText(adres); } catch { return; }
+                        t.Focus(); t.SelectAll();
+                        k.Text = "✓ " + Dil.T("Kopyalandı", "Copied", "Kopiert");
+                        lblAltDurum.Text = Dil.T("Kopyalandı: ", "Copied: ", "Kopiert: ") + adres;
+                    };
+                    f.Controls.Add(new Label { Text = not, Location = new Point(16, y + 54), AutoSize = true, ForeColor = Color.FromArgb(60, 70, 85) });
+                    f.Controls.AddRange(new Control[] { t, k });
+                    y += 84;
+                };
+                satir(Dil.T("vMix için (Web Browser girişi → URL)", "For vMix (Web Browser input → URL)", "Für vMix (Web-Browser-Eingang → URL)"), temel + "?vmix",
+                      "Width / Height: " + CozYazi());
+                satir(Dil.T("Tarayıcıda bakmak için (Chrome, tablet, telefon)", "For viewing in a browser (Chrome, tablet, phone)", "Zum Ansehen im Browser (Chrome, Tablet, Handy)"), temel,
+                      Dil.T("Paylaşacağınız kişiye bunu gönderin.", "Send this one to the person you share with.", "Diese Adresse weitergeben."));
+                f.Controls.Add(new Label { Text = Dil.T("Yalnızca aynı ağdaki (aynı modem / Wi-Fi) cihazlarda ve bu programı açıkken çalışır.", "Works only on the same network (same router / Wi-Fi) while this program is running.", "Funktioniert nur im selben Netzwerk (gleicher Router / WLAN), solange dieses Programm läuft."), Location = new Point(16, y + 2), AutoSize = true });
+                var kapat = new Button { Text = Dil.T("Kapat", "Close", "Schließen"), Location = new Point(524, y - 4), Size = new Size(100, 30), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel };
+                f.Controls.Add(kapat);
+                f.CancelButton = kapat;
+                f.ClientSize = new Size(640, y + 40);
+                Tema.Uygula(f);
+                f.ShowDialog(this);
+            }
         }
 
         string CozYazi() { return cmbCoz.SelectedIndex == 1 ? "1920 × 1080" : "3840 × 2160"; }
