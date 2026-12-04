@@ -48,7 +48,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 |---|---|
 | Topic label | Blue box in the bottom bar (e.g. TOPIC). Hidden when empty. |
 | Topic | Large text in the bottom bar |
-| Ticker | Scrolling line in the bottom bar. Hidden when empty. |
+| Ticker | Scrolling line in the bottom bar. Hidden when **Show** is off or it is empty. |
 | Ticker speed | Seconds per pass. Smaller = faster. |
 | Top label | Label at the top right |
 | LIVE badge | Badge with red dot at the top left; text can be changed |
@@ -70,7 +70,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 
 **Window frame:** colour ("Window frame" in the colour list), thickness (0 = no frame) and corner radius (0 = square); corner accents and glow can be switched off. The frame is drawn around the camera, so it stays visible even when the camera layer is on top; camera positions don't change.
 
-**Fonts:** separate fonts for name and title; **Name size** makes names larger or smaller.
+**Fonts:** separate fonts for name and title; **Name size** scales the names, **Ticker size** the ticker in the bottom bar (60–150 %).
 
 - Fonts in the list are loaded from the internet (Google Fonts) and support Turkish and German characters.
 - You can also type the name of an installed font (e.g. Segoe UI, Bahnschrift). No internet needed then; the font must be installed on the vMix computer.
@@ -110,6 +110,39 @@ See the YouTube comments of your live stream in the program, approve the ones yo
 4. Optionally restrict it: **Restrict key → API restrictions → YouTube Data API v3**.
 
 > Quota: YouTube allows 10,000 units a day; asking every 10 seconds lasts about 5.5 hours of streaming. The quota resets at midnight Pacific time. The stream must be public or unlisted; chats of private and members-only streams can't be read.
+
+## Question card {#kart}
+
+![Question card](../ekran/kart-en.png)
+
+Shows a viewer question or your own text as a large card just above the bottom bar. The name appears in the accent colour, the question in the name text colour. YouTube comments carry the YouTube icon, your own texts a **QUESTION** label.
+
+- On the **YouTube comments** tab select a comment and press **Show on question card**; the card goes to air at once.
+- On the **Question card** tab you can type a name and question yourself and press **Show on screen**.
+- **Next approved comment** cycles through the comments you added to the ticker.
+- When **Time on screen** runs out the card closes by itself (0 = stays until you press **Remove card**). The remaining time is shown on the tab.
+
+## Stream Deck / Companion {#companion}
+
+The program can be controlled from Stream Deck or Bitfocus Companion buttons. On the **Logo and vMix** tab, **Stream Deck / Companion…** shows the addresses and settings.
+
+1. In Companion add a **Generic HTTP** connection with `http://localhost:8099/` as base URL.
+2. Give each button a **GET** action with a command. Commands go to air immediately.
+
+| Command | What it does |
+|---|---|
+| `isimlik/1/gizle`, `isimlik/1/goster`, `isimlik/1/degistir` | Guest 1 strap (1–9): hide, show, toggle |
+| `isimlik/hepsi/gizle`, `isimlik/hepsi/goster` | All straps |
+| `kart/sonraki` | Next approved comment on the question card |
+| `kart/goster`, `kart/kaldir` | Show the Question card tab text / remove the card. `kart/goster?ad=Anna&metin=Hello` sends text too |
+| `canli/degistir` (goster, gizle) | LIVE badge |
+| `kayan/degistir` (goster, gizle) | Ticker |
+| `yorumlar/degistir` (goster, gizle) | YouTube comments in the ticker |
+| `gonder` | Send to air (F5) |
+
+- By default only this computer can reach the address. If Companion runs elsewhere, tick **Allow other computers on the network** and use this computer's IP instead of `localhost`; Windows Firewall may ask once.
+- If the port is in use, a red note appears; choose another port.
+- Opening `http://localhost:8099/` in a browser lists all commands as clickable links.
 
 ## Problems {#sorunlar}
 

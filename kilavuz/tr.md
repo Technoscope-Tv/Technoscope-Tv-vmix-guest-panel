@@ -48,7 +48,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 |---|---|
 | Gündem etiketi | Alt bantta mavi kutu (örn. GÜNDEM). Boşsa gizlenir. |
 | Gündem başlığı | Alt bantta büyük yazı |
-| Kayan yazı | Alt bantta kayan satır. Boşsa gizlenir. |
+| Kayan yazı | Alt bantta kayan satır. **Göster** kapalıysa ya da boşsa gizlenir. |
 | Kayan yazı hızı | Bir turun kaç saniye sürdüğü. Küçük sayı = hızlı. |
 | Üst etiket | Sağ üstteki etiket |
 | CANLI rozeti | Sol üstteki kırmızı noktalı rozet; yazısı değiştirilebilir |
@@ -70,7 +70,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 
 **Pencere çerçevesi:** rengi (renk listesinde "Pencere çerçevesi"), kalınlığı (0 = çerçeve yok) ve köşe yuvarlaklığı (0 = köşeli) ayarlanır; köşe vurguları ve parlama açılıp kapatılır. Çerçeve kameranın etrafına çizilir; vMix'te kamera katmanı üstte olsa da görünür, kameraların yeri değişmez.
 
-**Yazı tipleri:** isim ve unvan için ayrı yazı tipi seçilir; **İsim boyutu** ile isim büyütülüp küçültülür.
+**Yazı tipleri:** isim ve unvan için ayrı yazı tipi seçilir; **İsim boyutu** ile isim, **Kayan yazı boyutu** ile alt banttaki kayan yazı büyütülüp küçültülür (60–150 %).
 
 - Listedeki yazı tipleri internetten (Google Fonts) yüklenir ve Türkçe karakterleri destekler.
 - Bilgisayarda kurulu bir yazı tipinin adını da yazabilirsiniz (örn. Segoe UI, Bahnschrift). O zaman internet gerekmez; yazı tipi vMix'in çalıştığı bilgisayarda kurulu olmalı.
@@ -110,6 +110,40 @@ Canlı yayındaki YouTube yorumlarını programda görür, beğendiklerinizi ona
 4. İsterseniz anahtarı **Anahtarı kısıtla → API kısıtlamaları → YouTube Data API v3** ile sınırlayın.
 
 > Kota: YouTube günde 10.000 birim verir; program 10 saniyede bir sorduğu için bu yaklaşık 5,5 saatlik yayına yeter. Kota Almanya saatiyle 09:00'da sıfırlanır. Yayın "Herkese açık" ya da "Liste dışı" olmalı; gizli ve yalnızca üyelere açık yayınların sohbeti okunamaz.
+
+## Soru kartı {#kart}
+
+![Soru kartı](../ekran/kart-tr.png)
+
+Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bandın hemen üstünde büyük bir kartla gösterir. Kartta isim vurgu renginde, soru isim yazısı renginde yazılır. YouTube yorumlarında YouTube simgesi, elle yazılanlarda **SORU** etiketi görünür.
+
+- **YouTube yorumları** sekmesinde bir yorumu seçip **Soru kartında göster**'e basın; kart hemen yayına çıkar.
+- **Soru kartı** sekmesinde isim ve soruyu kendiniz de yazabilirsiniz; **Ekranda göster** ile gösterin.
+- **Sıradaki onaylı yorum** kayan yazıya eklediğiniz yorumları sırayla karta getirir.
+- **Ekranda kalma süresi** dolunca kart kendiliğinden kapanır (0 = siz **Kartı kaldır**'a basana kadar kalır). Kalan süre sekmede görünür.
+- Kart ekrandayken diğer değişiklikleri gönderseniz de süre sıfırlanmaz.
+
+## Stream Deck / Companion {#companion}
+
+Program, Stream Deck ya da Bitfocus Companion tuşlarından kontrol edilebilir. **Logo ve vMix** sekmesinde **Stream Deck / Companion…** düğmesi adresleri ve ayarları gösterir.
+
+1. Companion'da **Generic HTTP** bağlantısı ekleyin, temel adres olarak `http://localhost:8099/` yazın.
+2. Her tuşa bir **GET** eylemi koyup komutu yazın. Komutlar yayına hemen gider.
+
+| Komut | Ne yapar |
+|---|---|
+| `isimlik/1/gizle`, `isimlik/1/goster`, `isimlik/1/degistir` | 1. konuğun isimliği (1–9) |
+| `isimlik/hepsi/gizle`, `isimlik/hepsi/goster` | Bütün isimlikler |
+| `kart/sonraki` | Sıradaki onaylı yorumu soru kartında göster |
+| `kart/goster`, `kart/kaldir` | Soru kartı sekmesindeki metni göster / kartı kaldır. `kart/goster?ad=Ayşe&metin=Merhaba` ile metin de gönderilebilir |
+| `canli/degistir` (goster, gizle) | CANLI rozeti |
+| `kayan/degistir` (goster, gizle) | Kayan yazı |
+| `yorumlar/degistir` (goster, gizle) | Kayan yazıdaki YouTube yorumları |
+| `gonder` | Yayına gönder (F5) |
+
+- Varsayılan olarak adrese sadece bu bilgisayar erişir. Companion başka bir bilgisayardaysa **Ağdaki diğer bilgisayarlar da erişebilsin** kutusunu işaretleyin ve Companion'da `localhost` yerine bu bilgisayarın IP adresini yazın; Windows güvenlik duvarı bir kez izin isteyebilir.
+- Port doluysa (başka bir program kullanıyorsa) sekmede kırmızı uyarı çıkar; farklı bir port seçin.
+- `http://localhost:8099/` adresini tarayıcıda açınca bütün komutlar tıklanabilir liste olarak görünür.
 
 ## Sorunlar {#sorunlar}
 

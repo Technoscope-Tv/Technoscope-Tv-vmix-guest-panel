@@ -48,7 +48,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 |---|---|
 | Themen-Label | Blaue Box in der unteren Leiste (z. B. THEMA). Leer = ausgeblendet. |
 | Thema | Große Schrift in der unteren Leiste |
-| Laufschrift | Laufende Zeile in der unteren Leiste. Leer = ausgeblendet. |
+| Laufschrift | Laufende Zeile in der unteren Leiste. Ausgeblendet, wenn **Zeigen** aus oder leer. |
 | Laufschrift-Tempo | Sekunden pro Durchlauf. Kleiner = schneller. |
 | Oberes Label | Label oben rechts |
 | LIVE-Badge | Badge mit rotem Punkt oben links; Text änderbar |
@@ -70,7 +70,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 
 **Fensterrahmen:** Farbe ("Fensterrahmen" in der Farbliste), Stärke (0 = kein Rahmen) und Eckenradius (0 = eckig); Eckakzente und Leuchten abschaltbar. Der Rahmen wird um die Kamera gezeichnet und bleibt sichtbar, auch wenn die Kameraebene oben liegt; die Kamerapositionen ändern sich nicht.
 
-**Schriften:** eigene Schrift für Name und Funktion; mit **Namensgröße** werden Namen größer oder kleiner.
+**Schriften:** eigene Schrift für Name und Funktion; **Namensgröße** skaliert die Namen, **Laufschriftgröße** die Laufschrift in der unteren Leiste (60–150 %).
 
 - Schriften aus der Liste werden aus dem Internet geladen (Google Fonts) und unterstützen Umlaute und türkische Zeichen.
 - Sie können auch den Namen einer installierten Schrift eingeben (z. B. Segoe UI, Bahnschrift). Dann ist kein Internet nötig; die Schrift muss auf dem vMix-Rechner installiert sein.
@@ -110,6 +110,39 @@ Die YouTube-Kommentare des Livestreams im Programm sehen, passende freigeben und
 4. Optional einschränken: **Schlüssel einschränken → API-Einschränkungen → YouTube Data API v3**.
 
 > Kontingent: YouTube erlaubt 10.000 Einheiten pro Tag; bei einer Abfrage alle 10 Sekunden reicht das für etwa 5,5 Stunden Stream. Es wird um 9:00 Uhr (MEZ) zurückgesetzt. Der Stream muss öffentlich oder nicht gelistet sein; Chats privater oder nur für Mitglieder freigegebener Streams sind nicht lesbar.
+
+## Fragekarte {#kart}
+
+![Fragekarte](../ekran/kart-de.png)
+
+Zeigt eine Zuschauerfrage oder eigenen Text als große Karte direkt über der unteren Leiste. Der Name erscheint in der Akzentfarbe, die Frage in der Farbe der Namensschrift. YouTube-Kommentare tragen das YouTube-Symbol, eigene Texte das Label **FRAGE**.
+
+- Im Reiter **YouTube-Kommentare** einen Kommentar wählen und **Auf Fragekarte zeigen** drücken; die Karte geht sofort auf Sendung.
+- Im Reiter **Fragekarte** Name und Frage selbst eingeben und **Anzeigen** drücken.
+- **Nächster freigegebener Kommentar** zeigt nacheinander die Kommentare aus der Laufschrift.
+- Nach Ablauf der **Anzeigedauer** schließt sich die Karte selbst (0 = bis **Karte entfernen**). Die Restzeit steht im Reiter.
+
+## Stream Deck / Companion {#companion}
+
+Das Programm lässt sich über Stream Deck oder Bitfocus Companion steuern. Im Reiter **Logo und vMix** zeigt **Stream Deck / Companion…** Adressen und Einstellungen.
+
+1. In Companion eine **Generic HTTP**-Verbindung mit `http://localhost:8099/` als Basis-URL anlegen.
+2. Jeder Taste eine **GET**-Aktion mit einem Befehl geben. Befehle gehen sofort auf Sendung.
+
+| Befehl | Funktion |
+|---|---|
+| `isimlik/1/gizle`, `isimlik/1/goster`, `isimlik/1/degistir` | Bauchbinde Gast 1 (1–9): aus, ein, umschalten |
+| `isimlik/hepsi/gizle`, `isimlik/hepsi/goster` | Alle Bauchbinden |
+| `kart/sonraki` | Nächster freigegebener Kommentar auf der Fragekarte |
+| `kart/goster`, `kart/kaldir` | Text aus dem Reiter Fragekarte zeigen / Karte entfernen. `kart/goster?ad=Anna&metin=Hallo` sendet auch Text |
+| `canli/degistir` (goster, gizle) | LIVE-Badge |
+| `kayan/degistir` (goster, gizle) | Laufschrift |
+| `yorumlar/degistir` (goster, gizle) | YouTube-Kommentare in der Laufschrift |
+| `gonder` | Auf Sendung (F5) |
+
+- Standardmäßig erreicht nur dieser Rechner die Adresse. Läuft Companion woanders, **Andere Rechner im Netzwerk zulassen** ankreuzen und in Companion die IP dieses Rechners statt `localhost` verwenden; die Windows-Firewall fragt eventuell einmal.
+- Ist der Port belegt, erscheint ein roter Hinweis; anderen Port wählen.
+- `http://localhost:8099/` im Browser zeigt alle Befehle als anklickbare Liste.
 
 ## Probleme {#sorunlar}
 
