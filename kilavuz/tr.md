@@ -81,6 +81,8 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 - **Kendi logom:** **Dosya seç…** ile PNG, JPG, WEBP, SVG ya da GIF seçin. Şeffaf arka planlı PNG en iyisidir. **Yuvarlak** ya da **Yatay** görünümü seçin (program resmin oranına bakıp tahmin eder).
 - Program logoyu şablon klasörüne `ozel_logo` adıyla kopyalar. Aynı dosyayı değiştirip tekrar gönderirseniz yeni hali görünür.
 
+**Ayarları sıfırla…** (Logo ve vMix sekmesi) programı ilk kurulum haline döndürür: konuk isimleri ve listesi, yayın bilgileri, renkler, logo, şablon klasörü, YouTube bağlantısı, API anahtarı ve yorumlar silinir. Dil ve tema korunur. Programı başkasına vermeden ya da ekran kaydından önce kullanın.
+
 ## YouTube yorumları {#yorumlar}
 
 ![YouTube yorumları](../ekran/yorumlar-tr.png)
@@ -97,6 +99,7 @@ Canlı yayındaki YouTube yorumlarını programda görür, beğendiklerinizi ona
 - **Kayan yazıda göster** kapalıysa yorumlar ekrandan kalkar ama listede kalır.
 - **Listeden çıkar** (ya da Delete) istemediğiniz yorumu gelen listesinden gizler.
 - Kayan yazı uzadıkça hızı aynı kalsın diye tur süresi kendiliğinden uzar.
+- Başka bir yayının bağlantısıyla **Yorumları al**'a basınca önceki yayından kalan onaylı yorumlar kayan yazıdan kendiliğinden kalkar.
 - Yayın bitince program bunu yazar ve durur. Dil ya da tema değişince yorum alma devam eder.
 
 **API anahtarı nasıl alınır?** (bir kez, ücretsiz)

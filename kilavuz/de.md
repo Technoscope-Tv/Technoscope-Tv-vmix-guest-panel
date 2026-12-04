@@ -81,6 +81,8 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 - **Eigenes Logo:** mit **Datei wählen…** eine PNG, JPG, WEBP, SVG oder GIF wählen. Eine PNG mit transparentem Hintergrund ist am besten. **Rund** oder **Breit** wählen (das Programm schätzt anhand des Seitenverhältnisses).
 - Das Programm kopiert das Logo als `ozel_logo` in den Vorlagenordner. Wird dieselbe Datei geändert und erneut gesendet, erscheint die neue Version.
 
+**Einstellungen zurücksetzen…** (Reiter Logo und vMix) setzt das Programm auf den Erststart zurück: Gästenamen und -liste, Sendungsangaben, Farben, Logo, Vorlagenordner, YouTube-Link, API-Schlüssel und Kommentare werden gelöscht. Sprache und Thema bleiben. Vor der Weitergabe des Programms oder vor einer Bildschirmaufnahme verwenden.
+
 ## YouTube-Kommentare {#yorumlar}
 
 ![YouTube-Kommentare](../ekran/yorumlar-de.png)
@@ -97,6 +99,7 @@ Die YouTube-Kommentare des Livestreams im Programm sehen, passende freigeben und
 - Ist **In Laufschrift zeigen** aus, verschwinden die Kommentare vom Bildschirm, bleiben aber in der Liste.
 - **Aus Liste entfernen** (oder Entf) blendet einen unerwünschten Kommentar in der Eingangsliste aus.
 - Je länger die Laufschrift, desto länger ein Durchlauf; das Tempo bleibt gleich.
+- Wird **Kommentare holen** mit dem Link eines anderen Streams gedrückt, verschwinden die freigegebenen Kommentare des vorherigen Streams aus der Laufschrift.
 - Endet der Stream, meldet das Programm es und stoppt. Sprach- oder Themenwechsel unterbricht nichts.
 
 **API-Schlüssel bekommen** (einmalig, kostenlos)

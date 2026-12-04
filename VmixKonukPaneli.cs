@@ -21,8 +21,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.10.0.0")]
-[assembly: AssemblyFileVersion("1.10.0.0")]
+[assembly: AssemblyVersion("1.11.0.0")]
+[assembly: AssemblyFileVersion("1.11.0.0")]
 
 namespace Technoscope
 {
@@ -233,6 +233,7 @@ namespace Technoscope
         public bool YorumGoster = true;
         public int YorumSayisi = 5;          // kayan yazıda en fazla kaç yorum
         public List<Yorum> Yorumlar = new List<Yorum>();   // onaylananlar (kayan yazıdakiler)
+        public string YorumVideo = "";       // onaylanan yorumların ait olduğu yayının video kimliği
 
         public int[] Siralar { get { return Yerlesim.Gecerli(Duzen, Sayi); } }
     }
@@ -331,7 +332,7 @@ namespace Technoscope
             n("cerceveKalinlik", a.CerceveKalinlik); n("cerceveRadius", a.CerceveRadius); n("kose", a.KoseVurgu ? 1 : 0); n("parlama", a.Parlama ? 1 : 0);
             n("isimFont", a.IsimFont); n("unvanFont", a.UnvanFont); n("isimBoyutu", a.IsimBoyutu);
             n("klasor", a.Klasor); n("otomatik", a.Otomatik ? 1 : 0);
-            n("ytAdres", a.YtAdres); n("ytAnahtar", a.YtAnahtar); n("yorumGoster", a.YorumGoster ? 1 : 0); n("yorumSayisi", a.YorumSayisi);
+            n("ytAdres", a.YtAdres); n("ytAnahtar", a.YtAnahtar); n("yorumGoster", a.YorumGoster ? 1 : 0); n("yorumSayisi", a.YorumSayisi); n("yorumVideo", a.YorumVideo);
             foreach (var y in a.Yorumlar) l.Add("Y|" + Tek(y.Ad).Replace("|", "/") + "|" + Tek(y.Metin));
             foreach (var k in a.Liste) l.Add("L|" + Tek(k.Ad).Replace("|", "/") + "|" + Tek(k.Unvan));
             Directory.CreateDirectory(Path.GetDirectoryName(dosya));
@@ -379,7 +380,7 @@ namespace Technoscope
             a.KoseVurgu = ev("kose", true); a.Parlama = ev("parlama", true);
             a.IsimFont = al("isimFont", a.IsimFont).Trim(); a.UnvanFont = al("unvanFont", a.UnvanFont).Trim(); a.IsimBoyutu = sayi("isimBoyutu", 100, 50, 200);
             a.Klasor = al("klasor", ""); a.Otomatik = ev("otomatik", false);
-            a.YtAdres = al("ytAdres", ""); a.YtAnahtar = al("ytAnahtar", "").Trim(); a.YorumGoster = ev("yorumGoster", true); a.YorumSayisi = sayi("yorumSayisi", 5, 1, 20);
+            a.YtAdres = al("ytAdres", ""); a.YtAnahtar = al("ytAnahtar", "").Trim(); a.YorumGoster = ev("yorumGoster", true); a.YorumSayisi = sayi("yorumSayisi", 5, 1, 20); a.YorumVideo = al("yorumVideo", "");
             if (a.Yorumlar.Count > a.YorumSayisi) a.Yorumlar.RemoveRange(0, a.Yorumlar.Count - a.YorumSayisi);
             return a;
         }
@@ -1466,6 +1467,15 @@ namespace Technoscope
                 kontrol(b.Liste.Count == 2 && b.Liste[0].Ad == "AYŞE DEMİR" && b.Liste[1].Ad == "A/B" && b.Liste[1].Unvan == "x|y", "Ayar kaydet / yükle: konuk listesi");
 
                 kontrol(Cikti.Sablon().Contains("id=\"boyutUyari\"") && Cikti.Sablon().Contains("function boyutKontrol"), "Şablon yanlış giriş boyutunu uyarır");
+                // ---- Sıfırlama ve yeni yayında yorum temizliği ----
+                var ty = new Ayar(); ty.Yorumlar.Add(new Yorum { Ad = "a", Metin = "eski" }); ty.YorumVideo = "AAAAAAAAAAA";
+                kontrol(!AnaForm.EskiYorumlariTemizle(ty, "AAAAAAAAAAA") && ty.Yorumlar.Count == 1, "Aynı yayında onaylı yorumlar kalır");
+                kontrol(AnaForm.EskiYorumlariTemizle(ty, "BBBBBBBBBBB") && ty.Yorumlar.Count == 0 && ty.YorumVideo == "BBBBBBBBBBB", "Yeni yayında eski yorumlar temizlenir");
+                ty.Yorumlar.Add(new Yorum { Ad = "b", Metin = "c" }); ty.YorumVideo = "";
+                kontrol(AnaForm.EskiYorumlariTemizle(ty, "BBBBBBBBBBB") && ty.Yorumlar.Count == 0, "Yayını bilinmeyen eski yorumlar da temizlenir");
+                kontrol(!AnaForm.EskiYorumlariTemizle(ty, null), "Geçersiz bağlantıda dokunulmaz");
+                var sf = new Ayar();
+                kontrol(sf.YtAnahtar == "" && sf.YtAdres == "" && sf.Liste.Count == 0 && sf.Klasor == "" && sf.Yorumlar.Count == 0, "Sıfır ayarda kişisel bilgi yok");
                 // ---- YouTube yorumları ----
                 kontrol(YouTube.VideoId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5s") == "dQw4w9WgXcQ" && YouTube.VideoId("https://youtu.be/dQw4w9WgXcQ?si=x") == "dQw4w9WgXcQ"
                     && YouTube.VideoId("https://www.youtube.com/live/dQw4w9WgXcQ?feature=share") == "dQw4w9WgXcQ" && YouTube.VideoId(" dQw4w9WgXcQ ") == "dQw4w9WgXcQ"
@@ -2115,6 +2125,7 @@ namespace Technoscope
                     Topla(); Kaydet();
                     if (YouTube.VideoId(A.YtAdres) != YouTube.VideoId(sonYtAdres)) YorumIzleyici.Temizle();
                     sonYtAdres = A.YtAdres;
+                    if (EskiYorumlariTemizle(A, YouTube.VideoId(A.YtAdres))) { OnayliYenile(); Kaydet(); Gonder(); }
                     YorumIzleyici.Baslat(A.YtAnahtar, A.YtAdres);
                 }
                 YorumlariYenile();
@@ -2179,6 +2190,34 @@ namespace Technoscope
 
         static string sonYtAdres;
 
+        // Başka bir yayına geçilince önceki yayından onaylanmış yorumlar kayan yazıdan kalkar
+        internal static bool EskiYorumlariTemizle(Ayar a, string yeniVideo)
+        {
+            if (yeniVideo == null) return false;
+            bool temizlendi = a.Yorumlar.Count > 0 && a.YorumVideo != yeniVideo;
+            if (temizlendi) a.Yorumlar.Clear();
+            a.YorumVideo = yeniVideo;
+            return temizlendi;
+        }
+
+        // Fabrika ayarları: isimler, konuk listesi, yazılar, renkler, logo, klasör, YouTube bilgileri silinir; dil ve tema kalır
+        void AyarlariSifirla()
+        {
+            var c = MessageBox.Show(this,
+                Dil.T("Bütün ayarlar ilk kurulum haline dönecek:\n\n• konuk isimleri ve konuk listesi\n• yayın bilgileri, renkler, yazı tipleri, logo\n• şablon klasörü\n• YouTube bağlantısı, API anahtarı ve yorumlar\n\nDil ve tema korunur. Bu işlem geri alınamaz. Devam edilsin mi?",
+                      "All settings will return to first-run state:\n\n• guest names and guest list\n• broadcast details, colours, fonts, logo\n• template folder\n• YouTube link, API key and comments\n\nLanguage and theme are kept. This cannot be undone. Continue?",
+                      "Alle Einstellungen werden auf den Erststart zurückgesetzt:\n\n• Gästenamen und Gästeliste\n• Sendungsangaben, Farben, Schriften, Logo\n• Vorlagenordner\n• YouTube-Link, API-Schlüssel und Kommentare\n\nSprache und Thema bleiben erhalten. Dies kann nicht rückgängig gemacht werden. Fortfahren?"),
+                Dil.T("Ayarları sıfırla", "Reset settings", "Einstellungen zurücksetzen"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+            if (c != DialogResult.Yes) return;
+            YorumIzleyici.Durdur();
+            YorumIzleyici.Temizle();
+            sonYtAdres = null;
+            A = new Ayar();
+            Doldur();
+            degisti = false;
+            YenidenAc();
+        }
+
         void YorumlariYenile()
         {
             yorumSurum = YorumIzleyici.Surum;
@@ -2210,6 +2249,7 @@ namespace Technoscope
             if (sec.Count == 0) return;
             foreach (var y in sec)
                 if (!A.Yorumlar.Any(x => x.Id == y.Id)) A.Yorumlar.Add(y.Kopya());
+            A.YorumVideo = YouTube.VideoId(A.YtAdres) ?? "";
             int n = (int)nudYorumSayisi.Value;
             if (A.Yorumlar.Count > n) A.Yorumlar.RemoveRange(0, A.Yorumlar.Count - n);
             if (!chkYorumGoster.Checked) { yukleniyor = true; chkYorumGoster.Checked = true; yukleniyor = false; }
@@ -2295,6 +2335,12 @@ namespace Technoscope
                                      "Paste into vMix → Add Input → Web Browser → URL. Width / Height must match the resolution (3840, not 4096).",
                                      "In vMix → Add Input → Web Browser → URL einfügen. Width / Height wie die Auflösung (3840, nicht 4096)."), 130, 336));
             p.Controls.AddRange(new Control[] { cmbCoz, txtKlasor, btnKlasor, btnKur, btnUrl, txtUrl });
+
+            p.Controls.Add(new Label { Text = Dil.T("Ayarlar", "Settings", "Einstellungen"), Location = new Point(12, 372), AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f) });
+            var btnSifirla = new Button { Text = Dil.T("Ayarları sıfırla…", "Reset settings…", "Einstellungen zurücksetzen…"), Location = new Point(130, 368), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
+            btnSifirla.Click += (o, e) => AyarlariSifirla();
+            p.Controls.Add(btnSifirla);
+            p.Controls.Add(Gri(Dil.T("İsimleri, listeyi, API anahtarını ve diğer bütün ayarları siler. Dil ve tema kalır.", "Clears names, list, API key and all other settings. Language and theme stay.", "Löscht Namen, Liste, API-Schlüssel und alle anderen Einstellungen. Sprache und Thema bleiben."), 338, 377));
             btnLogoSec.Click += (o, e) => LogoSec();
             btnKlasor.Click += (o, e) => KlasorSec();
             btnKur.Click += (o, e) => SablonuKur(true);

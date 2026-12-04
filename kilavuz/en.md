@@ -81,6 +81,8 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 - **My own logo:** choose a PNG, JPG, WEBP, SVG or GIF with **Choose file…**. A PNG with transparent background works best. Pick **Round** or **Wide** (the program guesses from the image proportions).
 - The program copies the logo into the template folder as `ozel_logo`. If you change the same file and send again, the new version appears.
 
+**Reset settings…** (Logo and vMix tab) returns the program to its first-run state: guest names and list, broadcast details, colours, logo, template folder, YouTube link, API key and comments are cleared. Language and theme are kept. Use it before handing the program to someone else or before a screen recording.
+
 ## YouTube comments {#yorumlar}
 
 ![YouTube comments](../ekran/yorumlar-en.png)
@@ -97,6 +99,7 @@ See the YouTube comments of your live stream in the program, approve the ones yo
 - With **Show in ticker** off the comments leave the screen but stay in the list.
 - **Remove from list** (or Delete) hides an unwanted comment from the incoming list.
 - The longer the ticker, the longer a pass, so the speed stays the same.
+- Pressing **Get comments** with a different stream's link removes the approved comments of the previous stream from the ticker.
 - When the stream ends the program says so and stops. Changing language or theme does not stop it.
 
 **How to get an API key** (once, free)
