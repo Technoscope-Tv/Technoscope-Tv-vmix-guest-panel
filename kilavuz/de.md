@@ -81,6 +81,33 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 - **Eigenes Logo:** mit **Datei wählen…** eine PNG, JPG, WEBP, SVG oder GIF wählen. Eine PNG mit transparentem Hintergrund ist am besten. **Rund** oder **Breit** wählen (das Programm schätzt anhand des Seitenverhältnisses).
 - Das Programm kopiert das Logo als `ozel_logo` in den Vorlagenordner. Wird dieselbe Datei geändert und erneut gesendet, erscheint die neue Version.
 
+## YouTube-Kommentare {#yorumlar}
+
+![YouTube-Kommentare](../ekran/yorumlar-de.png)
+
+Die YouTube-Kommentare des Livestreams im Programm sehen, passende freigeben und in die Laufschrift übernehmen. Ohne Freigabe erscheint nichts auf Sendung.
+
+1. Im Reiter **YouTube-Kommentare** den Stream-Link in **Livestream-Link** einfügen (z. B. `https://www.youtube.com/live/…` oder `https://www.youtube.com/watch?v=…`; der Link aus YouTube Studio geht auch).
+2. Einmal den **YouTube-API-Schlüssel** eingeben (siehe unten).
+3. **Kommentare holen** drücken. Kommentare kommen alle 10 Sekunden, die neuesten oben.
+4. Kommentar wählen und **Zur Laufschrift** drücken (oder Doppelklick, oder Enter). Er geht sofort auf Sendung und erscheint beim nächsten Durchlauf: Name in der Akzentfarbe, Kommentar in der Farbe der Namensschrift.
+
+- **In der Laufschrift:** die Kommentare auf Sendung. **Bearbeiten** korrigiert Name oder Text, **Entfernen** nimmt ihn heraus.
+- **Höchstens:** wie viele Kommentare in der Laufschrift bleiben (1–20). Kommt ein neuer hinzu, fällt der älteste heraus.
+- Ist **In Laufschrift zeigen** aus, verschwinden die Kommentare vom Bildschirm, bleiben aber in der Liste.
+- **Aus Liste entfernen** (oder Entf) blendet einen unerwünschten Kommentar in der Eingangsliste aus.
+- Je länger die Laufschrift, desto länger ein Durchlauf; das Tempo bleibt gleich.
+- Endet der Stream, meldet das Programm es und stoppt. Sprach- oder Themenwechsel unterbricht nichts.
+
+**API-Schlüssel bekommen** (einmalig, kostenlos)
+
+1. Auf [console.cloud.google.com](https://console.cloud.google.com) mit dem Google-Konto anmelden und ein **Neues Projekt** anlegen (z. B. *Technoscope vMix*).
+2. Unter **APIs & Dienste → Bibliothek** **YouTube Data API v3** suchen und **Aktivieren**.
+3. **APIs & Dienste → Anmeldedaten → Anmeldedaten erstellen → API-Schlüssel**. Den Schlüssel (beginnt mit `AIza…`) ins Programm kopieren.
+4. Optional einschränken: **Schlüssel einschränken → API-Einschränkungen → YouTube Data API v3**.
+
+> Kontingent: YouTube erlaubt 10.000 Einheiten pro Tag; bei einer Abfrage alle 10 Sekunden reicht das für etwa 5,5 Stunden Stream. Es wird um 9:00 Uhr (MEZ) zurückgesetzt. Der Stream muss öffentlich oder nicht gelistet sein; Chats privater oder nur für Mitglieder freigegebener Streams sind nicht lesbar.
+
 ## Probleme {#sorunlar}
 
 **Die Grafik in vMix ändert sich nicht.** Zeigen Ordner im Programm und URL in vMix auf denselben Ordner? Adresse mit **vMix-Adresse kopieren** neu holen und vergleichen. Steht unten rechts „Gesendet“?

@@ -74,6 +74,10 @@ jobs:
             $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\gorunum-$d.png",$d,"acik","2" -Wait -PassThru
             "gorunum-$d.png: $($p.ExitCode)"
           }
+          foreach ($d in "tr","en","de") {
+            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\yorumlar-$d.png",$d,"acik","4" -Wait -PassThru
+            "yorumlar-$d.png: $($p.ExitCode)"
+          }
       - name: Ekran görüntülerini repoya kaydet
         if: github.ref == 'refs/heads/main'
         shell: pwsh
@@ -98,6 +102,11 @@ jobs:
         with:
           name: derleme
           path: "*.zip"
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: ekran
+          path: "ekran/*.png"
       - name: Sürümü yayınla (yeni sürümse)
         if: github.ref == 'refs/heads/main'
         shell: pwsh

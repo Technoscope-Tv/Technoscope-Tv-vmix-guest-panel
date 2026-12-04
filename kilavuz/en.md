@@ -81,6 +81,33 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 - **My own logo:** choose a PNG, JPG, WEBP, SVG or GIF with **Choose file…**. A PNG with transparent background works best. Pick **Round** or **Wide** (the program guesses from the image proportions).
 - The program copies the logo into the template folder as `ozel_logo`. If you change the same file and send again, the new version appears.
 
+## YouTube comments {#yorumlar}
+
+![YouTube comments](../ekran/yorumlar-en.png)
+
+See the YouTube comments of your live stream in the program, approve the ones you like and add them to the ticker. Nothing appears on air without your approval.
+
+1. On the **YouTube comments** tab paste the stream link into **Live stream link** (e.g. `https://www.youtube.com/live/…` or `https://www.youtube.com/watch?v=…`; the YouTube Studio link works too).
+2. Enter the **YouTube API key** once (see below).
+3. Press **Get comments**. Comments arrive every 10 seconds, newest on top.
+4. Select a comment and press **Add to ticker** (or double-click, or Enter). It is sent to air at once and appears on the ticker's next pass: the name in the accent colour, the comment in the name text colour.
+
+- **In the ticker:** the comments on air. **Edit** fixes the name or text, **Remove** takes it off.
+- **At most:** how many comments stay in the ticker (1–20). When a new one is added the oldest drops out.
+- With **Show in ticker** off the comments leave the screen but stay in the list.
+- **Remove from list** (or Delete) hides an unwanted comment from the incoming list.
+- The longer the ticker, the longer a pass, so the speed stays the same.
+- When the stream ends the program says so and stops. Changing language or theme does not stop it.
+
+**How to get an API key** (once, free)
+
+1. Sign in at [console.cloud.google.com](https://console.cloud.google.com) with your Google account and create a **New project** (e.g. *Technoscope vMix*).
+2. Under **APIs & Services → Library** find **YouTube Data API v3** and press **Enable**.
+3. **APIs & Services → Credentials → Create credentials → API key**. Copy the key (starts with `AIza…`) into the program.
+4. Optionally restrict it: **Restrict key → API restrictions → YouTube Data API v3**.
+
+> Quota: YouTube allows 10,000 units a day; asking every 10 seconds lasts about 5.5 hours of streaming. The quota resets at midnight Pacific time. The stream must be public or unlisted; chats of private and members-only streams can't be read.
+
 ## Problems {#sorunlar}
 
 **The graphic in vMix does not change.** Do the folder in the program and the URL in vMix point to the same folder? Copy the address again with **Copy vMix address** and compare. Does the bottom right say "Sent"?

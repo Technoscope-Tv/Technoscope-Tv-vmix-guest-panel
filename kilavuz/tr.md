@@ -81,6 +81,33 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 - **Kendi logom:** **Dosya seç…** ile PNG, JPG, WEBP, SVG ya da GIF seçin. Şeffaf arka planlı PNG en iyisidir. **Yuvarlak** ya da **Yatay** görünümü seçin (program resmin oranına bakıp tahmin eder).
 - Program logoyu şablon klasörüne `ozel_logo` adıyla kopyalar. Aynı dosyayı değiştirip tekrar gönderirseniz yeni hali görünür.
 
+## YouTube yorumları {#yorumlar}
+
+![YouTube yorumları](../ekran/yorumlar-tr.png)
+
+Canlı yayındaki YouTube yorumlarını programda görür, beğendiklerinizi onaylayıp kayan yazıya eklersiniz. Onaylamadığınız hiçbir yorum ekrana çıkmaz.
+
+1. **YouTube yorumları** sekmesinde **Canlı yayın bağlantısı** kutusuna yayının bağlantısını yapıştırın (örn. `https://www.youtube.com/live/…` ya da `https://www.youtube.com/watch?v=…`; YouTube Studio'daki bağlantı da olur).
+2. **YouTube API anahtarı**'nı bir kez girin (aşağıda nasıl alınacağı yazıyor).
+3. **Yorumları al**'a basın. Yorumlar 10 saniyede bir gelir, en yenisi üstte durur.
+4. Bir yorumu seçip **Kayan yazıya ekle**'ye basın (çift tıklama ya da Enter da olur). Yorum hemen yayına gönderilir ve kayan yazının bir sonraki turunda görünür: isim vurgu renginde, yorum isim yazısı renginde.
+
+- **Kayan yazıdakiler:** ekrandaki yorumlar. **Düzenle** ile isim ya da metni düzeltin, **Kaldır** ile çıkarın.
+- **En fazla:** kayan yazıda en çok kaç yorum dursun (1–20). Yeni yorum eklenince en eskisi düşer.
+- **Kayan yazıda göster** kapalıysa yorumlar ekrandan kalkar ama listede kalır.
+- **Listeden çıkar** (ya da Delete) istemediğiniz yorumu gelen listesinden gizler.
+- Kayan yazı uzadıkça hızı aynı kalsın diye tur süresi kendiliğinden uzar.
+- Yayın bitince program bunu yazar ve durur. Dil ya da tema değişince yorum alma devam eder.
+
+**API anahtarı nasıl alınır?** (bir kez, ücretsiz)
+
+1. [console.cloud.google.com](https://console.cloud.google.com) adresine Google hesabınızla girin; üstten **Yeni proje** oluşturun (örn. *Technoscope vMix*).
+2. **API'ler ve Hizmetler → Kitaplık**'ta **YouTube Data API v3**'ü bulup **Etkinleştir**'e basın.
+3. **API'ler ve Hizmetler → Kimlik bilgileri → Kimlik bilgisi oluştur → API anahtarı**. Çıkan anahtarı (`AIza…` ile başlar) kopyalayıp programa yapıştırın.
+4. İsterseniz anahtarı **Anahtarı kısıtla → API kısıtlamaları → YouTube Data API v3** ile sınırlayın.
+
+> Kota: YouTube günde 10.000 birim verir; program 10 saniyede bir sorduğu için bu yaklaşık 5,5 saatlik yayına yeter. Kota Almanya saatiyle 09:00'da sıfırlanır. Yayın "Herkese açık" ya da "Liste dışı" olmalı; gizli ve yalnızca üyelere açık yayınların sohbeti okunamaz.
+
 ## Sorunlar {#sorunlar}
 
 **Grafik vMix'te hiç değişmiyor.** Programdaki klasör ile vMix'teki URL aynı klasörü mü gösteriyor? **vMix adresini kopyala** ile adresi yeniden alıp karşılaştırın. Sağ altta "Gönderildi" yazıyor mu?
