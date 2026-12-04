@@ -574,7 +574,9 @@
 
   function yerlestir(cfg) {
     var p = cfg.pencereler && cfg.pencereler.length ? cfg.pencereler : VARSAYILAN.pencereler;
-    var anahtar = JSON.stringify(p);
+    var c0 = cfg.cerceve || VARSAYILAN.cerceve, fb = Math.max(0, Math.min(20, Number(c0.kalinlik)));
+    if (isNaN(fb)) fb = 2;
+    var anahtar = JSON.stringify(p) + "|" + fb;
     if (anahtar !== sonYerlesim) {
       sonYerlesim = anahtar;
       while (slotlar.length < p.length) slotlar.push(slotOlustur());
@@ -584,8 +586,9 @@
         s.kj.style.display = r ? "" : "none";
         if (!r) continue;
         var kh = r.kh || 88, kg = r.kg == null ? 10 : r.kg;
-        s.cerceve.style.cssText = "left:" + r.x + "px;top:" + r.y + "px;width:" + r.w + "px;height:" + r.h + "px;";
-        s.kj.style.cssText = "left:" + r.x + "px;top:" + (r.y + r.h + kg) + "px;width:" + r.w + "px;height:" + kh + "px;--kh:" + kh + "px;";
+        // Çerçeve pencerenin dışına çizilir: içi tam pencere (kamera alanı), kenar kalınlığı dışarıda
+        s.cerceve.style.cssText = "left:" + (r.x - fb) + "px;top:" + (r.y - fb) + "px;width:" + (r.w + 2 * fb) + "px;height:" + (r.h + 2 * fb) + "px;";
+        s.kj.style.cssText = "left:" + (r.x - fb) + "px;top:" + (r.y + r.h + fb + kg) + "px;width:" + (r.w + 2 * fb) + "px;height:" + kh + "px;--kh:" + kh + "px;";
       }
     }
     for (var j = 0; j < p.length; j++) {

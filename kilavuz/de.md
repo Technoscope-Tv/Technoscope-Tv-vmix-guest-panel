@@ -68,7 +68,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 - Die dunkleren Töne der Hintergründe berechnet das Programm automatisch.
 - **Standardfarben** stellt die technoscope-Farben wieder her.
 
-**Fensterrahmen:** Farbe ("Fensterrahmen" in der Farbliste), Stärke (0 = kein Rahmen) und Eckenradius (0 = eckig); Eckakzente und Leuchten abschaltbar. Der Rahmen liegt innerhalb des Fensters, die Kamerapositionen ändern sich nicht.
+**Fensterrahmen:** Farbe ("Fensterrahmen" in der Farbliste), Stärke (0 = kein Rahmen) und Eckenradius (0 = eckig); Eckakzente und Leuchten abschaltbar. Der Rahmen wird um die Kamera gezeichnet und bleibt sichtbar, auch wenn die Kameraebene oben liegt; die Kamerapositionen ändern sich nicht.
 
 **Schriften:** eigene Schrift für Name und Funktion; mit **Namensgröße** werden Namen größer oder kleiner.
 
