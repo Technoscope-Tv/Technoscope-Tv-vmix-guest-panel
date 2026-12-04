@@ -34,6 +34,9 @@
     --font-title: 'Inter', sans-serif;
     --name-scale: 1;
     --kh: 88px;
+    --win-rgb: 0, 168, 255;
+    --fb-w: 2px;
+    --fb-r: 14px;
     --deep-blue: #0a2540;
     --metallic: #cfd8e3;
     --text-white: #ffffff;
@@ -134,11 +137,12 @@
   .camera-frame {
     position: absolute;
     background: transparent;
-    border-radius: 14px;
-    border: 2px solid rgba(var(--frame-rgb), 0.65);
+    box-sizing: border-box;
+    border-radius: var(--fb-r);
+    border: var(--fb-w) solid rgba(var(--win-rgb), 0.85);
     box-shadow:
-      inset 0 0 24px rgba(var(--frame-rgb), 0.22),
-      0 0 25px rgba(var(--frame-rgb), 0.22),
+      inset 0 0 24px rgba(var(--win-rgb), 0.22),
+      0 0 25px rgba(var(--win-rgb), 0.22),
       0 12px 32px rgba(0, 0, 0, 0.65);
     overflow: hidden;
   }
@@ -157,18 +161,18 @@
   }
 
   .camera-frame::before {
-    top: -1px;
-    left: -1px;
-    border-width: 4px 0 0 4px;
-    border-top-left-radius: 14px;
+    top: calc(var(--fb-w) * -1);
+    left: calc(var(--fb-w) * -1);
+    border-width: calc(var(--fb-w) + 2px) 0 0 calc(var(--fb-w) + 2px);
+    border-top-left-radius: var(--fb-r);
     filter: drop-shadow(0 0 6px var(--neon-cyan));
   }
 
   .camera-frame::after {
-    top: -1px;
-    right: -1px;
-    border-width: 4px 4px 0 0;
-    border-top-right-radius: 14px;
+    top: calc(var(--fb-w) * -1);
+    right: calc(var(--fb-w) * -1);
+    border-width: calc(var(--fb-w) + 2px) calc(var(--fb-w) + 2px) 0 0;
+    border-top-right-radius: var(--fb-r);
     filter: drop-shadow(0 0 6px var(--neon-cyan));
   }
 
@@ -412,6 +416,10 @@
     white-space: nowrap;
   }
   .gizli { display: none !important; }
+  .guests.kose-yok .camera-frame::before, .guests.kose-yok .camera-frame::after { display: none; }
+  .guests.parlama-yok .camera-frame { box-shadow: none; }
+  .guests.parlama-yok .frame-glow-top { display: none; }
+  .guests.cerceve-yok .camera-frame { border-color: transparent; }
   .kj-card.bos .kj-title { display: none; }
 </style>
 </head>
@@ -475,8 +483,9 @@
     logoTipi: "yuvarlak", ozelLogoYolu: "", ozelLogoSekli: "yuvarlak",
     renkler: {
       vurgu: "#00F0FF", cerceve: "#00A8FF", bant: "#0B1A34", kj: "#0C1C36", kjSerit: "#00F0FF",
-      isim: "#FFFFFF", unvan: "#00F0FF", kayan: "#9EC5E8", canli: "#FF2A4B"
+      isim: "#FFFFFF", unvan: "#00F0FF", kayan: "#9EC5E8", canli: "#FF2A4B", pencere: "#00A8FF"
     },
+    cerceve: { kalinlik: 2, radius: 14, kose: true, parlama: true },
     isimYaziTipi: "Chakra Petch", unvanYaziTipi: "Inter", isimBoyutu: 100,
     dil: "tr"
   };
@@ -503,6 +512,7 @@
     for (var k in c) {
       if (!c.hasOwnProperty(k) || /^konuk[1-9]$/.test(k)) continue;
       if (k === "renkler" && c.renkler) { for (var r in c.renkler) s.renkler[r] = c.renkler[r]; }
+      else if (k === "cerceve" && c.cerceve) { for (var q in c.cerceve) s.cerceve[q] = c.cerceve[q]; }
       else s[k] = c[k];
     }
     if (!c.konuklar && c.konuk1) s.konuklar = [c.konuk1, c.konuk2 || {}, c.konuk3 || {}];
@@ -536,6 +546,7 @@
     degisken("--title-color", hex("unvan"));
     degisken("--text-muted", hex("kayan"));
     degisken("--accent-red", hex("canli"));
+    degisken("--win-rgb", al("pencere").join(", "));
   }
 
   function fontYukle(ad) {
@@ -595,6 +606,13 @@
     degisken("--font-title", fontAdi(cfg.unvanYaziTipi, "'Inter', sans-serif"));
     degisken("--name-scale", Math.max(0.5, Math.min(2, (Number(cfg.isimBoyutu) || 100) / 100)));
 
+    var c = cfg.cerceve || VARSAYILAN.cerceve, g = document.getElementById("guests");
+    var kal = Math.max(0, Math.min(20, Number(c.kalinlik)));
+    degisken("--fb-w", (isNaN(kal) ? 2 : kal) + "px");
+    degisken("--fb-r", Math.max(0, Math.min(80, Number(c.radius) || 0)) + "px");
+    g.classList.toggle("kose-yok", c.kose === false);
+    g.classList.toggle("parlama-yok", c.parlama === false);
+    g.classList.toggle("cerceve-yok", kal === 0);
     yerlestir(cfg);
 
     yaz("topicPill", cfg.gundemEtiketi || "");

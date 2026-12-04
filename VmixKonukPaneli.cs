@@ -21,8 +21,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.5.0.0")]
-[assembly: AssemblyFileVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyFileVersion("1.6.0.0")]
 
 namespace Technoscope
 {
@@ -193,8 +193,8 @@ namespace Technoscope
     class Ayar
     {
         public const int EnFazla = 9;
-        public static readonly string[] RenkAnahtar = { "vurgu", "cerceve", "bant", "kj", "kjSerit", "isim", "unvan", "kayan", "canli" };
-        public static readonly string[] RenkVarsayilan = { "#00F0FF", "#00A8FF", "#0B1A34", "#0C1C36", "#00F0FF", "#FFFFFF", "#00F0FF", "#9EC5E8", "#FF2A4B" };
+        public static readonly string[] RenkAnahtar = { "vurgu", "cerceve", "bant", "kj", "kjSerit", "isim", "unvan", "kayan", "canli", "pencere" };
+        public static readonly string[] RenkVarsayilan = { "#00F0FF", "#00A8FF", "#0B1A34", "#0C1C36", "#00F0FF", "#FFFFFF", "#00F0FF", "#9EC5E8", "#FF2A4B", "#00A8FF" };
 
         public Konuk[] K = Enumerable.Range(0, EnFazla).Select(i => new Konuk()).ToArray();
         public int Sayi = 3;
@@ -216,6 +216,8 @@ namespace Technoscope
         public string[] Kamera = Enumerable.Range(0, EnFazla).Select(i => "1920x1080").ToArray(); // vMix'teki kamera girişlerinin çözünürlüğü
         public string IsimFont = "Chakra Petch", UnvanFont = "Inter";
         public int IsimBoyutu = 100;  // %
+        public int CerceveKalinlik = 2, CerceveRadius = 14;   // pencere çerçevesi (px, 1080p ölçeğinde)
+        public bool KoseVurgu = true, Parlama = true;
         public string Klasor = "";
         public bool Otomatik;
         public List<Konuk> Liste = new List<Konuk>();
@@ -314,6 +316,7 @@ namespace Technoscope
             n("logo", a.Logo); n("ozelLogo", a.OzelLogo); n("ozelSekil", a.OzelSekil); n("cozunurluk", a.Cozunurluk);
             for (int i = 0; i < Ayar.RenkAnahtar.Length; i++) n("renk_" + Ayar.RenkAnahtar[i], a.Renk[i]);
             for (int i = 0; i < Ayar.EnFazla; i++) n("k" + i + "kamera", a.Kamera[i]);
+            n("cerceveKalinlik", a.CerceveKalinlik); n("cerceveRadius", a.CerceveRadius); n("kose", a.KoseVurgu ? 1 : 0); n("parlama", a.Parlama ? 1 : 0);
             n("isimFont", a.IsimFont); n("unvanFont", a.UnvanFont); n("isimBoyutu", a.IsimBoyutu);
             n("klasor", a.Klasor); n("otomatik", a.Otomatik ? 1 : 0);
             foreach (var k in a.Liste) l.Add("L|" + Tek(k.Ad).Replace("|", "/") + "|" + Tek(k.Unvan));
@@ -357,6 +360,8 @@ namespace Technoscope
             a.Cozunurluk = sayi("cozunurluk", 0, 0, 1);
             for (int i = 0; i < Ayar.RenkAnahtar.Length; i++) a.Renk[i] = Cikti.Hex(al("renk_" + Ayar.RenkAnahtar[i], ""), Ayar.RenkVarsayilan[i]);
             for (int i = 0; i < Ayar.EnFazla; i++) { int w, h; var kc = al("k" + i + "kamera", ""); if (Cikti.KameraCoz(kc, out w, out h)) a.Kamera[i] = w + "x" + h; }
+            a.CerceveKalinlik = sayi("cerceveKalinlik", 2, 0, 20); a.CerceveRadius = sayi("cerceveRadius", 14, 0, 80);
+            a.KoseVurgu = ev("kose", true); a.Parlama = ev("parlama", true);
             a.IsimFont = al("isimFont", a.IsimFont).Trim(); a.UnvanFont = al("unvanFont", a.UnvanFont).Trim(); a.IsimBoyutu = sayi("isimBoyutu", 100, 50, 200);
             a.Klasor = al("klasor", ""); a.Otomatik = ev("otomatik", false);
             return a;
@@ -366,7 +371,9 @@ namespace Technoscope
     // ================= vMix şablonu ve ayarlar.js =================
     static class Cikti
     {
-        public const string SablonAdi = "Technoscope_3Konuk_Overlay.html";
+        public const string SablonAdi = "Technoscope_vMix_Guest_Panel.html";
+        // v1.5'e kadarki ad; klasörde varsa o da güncellenir, vMix'teki eski adres bozulmasın
+        public const string EskiSablonAdi = "Technoscope_3Konuk_Overlay.html";
         public const string AyarAdi = "ayarlar.js";
         static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
 
@@ -448,6 +455,8 @@ namespace Technoscope
             for (int i = 0; i < Ayar.RenkAnahtar.Length; i++)
                 sb.Append(i > 0 ? ", " : "").Append("\"").Append(Ayar.RenkAnahtar[i]).Append("\": ").Append(Js(Hex(a.Renk[i], Ayar.RenkVarsayilan[i])));
             sb.Append(" },\n");
+            sb.Append("  \"cerceve\": { \"kalinlik\": ").Append(a.CerceveKalinlik).Append(", \"radius\": ").Append(a.CerceveRadius)
+              .Append(", \"kose\": ").Append(B(a.KoseVurgu)).Append(", \"parlama\": ").Append(B(a.Parlama)).Append(" },\n");
             sb.Append("  \"isimYaziTipi\": ").Append(Js(a.IsimFont)).Append(", \"unvanYaziTipi\": ").Append(Js(a.UnvanFont)).Append(", \"isimBoyutu\": ").Append(a.IsimBoyutu).Append(",\n");
             sb.Append("  \"dil\": ").Append(Js(Dil.Kodlar[Dil.K])).Append("\n");
             sb.Append("};\n");
@@ -480,7 +489,12 @@ namespace Technoscope
         // Klasördeki şablon bu programın şablonundan farklı mı (eski sürüm)?
         public static bool Eski(string klasor)
         {
-            try { return Kurulu(klasor) && File.ReadAllText(Path.Combine(klasor, SablonAdi), Encoding.UTF8) != Sablon(); }
+            try
+            {
+                string yeni = Sablon(), eski = Path.Combine(klasor, EskiSablonAdi);
+                return Kurulu(klasor) && (File.ReadAllText(Path.Combine(klasor, SablonAdi), Encoding.UTF8) != yeni
+                    || (File.Exists(eski) && File.ReadAllText(eski, Encoding.UTF8) != yeni));
+            }
             catch { return false; }
         }
 
@@ -490,6 +504,7 @@ namespace Technoscope
             if (s == null) throw new Exception(Dil.T("Şablon programın içinde bulunamadı.", "Template not found inside the program.", "Vorlage im Programm nicht gefunden."));
             Directory.CreateDirectory(klasor);
             GuvenliYaz(Path.Combine(klasor, SablonAdi), s);
+            if (File.Exists(Path.Combine(klasor, EskiSablonAdi))) GuvenliYaz(Path.Combine(klasor, EskiSablonAdi), s);
         }
 
         // Kendi logomu şablon klasörüne kopyalar ve sayfanın kullanacağı adresi döndürür
@@ -1043,6 +1058,7 @@ namespace Technoscope
                 kontrol(Regex.Matches(js, "\\{ \"isim\": ").Count == 3 && Regex.Matches(js, "\"kh\": ").Count == 3, "3 konuk, 3 pencere");
                 kontrol(js.Contains("\"cozunurluk\": \"1080p\"") && js.Contains("\"kayanYaziSure\": 40") && js.Contains("\"logoTipi\": \"banner\""), "Çözünürlük / hız / logo");
                 kontrol(js.Contains("\"yerBilgisi\": \"Bad Kreuznach\", \"yerGoster\": true"), "Yer bilgisi");
+                kontrol(js.Contains("\"cerceve\": { \"kalinlik\": 2, \"radius\": 14, \"kose\": true, \"parlama\": true }") && js.Contains("\"pencere\": \"#00A8FF\""), "Pencere çerçevesi ayarları");
                 kontrol(js.Contains("\"kj\": \"#3B0A2A\"") && js.Contains("\"isimYaziTipi\": \"Montserrat\"") && js.Contains("\"isimBoyutu\": 120"), "Renkler / yazı tipi / boyut");
                 a.Sayi = 9; a.Duzen = "3,3,3"; a.Oran = 1;
                 js = Cikti.AyarlarJs(a, null);
@@ -1070,6 +1086,10 @@ namespace Technoscope
                 a.K[0].Ad = "DEĞİŞTİ";
                 Cikti.Yaz(a);
                 kontrol(File.ReadAllText(Path.Combine(tmp, Cikti.AyarAdi), Encoding.UTF8).Contains("DEĞİŞTİ") && !File.Exists(Path.Combine(tmp, Cikti.AyarAdi + ".yaziliyor")), "Üzerine güvenli yazma");
+                File.WriteAllText(Path.Combine(tmp, Cikti.EskiSablonAdi), "eski ad", Encoding.UTF8);
+                kontrol(Cikti.Eski(tmp), "Eski adlı şablon da kontrol edilir");
+                Cikti.SablonKur(tmp);
+                kontrol(!Cikti.Eski(tmp) && File.ReadAllText(Path.Combine(tmp, Cikti.EskiSablonAdi), Encoding.UTF8) == Cikti.Sablon(), "Eski adlı şablon da güncellenir");
                 File.WriteAllText(Path.Combine(tmp, Cikti.SablonAdi), "eski", Encoding.UTF8);
                 kontrol(Cikti.Eski(tmp), "Eski şablon fark edilir");
                 kontrol(Cikti.Url(tmp).StartsWith("file:///") && Cikti.Url(tmp).EndsWith(Cikti.SablonAdi), "vMix adresi");
@@ -1104,19 +1124,20 @@ namespace Technoscope
 
                 a.Liste.Add(new Konuk { Ad = "AYŞE DEMİR", Unvan = "Ses Mühendisi" });
                 a.Liste.Add(new Konuk { Ad = "A|B", Unvan = "x|y" });
-                a.Otomatik = true; a.Baslik = "çok\nsatır"; a.Kamera[2] = "4096x2160"; a.Sayi = 5; a.Duzen = "2,3"; a.Oran = 1; a.K[8].Ad = "DOKUZ";
+                a.Otomatik = true; a.Baslik = "çok\nsatır"; a.Kamera[2] = "4096x2160"; a.CerceveKalinlik = 6; a.CerceveRadius = 0; a.KoseVurgu = false; a.Renk[9] = "#FF0000"; a.Sayi = 5; a.Duzen = "2,3"; a.Oran = 1; a.K[8].Ad = "DOKUZ";
                 string ayarDosya = Path.Combine(tmp, "ayar.txt");
                 Depo.Kaydet(ayarDosya, a);
                 var b = Depo.Yukle(ayarDosya);
                 kontrol(b.K[0].Ad == "DEĞİŞTİ" && b.K[0].Unvan == "Ses \"Mühendisi\"" && !b.K[1].Goster && b.K[8].Ad == "DOKUZ" && b.KayanSure == 40, "Ayar kaydet / yükle: konuklar");
                 kontrol(b.Sayi == 5 && b.Duzen == "2,3" && b.Oran == 1, "Ayar kaydet / yükle: yerleşim");
-                kontrol(b.Renk[3] == "#3B0A2A" && b.IsimFont == "Montserrat" && b.IsimBoyutu == 120 && b.Kamera[2] == "4096x2160" && b.Kamera[0] == "1920x1080", "Ayar kaydet / yükle: görünüm ve kameralar");
+                kontrol(b.Renk[3] == "#3B0A2A" && b.IsimFont == "Montserrat" && b.IsimBoyutu == 120 && b.Kamera[2] == "4096x2160" && b.Kamera[0] == "1920x1080"
+                    && b.CerceveKalinlik == 6 && b.CerceveRadius == 0 && !b.KoseVurgu && b.Parlama && b.Renk[9] == "#FF0000", "Ayar kaydet / yükle: görünüm, çerçeve ve kameralar");
                 kontrol(b.Liste.Count == 2 && b.Liste[0].Ad == "AYŞE DEMİR" && b.Liste[1].Ad == "A/B" && b.Liste[1].Unvan == "x|y", "Ayar kaydet / yükle: konuk listesi");
                 kontrol(b.Otomatik && b.Logo == 2 && b.OzelSekil == 1 && b.Cozunurluk == 1 && b.Baslik == "çok satır" && b.Klasor == tmp, "Ayar kaydet / yükle: diğerleri");
                 // v1.0 ayar dosyası (3 konuk, renk / yerleşim yok) sorunsuz açılır
                 File.WriteAllLines(ayarDosya, new[] { "N|k0ad|ESKİ", "N|k2unvan|Unvan", "N|yerGoster|0" }, Encoding.UTF8);
                 b = Depo.Yukle(ayarDosya);
-                kontrol(b.K[0].Ad == "ESKİ" && b.K[2].Unvan == "Unvan" && b.Sayi == 3 && b.Duzen == "3" && !b.YerGoster && b.Renk[0] == "#00F0FF", "v1.0 ayarları okunur");
+                kontrol(b.K[0].Ad == "ESKİ" && b.K[2].Unvan == "Unvan" && b.Sayi == 3 && b.Duzen == "3" && !b.YerGoster && b.Renk[0] == "#00F0FF" && b.Renk[9] == "#00A8FF" && b.CerceveKalinlik == 2, "v1.0 ayarları okunur");
 
                 foreach (var kod in Dil.Kodlar)
                 {
@@ -1198,8 +1219,8 @@ namespace Technoscope
         readonly TextBox[] txtRenk = new TextBox[Ayar.RenkAnahtar.Length];
         readonly Button[] btnRenk = new Button[Ayar.RenkAnahtar.Length];
         TextBox txtEtiket, txtBaslik, txtKayan, txtUst, txtCanli, txtYer, txtKlasor, txtUrl;
-        NumericUpDown nudSure, nudSayi, nudBoyut;
-        CheckBox chkUst, chkCanli, chkSaat, chkYer, chkOto;
+        NumericUpDown nudSure, nudSayi, nudBoyut, nudKalinlik, nudRadius;
+        CheckBox chkUst, chkCanli, chkSaat, chkYer, chkOto, chkKose, chkParlama;
         ComboBox cmbDuzen, cmbOran, cmbLogo, cmbSekil, cmbCoz, cmbIsimFont, cmbUnvanFont;
         Button btnLogoSec, btnGonder;
         Label lblLogo, lblDurum, lblAltDurum;
@@ -1316,6 +1337,10 @@ namespace Technoscope
             foreach (var c in chkGoster.Concat(new[] { chkUst, chkCanli, chkSaat, chkYer })) c.CheckedChanged += degis;
             nudSure.ValueChanged += degis;
             nudBoyut.ValueChanged += degis;
+            nudKalinlik.ValueChanged += (o, e) => { onizleme.Invalidate(); Degisti(); };
+            nudRadius.ValueChanged += degis;
+            chkKose.CheckedChanged += degis;
+            chkParlama.CheckedChanged += degis;
             cmbIsimFont.TextChanged += degis;
             cmbUnvanFont.TextChanged += degis;
             txtYer.TextChanged += (o, e) => { if (!yukleniyor && txtYer.Text.Trim() != "" && !chkYer.Checked) chkYer.Checked = true; };
@@ -1452,7 +1477,7 @@ namespace Technoscope
                 g.FillRectangle(zemin, onizleme.ClientRectangle);
             int sayi = (int)nudSayi.Value;
             var p = Yerlesim.Hesapla(Yerlesim.Gecerli(A.Duzen, sayi), cmbOran.SelectedIndex < 0 ? 0 : cmbOran.SelectedIndex);
-            using (var cer = new Pen(renk(1), 1.2f))
+            using (var cer = new Pen(renk(9), Math.Max(1f, (float)nudKalinlik.Value * k * 2)))
             using (var kj = new SolidBrush(renk(3)))
             using (var serit = new SolidBrush(renk(4)))
                 foreach (var w in p)
@@ -1626,13 +1651,14 @@ namespace Technoscope
                 Dil.T("İsim yazısı", "Name text", "Namensschrift"),
                 Dil.T("Unvan yazısı", "Title text", "Funktionsschrift"),
                 Dil.T("Kayan yazı", "Ticker text", "Laufschrift"),
-                Dil.T("CANLI noktası", "LIVE dot", "LIVE-Punkt")
+                Dil.T("CANLI noktası", "LIVE dot", "LIVE-Punkt"),
+                Dil.T("Pencere çerçevesi", "Window frame", "Fensterrahmen")
             };
             p.Controls.Add(new Label { Text = Dil.T("Renkler", "Colours", "Farben"), Location = new Point(12, 12), AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f) });
             p.Controls.Add(Gri(Dil.T("Renk kodu yazın (örn. #00A8FF) ya da kutuya tıklayıp seçin", "Type a colour code (e.g. #00A8FF) or click the box to pick", "Farbcode eingeben (z. B. #00A8FF) oder Feld anklicken"), 12, 36));
             for (int i = 0; i < adlar.Length; i++)
             {
-                int k = i, y = 62 + i * 36;
+                int k = i, y = 58 + i * 33;
                 p.Controls.Add(new Label { Text = adlar[i], Location = new Point(12, y + 4), Size = new Size(196, 22) });
                 btnRenk[i] = new Button { Location = new Point(212, y), Size = new Size(34, 27), FlatStyle = FlatStyle.Flat, Tag = "sabit", Cursor = Cursors.Hand, TabStop = false };
                 btnRenk[i].FlatAppearance.BorderColor = Color.FromArgb(120, 130, 145);
@@ -1642,7 +1668,7 @@ namespace Technoscope
                 txtRenk[i].Leave += (o, e) => { txtRenk[k].Text = Cikti.Hex(txtRenk[k].Text, A.Renk[k]); };
                 p.Controls.Add(btnRenk[i]); p.Controls.Add(txtRenk[i]);
             }
-            var btnVars = new Button { Text = Dil.T("Varsayılan renkler", "Default colours", "Standardfarben"), Location = new Point(12, 62 + 9 * 36 + 4), Size = new Size(160, 30), FlatStyle = FlatStyle.System };
+            var btnVars = new Button { Text = Dil.T("Varsayılan renkler", "Default colours", "Standardfarben"), Location = new Point(12, 58 + 10 * 33 + 2), Size = new Size(160, 30), FlatStyle = FlatStyle.System };
             btnVars.Click += (o, e) => { for (int i = 0; i < txtRenk.Length; i++) txtRenk[i].Text = Ayar.RenkVarsayilan[i]; };
             p.Controls.Add(btnVars);
 
@@ -1658,12 +1684,24 @@ namespace Technoscope
             p.Controls.Add(Gri("%", x + 220, 138));
             p.Controls.Add(new Label
             {
-                Location = new Point(x, 180), Size = new Size(510, 96), ForeColor = Color.FromArgb(60, 70, 85),
+                Location = new Point(x, 168), Size = new Size(510, 96), ForeColor = Color.FromArgb(60, 70, 85),
                 Text = Dil.T("Listedeki yazı tipleri internetten yüklenir (Google Fonts) ve Türkçe karakterleri destekler.\r\n\r\nBilgisayarınızda kurulu bir yazı tipinin adını da yazabilirsiniz (örn. Segoe UI, Arial, Bahnschrift). O zaman internet gerekmez; vMix'in çalıştığı bilgisayarda kurulu olmalı.",
                              "Fonts in the list are loaded from the internet (Google Fonts) and support Turkish and German characters.\r\n\r\nYou can also type the name of a font installed on your computer (e.g. Segoe UI, Arial, Bahnschrift). No internet needed then; it must be installed on the vMix computer.",
                              "Die Schriften in der Liste werden aus dem Internet geladen (Google Fonts) und unterstützen Umlaute und türkische Zeichen.\r\n\r\nSie können auch den Namen einer installierten Schrift eingeben (z. B. Segoe UI, Arial, Bahnschrift). Dann ist kein Internet nötig; sie muss auf dem vMix-Rechner installiert sein.")
             });
             p.Controls.AddRange(new Control[] { cmbIsimFont, cmbUnvanFont, nudBoyut });
+
+            p.Controls.Add(new Label { Text = Dil.T("Pencere çerçevesi", "Window frame", "Fensterrahmen"), Location = new Point(x, 278), AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f) });
+            p.Controls.Add(new Label { Text = Dil.T("Kalınlık", "Thickness", "Stärke"), Location = new Point(x, 314), AutoSize = true });
+            nudKalinlik = new NumericUpDown { Location = new Point(x + 150, 310), Size = new Size(64, 26), Minimum = 0, Maximum = 20, Value = 2 };
+            p.Controls.Add(Gri("px  (0 = " + Dil.T("çerçeve yok", "no frame", "kein Rahmen") + ")", x + 220, 314));
+            p.Controls.Add(new Label { Text = Dil.T("Köşe yuvarlaklığı", "Corner radius", "Eckenradius"), Location = new Point(x, 350), AutoSize = true });
+            nudRadius = new NumericUpDown { Location = new Point(x + 150, 346), Size = new Size(64, 26), Minimum = 0, Maximum = 80, Value = 14 };
+            p.Controls.Add(Gri("px  (0 = " + Dil.T("köşeli", "square", "eckig") + ")", x + 220, 350));
+            chkKose = new CheckBox { Text = Dil.T("Köşe vurguları", "Corner accents", "Eckakzente"), Location = new Point(x, 384), AutoSize = true };
+            chkParlama = new CheckBox { Text = Dil.T("Parlama", "Glow", "Leuchten"), Location = new Point(x + 150, 384), AutoSize = true };
+            p.Controls.Add(Gri(Dil.T("Renk: soldaki \"Pencere çerçevesi\". Değerler 1080p ölçeğinde; 4K'da iki katı çizilir.", "Colour: \"Window frame\" on the left. Values in 1080p scale; drawn twice as large in 4K.", "Farbe: \"Fensterrahmen\" links. Werte im 1080p-Maßstab; in 4K doppelt so groß."), x, 410));
+            p.Controls.AddRange(new Control[] { nudKalinlik, nudRadius, chkKose, chkParlama });
         }
 
         void RenkYazildi(int i)
@@ -1743,6 +1781,7 @@ namespace Technoscope
             chkSaat.Checked = A.SaatGoster; txtYer.Text = A.Yer; chkYer.Checked = A.YerGoster;
             for (int i = 0; i < txtRenk.Length; i++) { txtRenk[i].Text = A.Renk[i]; btnRenk[i].BackColor = ColorTranslator.FromHtml(A.Renk[i]); }
             cmbIsimFont.Text = A.IsimFont; cmbUnvanFont.Text = A.UnvanFont; nudBoyut.Value = Math.Max(50, Math.Min(200, A.IsimBoyutu));
+            nudKalinlik.Value = A.CerceveKalinlik; nudRadius.Value = A.CerceveRadius; chkKose.Checked = A.KoseVurgu; chkParlama.Checked = A.Parlama;
             cmbLogo.SelectedIndex = A.Logo; cmbSekil.SelectedIndex = A.OzelSekil; cmbCoz.SelectedIndex = A.Cozunurluk;
             chkOto.Checked = A.Otomatik;
             ListeleriYenile();
@@ -1766,6 +1805,7 @@ namespace Technoscope
             A.SaatGoster = chkSaat.Checked; A.Yer = txtYer.Text.Trim(); A.YerGoster = chkYer.Checked;
             for (int i = 0; i < txtRenk.Length; i++) A.Renk[i] = Cikti.Hex(txtRenk[i].Text, A.Renk[i]);
             A.IsimFont = cmbIsimFont.Text.Trim(); A.UnvanFont = cmbUnvanFont.Text.Trim(); A.IsimBoyutu = (int)nudBoyut.Value;
+            A.CerceveKalinlik = (int)nudKalinlik.Value; A.CerceveRadius = (int)nudRadius.Value; A.KoseVurgu = chkKose.Checked; A.Parlama = chkParlama.Checked;
             A.Logo = Math.Max(0, cmbLogo.SelectedIndex); A.OzelSekil = Math.Max(0, cmbSekil.SelectedIndex); A.Cozunurluk = Math.Max(0, cmbCoz.SelectedIndex);
             A.Otomatik = chkOto.Checked;
         }

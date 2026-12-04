@@ -68,6 +68,8 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 - The darker shades of the bar and strap backgrounds are calculated automatically.
 - **Default colours** returns to the technoscope colours.
 
+**Window frame:** colour ("Window frame" in the colour list), thickness (0 = no frame) and corner radius (0 = square); corner accents and glow can be switched off. The frame is drawn inside the window, so camera positions don't change.
+
 **Fonts:** separate fonts for name and title; **Name size** makes names larger or smaller.
 
 - Fonts in the list are loaded from the internet (Google Fonts) and support Turkish and German characters.

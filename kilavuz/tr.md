@@ -68,6 +68,8 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 - Bant ve isim bandı arka planlarının koyu tonu program tarafından kendiliğinden hesaplanır.
 - **Varsayılan renkler** technoscope renklerine döner.
 
+**Pencere çerçevesi:** rengi (renk listesinde "Pencere çerçevesi"), kalınlığı (0 = çerçeve yok) ve köşe yuvarlaklığı (0 = köşeli) ayarlanır; köşe vurguları ve parlama açılıp kapatılır. Çerçeve pencerenin içine çizilir, kameraların yeri değişmez.
+
 **Yazı tipleri:** isim ve unvan için ayrı yazı tipi seçilir; **İsim boyutu** ile isim büyütülüp küçültülür.
 
 - Listedeki yazı tipleri internetten (Google Fonts) yüklenir ve Türkçe karakterleri destekler.
