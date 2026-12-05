@@ -55,6 +55,11 @@
   button.kucuk { min-height: 38px; padding: 6px 12px; font-size: 14px; border-radius: 10px; flex-direction: row; background: #2a4a7a; }
   button.kucuk.yesil { background: #1f9d55; }
   button.kucuk.gri { background: #3c4a5e; }
+  button.kucuk.kirmizi { background: #c83c3c; }
+  .ytSatir { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .ytSatir input[type=text] { flex: 1 1 200px; min-width: 0; }
+  .ytSatir .sayi { min-width: 28px; text-align: center; font-weight: 600; font-size: 16px; }
+  .ytSatir .etiket { font-size: 14px; color: #c8d6e8; margin-left: auto; }
   .bos { font-size: 13px; color: #7f8fa6; padding: 4px 0 8px; }
   footer { padding: 24px 16px; font-size: 12px; color: #7f8fa6; }
   footer a { color: #4fc3ff; }
@@ -74,7 +79,9 @@
     <div class="izgara" id="hazir"></div>
     <h2 data-t="ytBaslik"></h2>
     <div class="yt">
+      <div class="ytSatir"><input type="text" id="ytAdres" autocomplete="off" spellcheck="false"><button class="kucuk" id="ytBaslat"></button></div>
       <div class="ytDurum" id="ytDurum"></div>
+      <div class="ytSatir"><button class="kucuk" id="ytGoster"></button><span class="etiket" data-t="enFazla"></span><button class="kucuk gri" id="ytAz">−</button><span class="sayi" id="ytSayi"></span><button class="kucuk gri" id="ytCok">+</button></div>
       <div class="altBaslik"><span data-t="kayandakiler"></span> <b id="kayanSayi"></b><button class="kucuk gri" id="hepsiniCikar"></button></div>
       <div id="kayandaki"></div>
       <div class="altBaslik"><span data-t="gelenYorumlar"></span></div>
@@ -248,14 +255,46 @@ function yorumKarti(y, tuslar) {
   var tt = document.createElement("div"); tt.className = "tuslar"; tuslar.forEach(function (b) { tt.appendChild(b); }); d.appendChild(tt);
   return d;
 }
+var ytAdresDegisti = false, ytSon = null;
+document.getElementById("ytAdres").placeholder = T.ytAdres;
+document.getElementById("ytAdres").addEventListener("input", function () { ytAdresDegisti = true; });
+document.getElementById("ytBaslat").onclick = function () {
+  var b = this;
+  if (ytSon && ytSon.calisiyor) { yorumKomut("yorum/durdur", b); return; }
+  var a = document.getElementById("ytAdres").value.trim();
+  b.classList.add("bekle"); mesgul = true;
+  fetch("/yorum/baslat" + (a ? "?adres=" + encodeURIComponent(a) : ""), { cache: "no-store" }).then(function (r) { return r.text(); }).catch(function () { return ""; })
+    .then(function (c) { mesgul = false; ytAdresDegisti = false; if (c && c !== "OK") alert(c); yorumOku(true); });
+};
+document.getElementById("ytGoster").onclick = function () { yorumKomut("yorumlar/degistir", this); };
+document.getElementById("ytAz").onclick = function () { if (ytSon && ytSon.enFazla > 1) yorumKomut("yorum/sayi?n=" + (ytSon.enFazla - 1), this); };
+document.getElementById("ytCok").onclick = function () { if (ytSon && ytSon.enFazla < 20) yorumKomut("yorum/sayi?n=" + (ytSon.enFazla + 1), this); };
+function yorumDuzenle(y, i, b) {
+  var m = prompt(T.yorumMetni, y.metin);
+  if (m === null || !m.trim() || m === y.metin) return;
+  yorumKomut("yorum/duzenle?" + new URLSearchParams({ no: String(i + 1), metin: m.trim() }).toString(), b);
+}
 function yorumCiz(d) {
-  document.getElementById("ytDurum").textContent = d.calisiyor ? (d.durum || "") : T.ytKapali;
+  ytSon = d;
+  var yb = document.getElementById("ytBaslat"), ya = document.getElementById("ytAdres");
+  yb.textContent = d.calisiyor ? T.ytDurdur : T.ytBaslat;
+  yb.className = "kucuk" + (d.calisiyor ? " kirmizi" : "");
+  if (!ytAdresDegisti && document.activeElement !== ya) ya.value = d.adres || "";
+  ya.disabled = !!d.calisiyor;
+  var yg = document.getElementById("ytGoster");
+  yg.textContent = (d.goster ? "✓ " : "") + T.kayandaGoster;
+  yg.className = "kucuk" + (d.goster ? " yesil" : " gri");
+  document.getElementById("ytSayi").textContent = d.enFazla;
+  document.getElementById("ytDurum").textContent = d.calisiyor ? (d.durum || "") : (d.anahtar ? T.ytKapali : T.ytAnahtarYok);
   var k = document.getElementById("kayandaki"), g = document.getElementById("gelen");
   k.innerHTML = ""; g.innerHTML = "";
   document.getElementById("kayanSayi").textContent = d.onayli.length ? "(" + d.onayli.length + ")" : "";
   document.getElementById("hepsiniCikar").style.display = d.onayli.length ? "" : "none";
   if (!d.onayli.length) { var b1 = document.createElement("div"); b1.className = "bos"; b1.textContent = T.kayanBos; k.appendChild(b1); }
-  d.onayli.forEach(function (y, i) { k.appendChild(yorumKarti(y, [kucuk("gri", T.cikar, "yorum/cikar?no=" + (i + 1))])); });
+  d.onayli.forEach(function (y, i) {
+    var db = kucuk("", T.duzenle, null); db.onclick = function () { yorumDuzenle(y, i, db); };
+    k.appendChild(yorumKarti(y, [db, kucuk("gri", T.cikar, "yorum/cikar?no=" + (i + 1))]));
+  });
   if (!d.gelen.length) { var b2 = document.createElement("div"); b2.className = "bos"; b2.textContent = T.yorumYok; g.appendChild(b2); }
   d.gelen.forEach(function (y) {
     var id = "?id=" + encodeURIComponent(y.id);

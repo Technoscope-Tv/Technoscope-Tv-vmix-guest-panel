@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.28.0.0")]
+[assembly: AssemblyVersion("1.29.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -180,6 +180,19 @@ namespace Technoscope
             };
             lv.DrawItem += (o, e) => e.DrawDefault = true;
             lv.DrawSubItem += (o, e) => e.DrawDefault = true;
+            // Son sütun listenin sonuna kadar uzar: başlığın sağında boyanmamış beyaz kutu kalmaz
+            EventHandler doldur = (o, e) =>
+            {
+                if (lv.Columns.Count == 0 || lv.View != View.Details) return;
+                int dolu = 0;
+                for (int i = 0; i < lv.Columns.Count - 1; i++) dolu += lv.Columns[i].Width;
+                int w = lv.ClientSize.Width - dolu;
+                var son = lv.Columns[lv.Columns.Count - 1];
+                if (w > 40 && son.Width != w) son.Width = w;
+            };
+            lv.ClientSizeChanged += doldur;
+            lv.HandleCreated += doldur;
+            if (lv.IsHandleCreated) doldur(lv, EventArgs.Empty);
         }
     }
 
@@ -2068,6 +2081,7 @@ namespace Technoscope
                 kontrol(dj.Contains("\"konuklar\":[{\"ad\":\"Ayşe \\\"D\\\"\",\"unvan\":\"\",\"goster\":true},{\"ad\":\"\",\"unvan\":\"\",\"goster\":false}]") && dj.Contains("\"kart\":true") && dj.Contains("\"hazirlar\":[\"Pazar\"]") && dj.Contains("\"onayliYorum\":3"), "Kontrol paneli durum bilgisi");
                 kontrol(panel.StartsWith("<!doctype html>") && panel.Contains("fetch(\"/durum\"") && panel.Contains("\"isimlik/hepsi/gizle\"") && !panel.Contains("/degistir\")); });") && panel.Contains("button.acik { background: #d62d3a; }") && !panel.Contains("/*T*/{}") && panel.Contains("\"kartGoster\":"), "Kontrol paneli sayfası");
                 kontrol(dj.Contains("\"ustGoster\":true") && dj.Contains("\"yerGoster\":true") && dj.Contains("\"saat\":true") && dj.Contains("\"kartSure\":15") && !panel.Contains("konukForm") && panel.Contains("id=\"kartYt\"") && panel.Contains("fetch(\"/yorumlar\"") && panel.Contains("\"yorum/ekle\" + id"), "Kontrol paneli: üst etiket, yer, saat, kart ayarları");
+                kontrol(panel.Contains("id=\"ytBaslat\"") && panel.Contains("yorum/sayi?n=") && panel.Contains("yorum/duzenle?") && panel.Contains("id=\"ytGoster\""), "Kontrol paneli: yorum alma, kayan yazıda göster, en fazla, düzenle");
                 kontrol(dj.Contains("\"baslik\":\"\"") && dj.Contains("\"kayanSure\":28") && dj.Contains("\"kayanGoster\":true") && dj.Contains("\"kayan\":true"), "Kontrol paneli yazı alanları");
 
                 // ---- Companion tuş renkleri: durum değişkenlere gider ----
@@ -3046,6 +3060,31 @@ namespace Technoscope
                 string id, no; int sira;
                 q.TryGetValue("id", out id); id = id ?? "";
                 if (p[1] == "temizle") { OnayliKaldir(true); return "OK"; }
+                if (p[1] == "baslat" || p[1] == "durdur")
+                {
+                    string adres;
+                    if (p[1] == "baslat" && q.TryGetValue("adres", out adres) && adres.Trim() != "") txtYtAdres.Text = adres.Trim();
+                    if (p[1] == "baslat" && YouTube.VideoId(txtYtAdres.Text.Trim()) == null) return Dil.T("yayın bağlantısı yok", "no stream link", "kein Stream-Link");
+                    if (YorumIzleyici.Calisiyor != (p[1] == "baslat")) btnYtBaslat.PerformClick();
+                    return "OK";
+                }
+                if (p[1] == "sayi")
+                {
+                    int sy;
+                    if (!q.TryGetValue("n", out no) || !int.TryParse(no, out sy)) return "sayı yok";
+                    nudYorumSayisi.Value = Math.Max(nudYorumSayisi.Minimum, Math.Min(nudYorumSayisi.Maximum, sy));
+                    return "OK";
+                }
+                if (p[1] == "duzenle")
+                {
+                    string metin, ad;
+                    if (!q.TryGetValue("no", out no) || !int.TryParse(no, out sira) || sira < 1 || sira > A.Yorumlar.Count) return "yorum yok";
+                    if (!q.TryGetValue("metin", out metin) || metin.Trim() == "") return "metin yok";
+                    A.Yorumlar[sira - 1].Metin = metin.Replace("\r", " ").Replace("\n", " ").Trim();
+                    if (q.TryGetValue("ad", out ad)) A.Yorumlar[sira - 1].Ad = ad.Replace("\r", " ").Replace("\n", " ").Trim();
+                    OnayliYenile(); YorumlariYenile(); Gonder();
+                    return "OK";
+                }
                 if (p[1] == "cikar")
                 {
                     int i = id != "" ? A.Yorumlar.FindIndex(x => x.Id == id) : -1;
@@ -3129,6 +3168,8 @@ namespace Technoscope
             var onayli = new HashSet<string>(A.Yorumlar.Select(x => x.Id).Where(x => x != ""));
             var l = YorumIzleyici.Liste().Where(y => !YorumIzleyici.Gizli.Contains(y.Id)).Reverse().Take(40).ToList();
             var sb = new StringBuilder("{\"calisiyor\":").Append(YorumIzleyici.Calisiyor ? "true" : "false")
+                .Append(",\"adres\":").Append(Cikti.Js(A.YtAdres)).Append(",\"anahtar\":").Append(A.YtAnahtar != "" ? "true" : "false")
+                .Append(",\"goster\":").Append(A.YorumGoster ? "true" : "false").Append(",\"enFazla\":").Append(A.YorumSayisi)
                 .Append(",\"durum\":").Append(Cikti.Js(YorumIzleyici.Durum)).Append(",\"gelen\":[");
             for (int i = 0; i < l.Count; i++)
                 sb.Append(i > 0 ? "," : "").Append("{\"id\":").Append(Cikti.Js(l[i].Id)).Append(",\"saat\":").Append(Cikti.Js(l[i].Zaman.ToString("HH:mm")))
@@ -3207,7 +3248,7 @@ namespace Technoscope
                 new[] { "not", "Kırmızı = ekranda, yeşil = kapalı. Dokununca değişir. Yazılar \"Yayına gönder\" ile gider.", "Red = on air, green = off. Tap to toggle. Texts go with \"Send\".", "Rot = auf Sendung, grün = aus. Antippen schaltet um. Texte gehen mit \"Senden\"." },
                 new[] { "komutlar", "Komut adresleri", "Command addresses", "Befehlsadressen" },
                 new[] { "ytBaslik", "YouTube yorumları", "YouTube comments", "YouTube-Kommentare" },
-                new[] { "ytKapali", "Yorum alma kapalı. Programda \"YouTube yorumları\" sekmesinden başlatın.", "Comment fetching is off. Start it in the program's \"YouTube comments\" tab.", "Kommentarabruf ist aus. Im Programm im Reiter \"YouTube-Kommentare\" starten." },
+                new[] { "ytKapali", "Yorum alma kapalı. Yayın bağlantısını yapıştırıp \"Yorumları al\"a basın.", "Comment fetching is off. Paste the stream link and press \"Get comments\".", "Kommentarabruf ist aus. Stream-Link einfügen und \"Kommentare holen\" drücken." },
                 new[] { "kayandakiler", "Kayan yazıdakiler", "In the ticker", "In der Laufschrift" },
                 new[] { "gelenYorumlar", "Gelen yorumlar", "Incoming comments", "Eingehende Kommentare" },
                 new[] { "kayanaEkle", "+ Kayan yazı", "+ Ticker", "+ Laufschrift" },
@@ -3218,6 +3259,14 @@ namespace Technoscope
                 new[] { "hepsiniCikar", "Hepsini çıkar", "Remove all", "Alle entfernen" },
                 new[] { "yorumYok", "Henüz yorum yok.", "No comments yet.", "Noch keine Kommentare." },
                 new[] { "kayanBos", "Kayan yazıda yorum yok.", "No comments in the ticker.", "Keine Kommentare in der Laufschrift." },
+                new[] { "ytAdres", "Yayın bağlantısı", "Stream link", "Stream-Link" },
+                new[] { "ytBaslat", "▶ Yorumları al", "▶ Get comments", "▶ Kommentare holen" },
+                new[] { "ytDurdur", "■ Durdur", "■ Stop", "■ Stoppen" },
+                new[] { "ytAnahtarYok", "API anahtarı programda girilmeli.", "The API key must be entered in the program.", "Der API-Schlüssel muss im Programm eingegeben werden." },
+                new[] { "kayandaGoster", "Kayan yazıda göster", "Show in ticker", "In Laufschrift zeigen" },
+                new[] { "enFazla", "En fazla", "At most", "Höchstens" },
+                new[] { "duzenle", "Düzenle", "Edit", "Bearbeiten" },
+                new[] { "yorumMetni", "Yorum:", "Comment:", "Kommentar:" },
             };
             var sb = new StringBuilder("{");
             for (int i = 0; i < t.Count; i++) sb.Append(i > 0 ? "," : "").Append(Cikti.Js(t[i][0])).Append(":").Append(Cikti.Js(Dil.T(t[i][1], t[i][2], t[i][3])));
