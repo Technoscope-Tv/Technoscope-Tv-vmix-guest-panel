@@ -129,6 +129,10 @@
     </div>
   </div>
 </div>
+<div id="vmixBolum" style="display:none">
+  <h2 data-t="vmixKisayol"></h2>
+  <iframe id="vmixWeb" title="vMix" style="display:block; width:calc(100% - 32px); height:640px; margin:0 16px; border:1px solid #2a3442; border-radius:10px; background:#fff;"></iframe>
+</div>
 <footer><span data-t="not"></span> · <a href="/komutlar" data-t="komutlar"></a></footer>
 
 <script>
@@ -226,6 +230,11 @@ function ciz(d) {
   d.hazirlar.forEach(function (x, i) { h.appendChild(dugme("notr", x, String(i + 1), "hazir/" + (i + 1), "“" + x + "” " + T.yuklensin)); });
   document.getElementById("hazirBaslik").style.display = d.hazirlar.length ? "" : "none";
   doldur(d);
+  // vMix'in kendi web kontrolü (Shortcuts düğmesiyle kısayollar); adres programdaki vMix kutusundan, 127.0.0.1 ise bu sayfanın bilgisayarı
+  var vw = d.vmixWeb ? d.vmixWeb.replace(/\/\/(127\.0\.0\.1|localhost)(?=[:\/])/i, "//" + location.hostname) : "";
+  var fr = document.getElementById("vmixWeb");
+  if (fr.getAttribute("data-src") !== vw) { fr.setAttribute("data-src", vw); fr.src = vw || "about:blank"; }
+  document.getElementById("vmixBolum").style.display = vw ? "" : "none";
 }
 function oku(zorla) {
   if (mesgul && !zorla) return;

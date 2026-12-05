@@ -2295,7 +2295,7 @@ namespace Technoscope
                 // ---- Kontrol paneli ----
                 var pa = new Ayar { Sayi = 2 }; pa.K[0].Ad = "Ayşe \"D\""; pa.K[1].Goster = false; pa.Hazirlar.Add(new Hazir { Ad = "Pazar" });
                 string dj = AnaForm.DurumJson(pa, true, 3), panel = AnaForm.KontrolPaneli();
-                kontrol(dj.Contains("\"gecis\":0") && AnaForm.DurumJson(pa, true, 3, 2).Contains("\"gecis\":2") && panel.Contains("\"duzen/normal\"") && panel.Contains("\"duzen/video\"") && panel.Contains("\"normalDon\""), "Kontrol paneli: normal ↔ video düzeni düğmesi");
+                kontrol(dj.Contains("\"gecis\":0") && AnaForm.DurumJson(pa, true, 3, 2).Contains("\"gecis\":2") && panel.Contains("\"duzen/normal\"") && panel.Contains("\"duzen/video\"") && panel.Contains("\"normalDon\"") && dj.Contains("\"vmixWeb\":\"http://127.0.0.1:8088/\"") && panel.Contains("id=\"vmixWeb\""), "Kontrol paneli: normal ↔ video düzeni düğmesi, vMix kısayolları");
                 kontrol(dj.Contains("\"konuklar\":[{\"ad\":\"Ayşe \\\"D\\\"\",\"unvan\":\"\",\"goster\":true},{\"ad\":\"\",\"unvan\":\"\",\"goster\":false}]") && dj.Contains("\"kart\":true") && dj.Contains("\"hazirlar\":[\"Pazar\"]") && dj.Contains("\"onayliYorum\":3"), "Kontrol paneli durum bilgisi");
                 kontrol(panel.StartsWith("<!doctype html>") && panel.Contains("fetch(\"/durum\"") && panel.Contains("\"isimlik/hepsi/gizle\"") && !panel.Contains("/degistir\")); });") && panel.Contains("button.acik { background: #d62d3a; }") && !panel.Contains("/*T*/{}") && panel.Contains("\"kartGoster\":"), "Kontrol paneli sayfası");
                 kontrol(dj.Contains("\"ustGoster\":true") && dj.Contains("\"yerGoster\":true") && dj.Contains("\"saat\":true") && dj.Contains("\"kartSure\":15") && !panel.Contains("konukForm") && panel.Contains("id=\"kartYt\"") && panel.Contains("fetch(\"/yorumlar\"") && panel.Contains("\"yorum/ekle\" + id"), "Kontrol paneli: üst etiket, yer, saat, kart ayarları");
@@ -3433,7 +3433,9 @@ namespace Technoscope
         // Kontrol panelinin her saniye okuduğu durum (Companion'ın eski "durum" alanları da korunur)
         internal static string DurumJson(Ayar a, bool kartAcik, int yorumSayisi, int gecis = 0)
         {
-            var sb = new StringBuilder("{\"surum\":").Append(Cikti.Js(Cikti.SablonSurum)).Append(",\"gecis\":").Append(gecis).Append(",\"konukSayisi\":").Append(a.Sayi)
+            string vk = VmixApi.Kok(a.VmixAdres);
+            var sb = new StringBuilder("{\"surum\":").Append(Cikti.Js(Cikti.SablonSurum)).Append(",\"gecis\":").Append(gecis)
+                .Append(",\"vmixWeb\":").Append(Cikti.Js(vk.Substring(0, vk.Length - 4))).Append(",\"konukSayisi\":").Append(a.Sayi)
                 .Append(",\"canli\":").Append(a.CanliGoster ? "true" : "false").Append(",\"kayan\":").Append(a.KayanGoster ? "true" : "false")
                 .Append(",\"yorumlar\":").Append(a.YorumGoster ? "true" : "false").Append(",\"kart\":").Append(kartAcik ? "true" : "false")
                 .Append(",\"onayliYorum\":").Append(yorumSayisi)
@@ -3489,6 +3491,7 @@ namespace Technoscope
                 new[] { "hepsiGoster", "Hepsini göster", "Show all", "Alle zeigen" },
                 new[] { "hepsiGizle", "Hepsini gizle", "Hide all", "Alle ausblenden" },
                 new[] { "canli", "CANLI rozeti", "LIVE badge", "LIVE-Badge" },
+                new[] { "vmixKisayol", "vMix kısayolları", "vMix shortcuts", "vMix-Shortcuts" },
                 new[] { "videoGec", "Video düzenine geç ▶", "Switch to video layout ▶", "Zur Video-Anordnung ▶" },
                 new[] { "normalDon", "◀ Normal düzene dön", "◀ Back to normal layout", "◀ Zurück zur normalen Anordnung" },
                 new[] { "videoda", "Video düzeni yayında", "Video layout on air", "Video-Anordnung auf Sendung" },
