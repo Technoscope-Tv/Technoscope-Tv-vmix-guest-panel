@@ -134,6 +134,15 @@ Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir
 - **Ekranda kalma süresi** dolunca kart kendiliğinden kapanır (0 = siz **Kartı kaldır**'a basana kadar kalır). Kalan süre sekmede görünür.
 - Kart ekrandayken diğer değişiklikleri gönderseniz de süre sıfırlanmaz.
 
+## DSF · doğal ses fonda {#dsf}
+
+Video oynarken konukların küçük pencerelerde konuşması için ikinci bir grafik çıkışı. **DSF** sekmesinden düzeni seçin: **video üstte, konuklar altta**, **video solda, konuklar sağda** ya da **tam ekran video, konuklar köşede**. Video alanı ve konuk pencereleri 16:9, isimlikler pencerelerin altında. DSF 1–5 konuk içindir; konuk sayısı 5'ten fazlaysa ilk 5 konuk gösterilir.
+
+- vMix'te ayrı bir **Web Browser** girişi açın, URL olarak sekmedeki **vMix adresi (DSF)**'yi yapıştırın (normal adresin sonuna `&dsf` eklenmiş hâli). Width / Height normal girişle aynı.
+- Kameraları ve videoyu bu girişe katman olarak yerleştirin. Değerler **Pencere konumları (DSF)…** penceresinde; listenin sonunda video alanı da var. Normal düzenin değerleri aynı pencerenin **Normal** sekmesinde.
+- Normal düzen ve onun crop'ları değişmez. İkisi arasında vMix'te girişi değiştirerek geçersiniz.
+- İsimler, gündem, kayan yazı, saat, CANLI ve logo iki çıkışta ortaktır.
+
 ## Uzaktan kontrol: telefon, tablet, Stream Deck {#companion}
 
 **Kontrol paneli** sekmesinde en üstte **Kontrol panelini aç** düğmesi, altında port, komut adresleri ve Companion ayarları vardır. Değişiklikler kendiliğinden kaydedilir. Ağdaki diğer cihazlardan erişim her zaman açıktır.

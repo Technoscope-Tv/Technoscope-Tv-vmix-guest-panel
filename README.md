@@ -25,6 +25,7 @@ by **Kamil Özgen · Technoscope**
 - **Hazır yayın ayarları:** yayınları adla saklayıp tek tuşla yükleyin (Stream Deck: `hazir/1`). **Dışa / içe aktar:** ayarlar ve logo tek dosyada.
 - **İsimlik yeri:** pencerenin altında ya da çerçevenin içinde (otomatik: 5+ konukta içeride).
 - **Ağdan grafik:** **Ağ adresi…** ile grafiği ağdaki başka bir bilgisayarda, tablette ya da vMix'te açın (`http://192.168…:8090/grafik/`); dosya paylaşımı gerekmez. **Tarayıcıda aç** ile Chrome'da bakın.
+- **DSF (doğal ses fonda):** video oynarken konuklar küçük 16:9 pencerelerde; üç düzen, vMix için ayrı ikinci çıkış.
 - **Uzaktan kontrol paneli:** telefon, tablet ya da tarayıcıda büyük tuşlar; isimlik ekrandaysa kırmızı, kapalıysa yeşil, dokununca değişir. Gündem, kayan yazı, üst etiket, CANLI, yer, saat, soru kartı ve YouTube yorumları da panelden yönetilir. Stream Deck / Companion da desteklenir.
 - **Alt bant:** logo, gündem etiketi ve başlığı, kayan yazı (hızı ayarlanır), saat, tarih ve **yer bilgisi**.
 - **Üstte:** CANLI rozeti ve etiket; yazıları değiştirilebilir, ikisi de gizlenebilir.
@@ -58,6 +59,7 @@ A ready-made vMix graphic for live shows with 1 to 9 guests and a small Windows 
 - **Presets:** save shows by name and load them with one click (Stream Deck: `hazir/1`); **export / import** settings and logo in one file
 - **Name strap position:** below the window or inside the frame (automatic: inside with 5+ guests)
 - **Graphic over the network:** **Network address…** opens the graphic on another computer, tablet or vMix (`http://192.168…:8090/grafik/`), no file sharing; **Open in browser** to view it in Chrome
+- **DSF (natural sound under):** video with guests in small 16:9 windows; three layouts, a separate second output for vMix.
 - **Remote control panel:** big buttons on a phone, tablet or browser; red while a strap is on air, green when off, tap to toggle; topic, ticker, top label, LIVE, location, clock, question card and YouTube comments are controlled there too. Stream Deck / Companion supported too
 - **Bottom bar:** logo, topic label and topic, ticker (adjustable speed), clock, date and **location**
 - **Top:** LIVE badge and label, text editable, both can be hidden
@@ -79,6 +81,7 @@ Eine fertige vMix-Grafik für Live-Sendungen mit 1 bis 9 Gästen und ein kleines
 ### Funktionen
 - **1–9 Gäste:** Anzahl wählen, die transparenten Kamerarahmen ordnen sich selbst an; mehrere Anordnungen (z. B. 3 + 2); Rahmen füllen in einer Reihe (1–5 Gäste) den Bildschirm, in zwei Reihen 16:9
 - Namens- / Funktionsbauchbinde pro Gast, einzeln ein- und ausblendbar
+- **DSF (O-Ton unter):** Video mit Gästen in kleinen 16:9-Fenstern; drei Anordnungen, eigener zweiter Ausgang für vMix.
 - **Fensterpositionen** in Pixeln zum Platzieren der Kameras in vMix
 - **Farben und Schriften:** 9 einzelne Farben (Farbcode oder Auswahl), eigene Schriften für Name und Funktion, Namensgröße
 - **Gästeliste** für regelmäßige Gäste

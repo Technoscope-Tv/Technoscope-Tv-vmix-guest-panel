@@ -133,6 +133,15 @@ Zeigt eine Zuschauerfrage oder eigenen Text in der unteren Leiste: solange die K
 - **Nächster freigegebener Kommentar** zeigt nacheinander die Kommentare aus der Laufschrift.
 - Nach Ablauf der **Anzeigedauer** schließt sich die Karte selbst (0 = bis **Karte entfernen**). Die Restzeit steht im Reiter.
 
+## DSF · O-Ton unter {#dsf}
+
+Ein zweiter Grafikausgang, damit Gäste in kleinen Fenstern sprechen, während ein Video läuft. Anordnung im Reiter **DSF** wählen: **Video oben, Gäste unten**, **Video links, Gäste rechts** oder **Vollbild-Video, Gäste in der Ecke**. Videofläche und Gastfenster sind 16:9, Bauchbinden unter den Fenstern. DSF ist für 1–5 Gäste; bei mehr werden die ersten 5 gezeigt.
+
+- In vMix einen eigenen **Web Browser**-Eingang mit der **vMix-Adresse (DSF)** aus dem Reiter anlegen (normale Adresse mit `&dsf`). Width / Height wie beim normalen Eingang.
+- Kameras und Video als Ebenen auf diesen Eingang legen. Die Werte stehen in **Fensterpositionen (DSF)…**; die Videofläche steht am Ende der Liste. Die Werte der normalen Anordnung im Reiter **Normal** desselben Fensters.
+- Die normale Anordnung und ihre Crops ändern sich nicht. Umgeschaltet wird in vMix über den Eingang.
+- Namen, Thema, Laufschrift, Uhr, LIVE und Logo sind in beiden Ausgängen gleich.
+
 ## Fernsteuerung: Handy, Tablet, Stream Deck {#companion}
 
 Im Reiter **Steuerpanel** steht oben **Steuerpanel öffnen**, darunter Port, Befehlsadressen und Companion. Änderungen werden automatisch gespeichert. Der Zugriff von anderen Geräten im Netzwerk ist immer an.

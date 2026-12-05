@@ -659,15 +659,27 @@
     return s;
   }
 
+  // DSF çıkışı (…?vmix&dsf): video alanı + en fazla 5 konuk, ayarlar.js → dsf
+  var DSF = /[?&]dsf\b/i.test(location.search);
+  var videoCerceve = null;
   function yerlestir(cfg) {
-    var p = cfg.pencereler && cfg.pencereler.length ? cfg.pencereler : VARSAYILAN.pencereler;
+    var dsf = DSF && cfg.dsf && cfg.dsf.pencereler && cfg.dsf.pencereler.length ? cfg.dsf : null;
+    var p = dsf ? dsf.pencereler : cfg.pencereler && cfg.pencereler.length ? cfg.pencereler : VARSAYILAN.pencereler;
     var c0 = cfg.cerceve || VARSAYILAN.cerceve, fb = Math.max(0, Math.min(20, Number(c0.kalinlik)));
     if (isNaN(fb)) fb = 2;
     var fr = Math.max(0, Math.min(80, Number(c0.radius) || 0));
-    var icerde = cfg.isimlikYeri === "icerde";
-    var anahtar = JSON.stringify(p) + "|" + fb + "|" + fr + "|" + icerde;
+    var icerde = !dsf && cfg.isimlikYeri === "icerde";
+    var anahtar = JSON.stringify(p) + "|" + fb + "|" + fr + "|" + icerde + "|" + (dsf ? JSON.stringify(dsf.video) + dsf.duzen : "");
     if (anahtar !== sonYerlesim) {
       sonYerlesim = anahtar;
+      // DSF: video alanının çerçevesi (tam ekran düzende çerçeve yok)
+      var v = dsf && dsf.duzen !== "tam" ? dsf.video : null;
+      if (v && !videoCerceve) {
+        videoCerceve = document.createElement("div"); videoCerceve.className = "camera-frame";
+        videoCerceve.innerHTML = '<div class="frame-glow-top"></div>';
+        document.getElementById("guests").appendChild(videoCerceve);
+      }
+      if (videoCerceve) videoCerceve.style.cssText = v ? "left:" + (v.x - fb) + "px;top:" + (v.y - fb) + "px;width:" + (v.w + 2 * fb) + "px;height:" + (v.h + 2 * fb) + "px;" : "display:none";
       while (slotlar.length < p.length) slotlar.push(slotOlustur());
       for (var i = 0; i < slotlar.length; i++) {
         var s = slotlar[i], r = p[i];
