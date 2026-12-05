@@ -2072,7 +2072,7 @@ namespace Technoscope
                 kontrol(js.Contains("window.VMIX_CONFIG = {") && js.TrimEnd().EndsWith("};"), "ayarlar.js biçimi");
                 kontrol(js.Contains("{ \"isim\": \"Ayşe Demir\", \"unvan\": \"Ses \\\"Mühendisi\\\"\", \"goster\": true },"), "Konuk 1 yazıldı (küçük harf korunur)");
                 kontrol(js.Contains("{ \"isim\": \"MEHMET KAYA\", \"unvan\": \"\", \"goster\": false },"), "Konuk 2 gizli");
-                kontrol(Regex.Matches(js, "\\{ \"isim\": ").Count == 3 && Regex.Matches(js, "\"kh\": ").Count == 3, "3 konuk, 3 pencere");
+                kontrol(Regex.Matches(js, "\\{ \"isim\": ").Count == 3 && Regex.Matches(js, "\"kh\": ").Count == 6, "3 konuk, 3 pencere (+ 3 DSF)");
                 kontrol(js.Contains("\"cozunurluk\": \"1080p\"") && js.Contains("\"kayanYaziSure\": 40") && js.Contains("\"logoTipi\": \"banner\""), "Çözünürlük / hız / logo");
                 kontrol(js.Contains("\"yerBilgisi\": \"Bad Kreuznach\", \"yerGoster\": true"), "Yer bilgisi");
                 kontrol(js.Contains("\"cerceve\": { \"kalinlik\": 2, \"radius\": 14, \"kose\": true, \"parlama\": true }") && js.Contains("\"pencere\": \"#00A8FF\""), "Pencere çerçevesi ayarları");
