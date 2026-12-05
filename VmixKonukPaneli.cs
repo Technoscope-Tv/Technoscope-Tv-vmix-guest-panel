@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.33.0.0")]
+[assembly: AssemblyVersion("1.34.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -296,7 +296,6 @@ namespace Technoscope
             n = Math.Max(1, Math.Min(Ayar.EnFazla, n));
             switch (n)
             {
-                case 4: return new List<int[]> { new[] { 4 }, new[] { 2, 2 } };
                 case 5: return new List<int[]> { new[] { 5 }, new[] { 3, 2 }, new[] { 2, 3 } };
                 case 6: return new List<int[]> { new[] { 3, 3 } };
                 case 7: return new List<int[]> { new[] { 4, 3 }, new[] { 3, 4 } };
@@ -347,9 +346,9 @@ namespace Technoscope
             {
                 int c = siralar[ri];
                 double sutunW = (W - (c - 1) * bosluk) / c, y = Y0 + ri * (siraH + bosluk);
-                // 1–3 konuk: pencereler alanı doldurur. 4+ konuk: her zaman 16:9, sıra bir bütün olarak ortalanır (oran yok sayılır)
+                // Tek sıra (1–5 konuk): pencereler alanı doldurur. 2 sıra: her zaman 16:9, sıra bir bütün olarak ortalanır (oran yok sayılır)
                 double w, h, sol, yy;
-                if (siralar.Sum() <= 3) { w = sutunW; h = siraH - kh - kg; sol = X0; yy = y; }
+                if (r == 1) { w = sutunW; h = siraH - kh - kg; sol = X0; yy = y; }
                 else
                 {
                     w = Math.Min(sutunW, (siraH - kh - kg) * 16 / 9); h = w * 9 / 16;
@@ -1944,9 +1943,9 @@ namespace Technoscope
                 kontrol(!Yerlesim.Icerde(0, 9) && Yerlesim.Icerde(1, 1) && !Yerlesim.Icerde(2, 4) && Yerlesim.Icerde(2, 5), "İsimlik yeri: otomatik 5+ konukta içeride");
                 var alt3 = Yerlesim.Hesapla(new[] { 3 }, 0, false)[0]; var ic3 = Yerlesim.Hesapla(new[] { 3 }, 0, true)[0];
                 kontrol(Math.Abs(ic3.Y + ic3.H + ic3.Kh - (alt3.Y + alt3.H + alt3.Kg + alt3.Kh)) < 0.02 && ic3.H > alt3.H && ic3.Kg == 0 && Math.Abs(alt3.W - 589.33) < 0.02 && Math.Abs(alt3.H - 727) < 0.02, "1–3 konuk alanı doldurur; içeride kamera isimliğin üstünde biter");
-                bool hep169 = true, sec = Yerlesim.Secenekler(3).Count == 1 && Yerlesim.Secenekler(4).Count == 2 && Yerlesim.Secenekler(6).Count == 1 && Yerlesim.Secenekler(9).All(x => x.Length == 2);
-                for (int n = 4; n <= Ayar.EnFazla; n++) foreach (var sx in Yerlesim.Secenekler(n)) foreach (var w in Yerlesim.Hesapla(sx, 0, false)) if (Math.Abs(w.W / w.H - 16.0 / 9) > 0.01) hep169 = false;
-                kontrol(hep169 && sec && Yerlesim.Metin(Yerlesim.Gecerli("2,1", 3)) == "3" && Yerlesim.Metin(Yerlesim.Gecerli("2,2,2", 6)) == "3,3", "Bütün pencereler 16:9, yayvan düzenler yok");
+                bool hep169 = true, sec = Yerlesim.Secenekler(3).Count == 1 && Yerlesim.Secenekler(4).Count == 1 && Yerlesim.Secenekler(6).Count == 1 && Yerlesim.Secenekler(9).All(x => x.Length == 2);
+                for (int n = 1; n <= Ayar.EnFazla; n++) foreach (var sx in Yerlesim.Secenekler(n).Where(x => x.Length > 1)) foreach (var w in Yerlesim.Hesapla(sx, 0, false)) if (Math.Abs(w.W / w.H - 16.0 / 9) > 0.01) hep169 = false;
+                kontrol(hep169 && sec && Yerlesim.Metin(Yerlesim.Gecerli("2,1", 3)) == "3" && Yerlesim.Metin(Yerlesim.Gecerli("2,2", 4)) == "4" && Math.Abs(Yerlesim.Hesapla(new[] { 5 }, 1, false)[0].H - 727) < 0.02 && Yerlesim.Metin(Yerlesim.Gecerli("2,2,2", 6)) == "3,3", "Bütün pencereler 16:9, yayvan düzenler yok");
                 var ic169 = Yerlesim.Hesapla(new[] { 3, 2 }, 1, true);
                 kontrol(ic169.All(w => Math.Abs(w.W / w.H - 16.0 / 9) < 0.01), "İçeride 16:9 pencereler");
                 var ia = new Ayar { Sayi = 5, Duzen = "3,2", IsimlikYeri = 2 };
