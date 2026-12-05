@@ -135,9 +135,9 @@ Shows a viewer question or your own text in the bottom bar: while the card is on
 
 ## Remote control: phone, tablet, Stream Deck {#companion}
 
-On the **Logo and vMix** tab, **Remote control…** shows the addresses and settings.
+On the **Logo and vMix** tab, **Remote control** opens the control panel in the browser; **Settings…** next to it shows the addresses and settings.
 
-**Control panel** (no extra device needed): open `http://localhost:8090/` in a browser (**Open control panel** in the window). The **Name straps** section has **Show all** and **Hide all**: "Show all" turns red when all straps are on air, "Hide all" green when all are off. On the other buttons **red = on air**, **green = off**; tap to toggle. There are also buttons for the LIVE badge, ticker, YouTube comments, question card and presets. The status refreshes every second; changes made in the program show up too.
+**Control panel** (no extra device needed): open `http://localhost:8090/` in a browser (Logo and vMix → **Remote control** opens it directly; port, address list and Companion are under **Settings…** next to it). The **Name straps** section has **Show all** and **Hide all**: "Show all" turns red when all straps are on air, "Hide all" green when all are off. On the other buttons **red = on air**, **green = off**; tap to toggle. There are also buttons for the LIVE badge, ticker, YouTube comments, question card and presets. The status refreshes every second; changes made in the program show up too.
 
 The **Show** section has on / off buttons for the LIVE badge, top label, location, clock and date, ticker, YouTube comments and question card. The **Texts** section changes the topic label and topic, ticker and its duration, location, top label and LIVE text. A changed field gets a yellow border; **Send texts to air** sends only the changed fields. The **Question card** section sets the question, the asker, the YouTube icon and how long it stays on air; **Show card on air** / **Remove card**. Guest names, colours, fonts, logo and number of guests stay in the program.
 
@@ -177,11 +177,11 @@ The **YouTube comments** section lists incoming comments (newest first): **+ Tic
 1. In Companion create these variables once under **Variables → Custom Variables** (start value 0).
 2. Set the button background to the "off" colour (e.g. green).
 3. Add the Internal feedback that checks a variable's value (**Variable: Check value**): if `$(custom:isimlik1)` = `1`, background red.
-4. In the program's **Remote control…** window keep **Report status to Companion** ticked (off by default). The default Companion address is `http://127.0.0.1:8000`; enter its address if Companion runs on another computer.
+4. In the program's **Remote control** → **Settings…** window keep **Report status to Companion** ticked (off by default). The default Companion address is `http://127.0.0.1:8000`; enter its address if Companion runs on another computer.
 
 The window shows the connection status and lists variables missing in Companion. If Companion is closed, the program carries on silently.
 
-**Opening the graphic on another computer** (e.g. vMix runs on a different PC, or to watch on a tablet): the easiest way is the **Network address…** button on the Logo and vMix tab. The program turns on network access if needed (it asks first) and shows two addresses, **For vMix** and **For viewing in a browser**, each with a **Copy** button, ready to paste into an e-mail or message. Manually: in the **Remote control…** window tick **Allow other computers on the network**. The address `http://<this computer's IP>:8090/grafik/?vmix` appears at the top of the list and under the Logo and vMix tab. Paste it as the URL of a **Web Browser** input in vMix on the other computer (Width / Height as the resolution). The graphic updates from this program without any file sharing. To just look at it in a browser, remove `?vmix` at the end. Windows Firewall may ask once; allow it for **Private networks**. The address only works while the program is running.
+**Opening the graphic on another computer** (e.g. vMix runs on a different PC, or to watch on a tablet): the easiest way is the **Network address…** button on the Logo and vMix tab. The program turns on network access if needed (it asks first) and shows two addresses, **For vMix** and **For viewing in a browser**, each with a **Copy** button, ready to paste into an e-mail or message. Manually: in the **Remote control** → **Settings…** window tick **Allow other computers on the network**. The address `http://<this computer's IP>:8090/grafik/?vmix` appears at the top of the list and under the Logo and vMix tab. Paste it as the URL of a **Web Browser** input in vMix on the other computer (Width / Height as the resolution). The graphic updates from this program without any file sharing. To just look at it in a browser, remove `?vmix` at the end. Windows Firewall may ask once; allow it for **Private networks**. The address only works while the program is running.
 
 ## Presets {#hazir}
 

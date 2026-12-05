@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.30.0.0")]
+[assembly: AssemblyVersion("1.31.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -3385,8 +3385,6 @@ namespace Technoscope
                 var btnKopya = new Button { Text = Dil.T("Seçili adresi kopyala", "Copy selected address", "Gewählte Adresse kopieren"), Location = new Point(16, 500), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
                 btnKopya.Click += (o, e) => { if (lv.SelectedItems.Count > 0) try { Clipboard.SetText(lv.SelectedItems[0].Text); } catch { } };
                 lv.DoubleClick += (o, e) => { if (lv.SelectedItems.Count > 0) try { Clipboard.SetText(lv.SelectedItems[0].Text); } catch { } };
-                var btnDene = new Button { Text = Dil.T("Kontrol panelini aç", "Open control panel", "Steuerpanel öffnen"), Location = new Point(224, 500), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
-                btnDene.Click += (o, e) => { try { Process.Start("http://localhost:" + nudPort.Value + "/"); } catch { } };
                 var tamam = new Button { Text = Dil.T("Kaydet", "Save", "Speichern"), Location = new Point(560, 500), Size = new Size(90, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.OK };
                 var iptal = new Button { Text = Dil.T("İptal", "Cancel", "Abbrechen"), Location = new Point(656, 500), Size = new Size(90, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel };
                 // Tuş renkleri: durum Companion değişkenlerine gider
@@ -3395,7 +3393,7 @@ namespace Technoscope
                 var txtComp = new TextBox { Text = A.CompanionAdres, Location = new Point(494, 420), Size = new Size(250, 26) };
                 var lblComp = new Label { Location = new Point(16, 452), Size = new Size(728, 40), ForeColor = Color.FromArgb(60, 70, 85),
                     Text = (CompanionDurum.Durum != "" ? "● " + CompanionDurum.Durum + "\n" : "") + Dil.T("Değişkenler: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = açık, 0 = kapalı). Ayrıntı: kılavuz → Stream Deck tuş renkleri.", "Variables: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = on, 0 = off). Details: manual → Stream Deck button colours.", "Variablen: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = an, 0 = aus). Details: Handbuch → Stream-Deck-Tastenfarben.") };
-                f.Controls.AddRange(new Control[] { chkAcik, nudPort, chkAg, aciklama, lv, btnKopya, btnDene, tamam, iptal, chkComp, txtComp, lblComp });
+                f.Controls.AddRange(new Control[] { chkAcik, nudPort, chkAg, aciklama, lv, btnKopya, tamam, iptal, chkComp, txtComp, lblComp });
                 f.AcceptButton = tamam; f.CancelButton = iptal;
                 f.FormClosing += (o, e) =>
                 {
@@ -3891,10 +3889,20 @@ namespace Technoscope
             btnSifirla.Click += (o, e) => AyarlariSifirla();
             p.Controls.AddRange(new Control[] { btnDisa, btnIce, btnSifirla });
             ipucu.SetToolTip(btnSifirla, Dil.T("İsimleri, listeyi, API anahtarını ve diğer bütün ayarları siler. Dil ve tema kalır.", "Clears names, list, API key and all other settings. Language and theme stay.", "Löscht Namen, Liste, API-Schlüssel und alle anderen Einstellungen. Sprache und Thema bleiben."));
-            var btnKontrol = new Button { Text = Dil.T("Uzaktan kontrol…", "Remote control…", "Fernsteuerung…"), Location = new Point(130, 398), Size = new Size(220, 32), FlatStyle = FlatStyle.System };
-            btnKontrol.Click += (o, e) => KontrolAyarlari();
+            // "Uzaktan kontrol" kontrol panelini doğrudan tarayıcıda yeni sekmede açar; adres listesi ve Companion ayarları yanındaki düğmede
+            var btnKontrol = new Button { Text = Dil.T("Uzaktan kontrol", "Remote control", "Fernsteuerung"), Location = new Point(130, 398), Size = new Size(170, 32), FlatStyle = FlatStyle.System };
+            btnKontrol.Click += (o, e) =>
+            {
+                if (!A.KontrolAcik || !KontrolSunucu.Calisiyor) { KontrolAyarlari(); return; }
+                try { Process.Start(KontrolAdresi()); } catch { }
+            };
+            ipucu.SetToolTip(btnKontrol, Dil.T("Kontrol panelini tarayıcıda açar", "Opens the control panel in the browser", "Öffnet das Steuerpanel im Browser"));
+            var btnKontrolAyar = new Button { Text = Dil.T("Ayarlar…", "Settings…", "Einstellungen…"), Location = new Point(306, 398), Size = new Size(110, 32), FlatStyle = FlatStyle.System };
+            btnKontrolAyar.Click += (o, e) => KontrolAyarlari();
+            ipucu.SetToolTip(btnKontrolAyar, Dil.T("Port, ağ erişimi, komut adresleri, Stream Deck / Companion", "Port, network access, command addresses, Stream Deck / Companion", "Port, Netzwerkzugriff, Befehlsadressen, Stream Deck / Companion"));
             p.Controls.Add(btnKontrol);
-            lblKontrol = new Label { Location = new Point(358, 406), Size = new Size(590, 20), Tag = "sabit", ForeColor = Tema.Ikincil, AutoEllipsis = true };
+            p.Controls.Add(btnKontrolAyar);
+            lblKontrol = new Label { Location = new Point(424, 406), Size = new Size(524, 20), Tag = "sabit", ForeColor = Tema.Ikincil, AutoEllipsis = true };
             p.Controls.Add(lblKontrol);
             btnLogoSec.Click += (o, e) => LogoSec();
             btnKlasor.Click += (o, e) => KlasorSec();
