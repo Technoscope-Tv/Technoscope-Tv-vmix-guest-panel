@@ -2006,7 +2006,8 @@ namespace Technoscope
                 var pa0 = Yerlesim.Hesapla(a)[0]; var pd0 = Yerlesim.Hesapla(new Ayar())[0];
                 kontrol(Cikti.Konumlar(a).Contains("X " + Cikti.Sayi(pa0.X) + "   Y " + Cikti.Sayi(pa0.Y)) && Cikti.Konumlar(new Ayar()).Contains("X " + Cikti.Sayi(pd0.X * 2) + "   Y " + Cikti.Sayi(pd0.Y * 2)), "Pencere konumları (çıkış pikseli)");
                 // vMix katmanı: kırpılan görüntü pencereye tam oturur (4K, 3 konuk, 1. pencere)
-                var pk = Yerlesim.Hesapla(new[] { 3 }, 0)[0];
+                // Kırpma hesabını sınamak için 16:9 olmayan bir pencere (eski "Alanı doldur" boyutu)
+                var pk = new Pencere { X = 48, Y = 86, W = 589.33, H = 727, Kh = 88, Kg = 10 };
                 bool katmanOk = true;
                 foreach (var kc in new[] { new[] { 1920, 1080 }, new[] { 3840, 2160 }, new[] { 4096, 2160 }, new[] { 1280, 720 }, new[] { 1080, 1920 } })
                 {
