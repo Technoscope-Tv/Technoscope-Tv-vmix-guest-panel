@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.31.0.0")]
+[assembly: AssemblyVersion("1.32.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -220,7 +220,7 @@ namespace Technoscope
         public Konuk[] K = Enumerable.Range(0, EnFazla).Select(i => new Konuk()).ToArray();
         public int Sayi = 3;
         public string Duzen = "3";    // sıra başına konuk: "3", "3,2", "3,3,3" …
-        public int Oran;              // 0 alanı doldur, 1 16:9 kamera oranı
+        public int Oran = 1;          // eski ayar; pencereler artık her zaman 16:9
         public string GundemEtiketi = "GÜNDEM", Baslik = "", Kayan = "";
         public int KayanSure = 28;
         public string UstEtiket = "TECHNOSCOPE • CANLI YAYIN STÜDYOSU";
@@ -249,7 +249,7 @@ namespace Technoscope
         public long KartBitis;        // Unix ms; 0 = süresiz
         public int KartSure = 15;     // sn; 0 = kaldırana kadar
         // Stream Deck / Companion kontrol adresi
-        public bool KontrolAcik = true, KontrolAg;
+        public bool KontrolAcik = true, KontrolAg = true;   // ağdan erişim her zaman açık
         public int KontrolPort = 8090;       // 8088 ve 8099 vMix'in kendi API portları: kullanılmaz
         public bool PortTasindi;
         public bool CompanionAcik;                           // durumu Companion değişkenlerine bildir (tuş renkleri; Companion kuruluysa açılır)
@@ -292,21 +292,19 @@ namespace Technoscope
         // Konuk sayısına göre seçilebilecek yerleşimler (her sıradaki konuk sayısı)
         public static List<int[]> Secenekler(int n)
         {
+            // Kutular her zaman 16:9; yalnızca tek sıradan daha büyük kutu veren 2 sıralı düzenler var
             n = Math.Max(1, Math.Min(Ayar.EnFazla, n));
-            var l = new List<int[]>();
-            for (int r = 1; r <= 3; r++)
+            switch (n)
             {
-                if ((r == 1 && n > 5) || (r == 2 && n < 2) || (r == 3 && n < 6)) continue;
-                int taban = n / r, artik = n % r;
-                var once = Enumerable.Range(0, r).Select(i => taban + (i < artik ? 1 : 0)).ToArray();
-                var sonra = once.Reverse().ToArray();
-                Ekle(l, once); Ekle(l, sonra);
+                case 4: return new List<int[]> { new[] { 4 }, new[] { 2, 2 } };
+                case 5: return new List<int[]> { new[] { 5 }, new[] { 3, 2 }, new[] { 2, 3 } };
+                case 6: return new List<int[]> { new[] { 3, 3 } };
+                case 7: return new List<int[]> { new[] { 4, 3 }, new[] { 3, 4 } };
+                case 8: return new List<int[]> { new[] { 4, 4 } };
+                case 9: return new List<int[]> { new[] { 5, 4 }, new[] { 4, 5 } };
+                default: return new List<int[]> { new[] { n } };
             }
-            if (n == 2) Ekle(l, new[] { 1, 1 });
-            return l;
         }
-
-        static void Ekle(List<int[]> l, int[] s) { if (!l.Any(x => x.SequenceEqual(s))) l.Add(s); }
 
         public static string Metin(int[] s) { return string.Join(",", s.Select(x => x.ToString()).ToArray()); }
 
@@ -352,7 +350,7 @@ namespace Technoscope
                 for (int ci = 0; ci < c; ci++)
                 {
                     double x = X0 + ci * (sutunW + bosluk), w = sutunW, h = siraH - kh - kg, yy = y;
-                    if (oran == 1)
+                    // "Alanı doldur" kaldırıldı: pencereler her zaman 16:9 (oran yok sayılır)
                     {
                         double w2 = Math.Min(sutunW, h * 16 / 9), h2 = w2 * 9 / 16;
                         x += (sutunW - w2) / 2; yy = y + (siraH - (h2 + kg + kh)) / 2; w = w2; h = h2;
@@ -495,7 +493,7 @@ namespace Technoscope
             Func<string, bool, bool> ev = (k, v) => al(k, v ? "1" : "0") == "1";
             Func<string, int, int, int, int> sayi = (k, v, min, max) => { int x; return int.TryParse(al(k, ""), out x) && x >= min && x <= max ? x : v; };
             for (int i = 0; i < Ayar.EnFazla; i++) { a.K[i].Ad = al("k" + i + "ad", ""); a.K[i].Unvan = al("k" + i + "unvan", ""); a.K[i].Goster = ev("k" + i + "goster", true); }
-            a.Sayi = sayi("sayi", 3, 1, Ayar.EnFazla); a.Duzen = Yerlesim.Metin(Yerlesim.Gecerli(al("duzen", ""), a.Sayi)); a.Oran = sayi("oran", 0, 0, 1);
+            a.Sayi = sayi("sayi", 3, 1, Ayar.EnFazla); a.Duzen = Yerlesim.Metin(Yerlesim.Gecerli(al("duzen", ""), a.Sayi)); a.Oran = 1;
             a.GundemEtiketi = al("gundemEtiketi", a.GundemEtiketi); a.Baslik = al("baslik", ""); a.Kayan = al("kayan", "");
             a.KayanSure = sayi("kayanSure", 28, 5, 300);
             a.UstEtiket = al("ust", a.UstEtiket); a.UstGoster = ev("ustGoster", true);
@@ -511,7 +509,7 @@ namespace Technoscope
             a.ArkaPlan = sayi("arkaPlan", 0, 0, 3); a.ArkaRenk1 = Cikti.Hex(al("arkaRenk1", ""), "#0B1424"); a.ArkaRenk2 = Cikti.Hex(al("arkaRenk2", ""), "#1E4A8A"); a.ArkaResim = al("arkaResim", "");
             a.KayanBoyutu = sayi("kayanBoyutu", 100, 60, 150); a.KayanGoster = ev("kayanGoster", true); a.KartSure = sayi("kartSure", 15, 0, 600);
             a.IsimlikYeri = sayi("isimlikYeri", 0, 0, 2); a.GundemBoyutu = sayi("gundemBoyutu", 100, 60, 150);
-            a.KontrolAcik = ev("kontrolAcik", true); a.KontrolAg = ev("kontrolAg", false); a.KontrolPort = sayi("kontrolPort", 8090, 1024, 65535);
+            a.KontrolAcik = ev("kontrolAcik", true); a.KontrolAg = true; a.KontrolPort = sayi("kontrolPort", 8090, 1024, 65535);
             if (Ayar.VmixPortu(a.KontrolPort)) { a.KontrolPort = 8090; a.PortTasindi = true; }
             a.CompanionAcik = ev("companionBildir", false); a.CompanionAdres = al("companionAdres", "http://127.0.0.1:8000").Trim();
             if (a.CompanionAdres == "") a.CompanionAdres = "http://127.0.0.1:8000";
@@ -1942,7 +1940,10 @@ namespace Technoscope
                 // ---- İsimlik yeri ----
                 kontrol(!Yerlesim.Icerde(0, 9) && Yerlesim.Icerde(1, 1) && !Yerlesim.Icerde(2, 4) && Yerlesim.Icerde(2, 5), "İsimlik yeri: otomatik 5+ konukta içeride");
                 var alt3 = Yerlesim.Hesapla(new[] { 3 }, 0, false)[0]; var ic3 = Yerlesim.Hesapla(new[] { 3 }, 0, true)[0];
-                kontrol(Math.Abs(ic3.Y + ic3.H + ic3.Kh - (alt3.Y + alt3.H + alt3.Kg + alt3.Kh)) < 0.02 && ic3.H > alt3.H && ic3.Kg == 0, "İçeride: kamera isimliğin üstünde biter, alan aynı");
+                kontrol(ic3.Kg == 0 && alt3.Kg > 0 && Math.Abs(ic3.W / ic3.H - 16.0 / 9) < 0.01 && Math.Abs(alt3.W / alt3.H - 16.0 / 9) < 0.01, "İçeride: kamera isimliğin hemen üstünde biter");
+                bool hep169 = true, sec = Yerlesim.Secenekler(3).Count == 1 && Yerlesim.Secenekler(4).Count == 2 && Yerlesim.Secenekler(6).Count == 1 && Yerlesim.Secenekler(9).All(x => x.Length == 2);
+                for (int n = 1; n <= Ayar.EnFazla; n++) foreach (var sx in Yerlesim.Secenekler(n)) foreach (var w in Yerlesim.Hesapla(sx, 0, false)) if (Math.Abs(w.W / w.H - 16.0 / 9) > 0.01) hep169 = false;
+                kontrol(hep169 && sec && Yerlesim.Metin(Yerlesim.Gecerli("2,1", 3)) == "3" && Yerlesim.Metin(Yerlesim.Gecerli("2,2,2", 6)) == "3,3", "Bütün pencereler 16:9, yayvan düzenler yok");
                 var ic169 = Yerlesim.Hesapla(new[] { 3, 2 }, 1, true);
                 kontrol(ic169.All(w => Math.Abs(w.W / w.H - 16.0 / 9) < 0.01), "İçeride 16:9 pencereler");
                 var ia = new Ayar { Sayi = 5, Duzen = "3,2", IsimlikYeri = 2 };
@@ -1970,9 +1971,9 @@ namespace Technoscope
                 kontrol(js.Contains("\"yerBilgisi\": \"Bad Kreuznach\", \"yerGoster\": true"), "Yer bilgisi");
                 kontrol(js.Contains("\"cerceve\": { \"kalinlik\": 2, \"radius\": 14, \"kose\": true, \"parlama\": true }") && js.Contains("\"pencere\": \"#00A8FF\""), "Pencere çerçevesi ayarları");
                 kontrol(js.Contains("\"kj\": \"#3B0A2A\"") && js.Contains("\"isimYaziTipi\": \"Montserrat\"") && js.Contains("\"isimBoyutu\": 120"), "Renkler / yazı tipi / boyut");
-                a.Sayi = 9; a.Duzen = "3,3,3"; a.Oran = 1;
+                a.Sayi = 9; a.Duzen = "5,4"; a.Oran = 1;
                 js = Cikti.AyarlarJs(a, null);
-                kontrol(Regex.Matches(js, "\\{ \"isim\": ").Count == 9 && Regex.Matches(js, "\"kh\": 54").Count == 9 && !js.Contains(","+"\n  ]"), "9 konuk, 3 sıra");
+                kontrol(Regex.Matches(js, "\\{ \"isim\": ").Count == 9 && Regex.Matches(js, "\"kh\": 66").Count == 9 && !js.Contains(","+"\n  ]"), "9 konuk, 2 sıra");
                 a.Sayi = 3; a.Duzen = "3"; a.Oran = 0;
                 a.Logo = 2;
                 kontrol(Cikti.AyarlarJs(a, null).Contains("\"logoTipi\": \"yuvarlak\""), "Kendi logo dosyası yoksa yuvarlak logoya döner");
@@ -2004,15 +2005,16 @@ namespace Technoscope
                 kontrol(Cikti.Eski(tmp), "Eski şablon fark edilir");
                 kontrol(Cikti.Url(tmp).StartsWith("file:///") && Cikti.Url(tmp).EndsWith(Cikti.SablonAdi + "?vmix"), "vMix adresi (?vmix)");
                 kontrol(Cikti.Sablon().Contains("/[?&]vmix\\b/i.test(location.search)"), "Şablon: boyut uyarısı yalnızca vMix adresinde");
-                kontrol(Cikti.Konumlar(a).Contains("X 48   Y 86") && Cikti.Konumlar(new Ayar()).Contains("X 96   Y 172"), "Pencere konumları (çıkış pikseli)");
-                // vMix katmanı: kırpılan görüntü pencereye tam oturur (4K, 3 konuk, 1. pencere 96,172 · 1178,67 × 1454)
+                var pa = Yerlesim.Hesapla(a)[0]; var pd = Yerlesim.Hesapla(new Ayar())[0];
+                kontrol(Cikti.Konumlar(a).Contains("X " + Cikti.Sayi(pa.X) + "   Y " + Cikti.Sayi(pa.Y)) && Cikti.Konumlar(new Ayar()).Contains("X " + Cikti.Sayi(pd.X * 2) + "   Y " + Cikti.Sayi(pd.Y * 2)), "Pencere konumları (çıkış pikseli)");
+                // vMix katmanı: kırpılan görüntü pencereye tam oturur (4K, 3 konuk, 1. pencere)
                 var pk = Yerlesim.Hesapla(new[] { 3 }, 0)[0];
                 bool katmanOk = true;
                 foreach (var kc in new[] { new[] { 1920, 1080 }, new[] { 3840, 2160 }, new[] { 4096, 2160 }, new[] { 1280, 720 }, new[] { 1080, 1920 } })
                 {
                     var v = Cikti.Katman(pk, 2, kc[0], kc[1]);
                     double sol = v.X + v.CX1 * v.Zoom, ust = v.Y + v.CY1 * v.Zoom, sag = v.X + v.CX2 * v.Zoom, alt = v.Y + v.CY2 * v.Zoom;
-                    if (Math.Abs(sol - 96) > 1.5 || Math.Abs(ust - 172) > 1.5 || Math.Abs(sag - (96 + 1178.67)) > 1.5 || Math.Abs(alt - (172 + 1454)) > 1.5
+                    if (Math.Abs(sol - pk.X * 2) > 1.5 || Math.Abs(ust - pk.Y * 2) > 1.5 || Math.Abs(sag - (pk.X + pk.W) * 2) > 1.5 || Math.Abs(alt - (pk.Y + pk.H) * 2) > 1.5
                         || v.CX1 < 0 || v.CY1 < 0 || v.CX2 > kc[0] || v.CY2 > kc[1] || Math.Abs(v.W / v.H - (double)kc[0] / kc[1]) > 0.001) katmanOk = false;
                 }
                 int kw0, kh0;
@@ -2446,11 +2448,11 @@ namespace Technoscope
             Guncelleme.Bagla(this, lblBy, null, Baslik, "");
 
             // ---- Sekmeler ----
-            string[] adlar = { Dil.T("Konuklar", "Guests", "Gäste"), Dil.T("Yayın bilgileri", "Broadcast details", "Sendungsangaben"), Dil.T("Görünüm", "Appearance", "Aussehen"), Dil.T("Logo ve vMix", "Logo and vMix", "Logo und vMix"), Dil.T("YouTube yorumları", "YouTube comments", "YouTube-Kommentare"), Dil.T("Soru kartı", "Question card", "Fragekarte") };
+            string[] adlar = { Dil.T("Konuklar", "Guests", "Gäste"), Dil.T("Yayın bilgileri", "Broadcast details", "Sendungsangaben"), Dil.T("Görünüm", "Appearance", "Aussehen"), Dil.T("Logo ve vMix", "Logo and vMix", "Logo und vMix"), Dil.T("YouTube yorumları", "YouTube comments", "YouTube-Kommentare"), Dil.T("Soru kartı", "Question card", "Fragekarte"), Dil.T("Kontrol paneli", "Control panel", "Steuerpanel") };
             for (int i = 0; i < adlar.Length; i++)
             {
                 int k = i;
-                var b = new Button { Text = adlar[i], Location = new Point(12 + i * 159, 126), Size = new Size(156, 34), FlatStyle = FlatStyle.Flat, Tag = "sabit", Cursor = Cursors.Hand, Font = new Font("Segoe UI Semibold", 10f), TabStop = false };
+                var b = new Button { Text = adlar[i], Location = new Point(12 + i * 137, 126), Size = new Size(134, 34), FlatStyle = FlatStyle.Flat, Tag = "sabit", Cursor = Cursors.Hand, Font = new Font("Segoe UI Semibold", 9.5f), TabStop = false };
                 b.FlatAppearance.BorderSize = 0;
                 b.Click += (o, e) => SekmeSec(k);
                 sekmeler.Add(b); Controls.Add(b);
@@ -2463,6 +2465,7 @@ namespace Technoscope
             LogoSayfasi(sayfalar[3]);
             YorumlarSayfasi(sayfalar[4]);
             KartSayfasi(sayfalar[5]);
+            KontrolSayfasi(sayfalar[6]);
 
             // ---- Gönder ----
             btnGonder = new Button { Text = Dil.T("▶  Yayına gönder   (F5)", "▶  Send to air   (F5)", "▶  Auf Sendung   (F5)"), Location = new Point(12, 602), Size = new Size(280, 44), FlatStyle = FlatStyle.Flat, BackColor = Mavi, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 11.5f), Tag = "sabit", Cursor = Cursors.Hand };
@@ -2591,6 +2594,7 @@ namespace Technoscope
         {
             sekme = Math.Max(0, Math.Min(sayfalar.Count - 1, i));
             for (int k = 0; k < sayfalar.Count; k++) sayfalar[k].Visible = k == sekme;
+            if (sekme == 6) KompDurumYaz();
             SekmeBoya();
         }
 
@@ -2615,7 +2619,6 @@ namespace Technoscope
             nudSayi = new NumericUpDown { Location = new Point(112, 14), Size = new Size(52, 26), Minimum = 1, Maximum = Ayar.EnFazla, Value = 3 };
             p.Controls.Add(new Label { Text = Dil.T("Yerleşim", "Layout", "Anordnung"), Location = new Point(182, 17), AutoSize = true });
             cmbDuzen = new ComboBox { Location = new Point(256, 14), Size = new Size(180, 26), DropDownStyle = ComboBoxStyle.DropDownList };
-            p.Controls.Add(new Label { Text = Dil.T("Çerçeve", "Frames", "Rahmen"), Location = new Point(454, 17), AutoSize = true });
             cmbOran = new ComboBox { Location = new Point(520, 14), Size = new Size(210, 26), DropDownStyle = ComboBoxStyle.DropDownList };
             cmbOran.Items.AddRange(new object[] { Dil.T("Alanı doldur", "Fill the area", "Fläche füllen"), Dil.T("16:9 kamera oranı", "16:9 camera ratio", "16:9 Kameraformat") });
             ipucu.SetToolTip(cmbOran, Dil.T("16:9: çerçeveler kamera görüntüsüyle aynı oranda olur, vMix'te kırpma gerekmez.", "16:9: frames match the camera picture, no cropping in vMix.", "16:9: Rahmen im Kameraformat, kein Beschneiden in vMix nötig."));
@@ -2638,7 +2641,7 @@ namespace Technoscope
             p.Controls.AddRange(new Control[] { cmbHazir, btnHazirUygula, btnHazirKaydet, btnHazirSil });
             onizleme = new PictureBox { Location = new Point(758, 8), Size = new Size(186, 105), BackColor = Color.FromArgb(40, 44, 52), Tag = "sabit" };
             onizleme.Paint += OnizlemeCiz;
-            p.Controls.AddRange(new Control[] { nudSayi, cmbDuzen, cmbOran, btnKonum, onizleme });
+            p.Controls.AddRange(new Control[] { nudSayi, cmbDuzen, btnKonum, onizleme });   // cmbOran: "Alanı doldur" kalktı, gösterilmez
 
             int y0 = 122;
             p.Controls.Add(Gri(Dil.T("İsim", "Name", "Name"), 36, y0));
@@ -3353,64 +3356,72 @@ namespace Technoscope
             else { lblKontrol.Text = Dil.T("Kontrol adresi açılamadı: ", "Control address could not open: ", "Steueradresse nicht verfügbar: ") + KontrolSunucu.Durum; lblKontrol.ForeColor = Tema.Kirmizi; }
         }
 
-        void KontrolAyarlari()
+        Label lblComp;
+
+        void KompDurumYaz()
         {
-            using (var f = new Form { Text = Dil.T("Uzaktan kontrol", "Remote control", "Fernsteuerung") + " · " + Dil.T("kontrol paneli, Stream Deck / Companion", "control panel, Stream Deck / Companion", "Steuerpanel, Stream Deck / Companion"), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(760, 548), Font = Font, ShowInTaskbar = false })
+            if (lblComp == null) return;
+            lblComp.Text = (CompanionDurum.Durum != "" ? "● " + CompanionDurum.Durum + "\n" : "") + Dil.T("Değişkenler: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = açık, 0 = kapalı). Ayrıntı: kılavuz → Stream Deck tuş renkleri.", "Variables: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = on, 0 = off). Details: manual → Stream Deck button colours.", "Variablen: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = an, 0 = aus). Details: Handbuch → Stream-Deck-Tastenfarben.");
+        }
+
+        // ---- Sayfa 7: Kontrol paneli (uzaktan kontrol, Stream Deck / Companion); değişiklikler kendiliğinden kaydedilir ----
+        void KontrolSayfasi(Panel p)
+        {
+            var btnAc = new Button { Text = Dil.T("Kontrol panelini aç", "Open control panel", "Steuerpanel öffnen"), Location = new Point(12, 10), Size = new Size(220, 34), FlatStyle = FlatStyle.Flat, BackColor = Mavi, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 10f), Tag = "sabit", Cursor = Cursors.Hand };
+            btnAc.FlatAppearance.BorderSize = 0;
+            btnAc.Click += (o, e) => { try { Process.Start(KontrolAdresi()); } catch { } };
+            lblKontrol = new Label { Location = new Point(244, 18), Size = new Size(700, 20), Tag = "sabit", ForeColor = Tema.Ikincil, AutoEllipsis = true };
+            var chkAcik = new CheckBox { Text = Dil.T("Kontrol adresini aç", "Enable control address", "Steueradresse aktivieren"), Location = new Point(14, 56), AutoSize = true, Checked = A.KontrolAcik };
+            p.Controls.Add(new Label { Text = "Port", Location = new Point(260, 58), AutoSize = true });
+            var nudPort = new NumericUpDown { Location = new Point(300, 54), Size = new Size(90, 26), Minimum = 1024, Maximum = 65535, Value = Math.Max(1024, Math.Min(65535, A.KontrolPort)) };
+            var lblPort = new Label { Location = new Point(400, 58), Size = new Size(544, 20), Tag = "sabit", ForeColor = Tema.Kirmizi, AutoEllipsis = true };
+            var aciklama = new Label
             {
-                var chkAcik = new CheckBox { Text = Dil.T("Kontrol adresini aç", "Enable control address", "Steueradresse aktivieren"), Location = new Point(16, 16), AutoSize = true, Checked = A.KontrolAcik };
-                f.Controls.Add(new Label { Text = "Port", Location = new Point(260, 18), AutoSize = true });
-                var nudPort = new NumericUpDown { Location = new Point(300, 14), Size = new Size(90, 26), Minimum = 1024, Maximum = 65535, Value = A.KontrolPort };
-                var chkAg = new CheckBox { Text = Dil.T("Ağdaki diğer bilgisayarlar da erişebilsin (Companion ya da vMix başka bilgisayardaysa)", "Allow other computers on the network (if Companion or vMix runs elsewhere)", "Andere Rechner im Netzwerk zulassen (wenn Companion oder vMix woanders läuft)"), Location = new Point(16, 48), AutoSize = true, Checked = A.KontrolAg };
-                var aciklama = new Label
-                {
-                    Location = new Point(16, 80), Size = new Size(728, 76),
-                    Text = Dil.T("Companion'da \"Generic HTTP\" bağlantısı ekleyin, temel adres olarak aşağıdaki adresi yazın. Her tuşa \"GET\" eylemi koyup komutu (örn. isimlik/1/gizle) girin. Komutlar yayına hemen gider. Ağa açarsanız Windows güvenlik duvarı izin isteyebilir; Companion'da \"localhost\" yerine bu bilgisayarın IP adresini yazın.",
-                                 "In Companion add a \"Generic HTTP\" connection with the address below as base URL. Give each button a \"GET\" action with a command (e.g. isimlik/1/gizle). Commands go to air immediately. If you open it to the network, Windows Firewall may ask for permission; use this computer's IP instead of \"localhost\" in Companion.",
-                                 "In Companion eine \"Generic HTTP\"-Verbindung mit der Adresse unten als Basis-URL anlegen. Jeder Taste eine \"GET\"-Aktion mit einem Befehl geben (z. B. isimlik/1/gizle). Befehle gehen sofort auf Sendung. Bei Netzwerkfreigabe fragt die Windows-Firewall eventuell; in Companion dann die IP dieses Rechners statt \"localhost\" verwenden.")
-                };
-                var lv = new ListView { Location = new Point(16, 160), Size = new Size(728, 250), View = View.Details, FullRowSelect = true, HeaderStyle = ColumnHeaderStyle.Nonclickable };
-                lv.Columns.Add(Dil.T("Adres", "Address", "Adresse"), 330); lv.Columns.Add(Dil.T("Ne yapar", "What it does", "Funktion"), 380);
-                Action doldur = () =>
-                {
-                    lv.Items.Clear();
-                    foreach (var k in KontrolSunucu.Komutlar()) lv.Items.Add(new ListViewItem(new[] { "http://localhost:" + nudPort.Value + "/" + k[0], k[1] }));
-                    for (int i = 0; i < A.Hazirlar.Count; i++) lv.Items.Add(new ListViewItem(new[] { "http://localhost:" + nudPort.Value + "/hazir/" + (i + 1), Dil.T("Hazır ayar: ", "Preset: ", "Vorlage: ") + A.Hazirlar[i].Ad }));
-                    string ip = KontrolSunucu.YerelIp();
-                    if (chkAg.Checked && ip != "")
-                        lv.Items.Insert(0, new ListViewItem(new[] { "http://" + ip + ":" + nudPort.Value + "/grafik/?vmix", Dil.T("Grafik: ağdaki başka bilgisayarın vMix'i için Web Browser adresi", "Graphic: Web Browser address for vMix on another computer", "Grafik: Web-Browser-Adresse für vMix auf einem anderen Rechner") }));
-                };
-                doldur();
-                nudPort.ValueChanged += (o, e) => doldur();
-                chkAg.CheckedChanged += (o, e) => doldur();
-                var btnKopya = new Button { Text = Dil.T("Seçili adresi kopyala", "Copy selected address", "Gewählte Adresse kopieren"), Location = new Point(16, 500), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
-                btnKopya.Click += (o, e) => { if (lv.SelectedItems.Count > 0) try { Clipboard.SetText(lv.SelectedItems[0].Text); } catch { } };
-                lv.DoubleClick += (o, e) => { if (lv.SelectedItems.Count > 0) try { Clipboard.SetText(lv.SelectedItems[0].Text); } catch { } };
-                var tamam = new Button { Text = Dil.T("Kaydet", "Save", "Speichern"), Location = new Point(560, 500), Size = new Size(90, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.OK };
-                var iptal = new Button { Text = Dil.T("İptal", "Cancel", "Abbrechen"), Location = new Point(656, 500), Size = new Size(90, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel };
-                // Tuş renkleri: durum Companion değişkenlerine gider
-                var chkComp = new CheckBox { Text = Dil.T("Durumu Companion'a bildir (tuş renkleri)", "Report status to Companion (button colours)", "Status an Companion melden (Tastenfarben)"), Location = new Point(16, 422), AutoSize = true, Checked = A.CompanionAcik };
-                f.Controls.Add(new Label { Text = Dil.T("Companion adresi", "Companion address", "Companion-Adresse"), Location = new Point(360, 424), AutoSize = true });
-                var txtComp = new TextBox { Text = A.CompanionAdres, Location = new Point(494, 420), Size = new Size(250, 26) };
-                var lblComp = new Label { Location = new Point(16, 452), Size = new Size(728, 40), ForeColor = Color.FromArgb(60, 70, 85),
-                    Text = (CompanionDurum.Durum != "" ? "● " + CompanionDurum.Durum + "\n" : "") + Dil.T("Değişkenler: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = açık, 0 = kapalı). Ayrıntı: kılavuz → Stream Deck tuş renkleri.", "Variables: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = on, 0 = off). Details: manual → Stream Deck button colours.", "Variablen: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = an, 0 = aus). Details: Handbuch → Stream-Deck-Tastenfarben.") };
-                f.Controls.AddRange(new Control[] { chkAcik, nudPort, chkAg, aciklama, lv, btnKopya, tamam, iptal, chkComp, txtComp, lblComp });
-                f.AcceptButton = tamam; f.CancelButton = iptal;
-                f.FormClosing += (o, e) =>
-                {
-                    if (f.DialogResult != DialogResult.OK || !Ayar.VmixPortu((int)nudPort.Value)) return;
-                    MessageBox.Show(f, Dil.T("8088 ve 8099 vMix'in kendi portları (Web ve TCP API). Başka bir port seçin, örn. 8090.", "8088 and 8099 are vMix's own ports (Web and TCP API). Choose another port, e.g. 8090.", "8088 und 8099 sind die eigenen Ports von vMix (Web- und TCP-API). Bitte einen anderen Port wählen, z. B. 8090."), Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    e.Cancel = true;
-                };
-                Tema.Uygula(f);
-                if (f.ShowDialog(this) != DialogResult.OK) return;
-                A.KontrolAcik = chkAcik.Checked; A.KontrolPort = (int)nudPort.Value; A.KontrolAg = chkAg.Checked;
-                A.CompanionAcik = chkComp.Checked;
+                Location = new Point(14, 86), Size = new Size(930, 56),
+                Text = Dil.T("Companion'da \"Generic HTTP\" bağlantısı ekleyin, temel adres olarak aşağıdaki adresi yazın. Her tuşa \"GET\" eylemi koyup komutu (örn. isimlik/1/gizle) girin. Komutlar yayına hemen gider. Windows güvenlik duvarı izin isteyebilir; Companion başka bilgisayardaysa \"localhost\" yerine bu bilgisayarın IP adresini yazın.",
+                             "In Companion add a \"Generic HTTP\" connection with the address below as base URL. Give each button a \"GET\" action with a command (e.g. isimlik/1/gizle). Commands go to air immediately. Windows Firewall may ask for permission; if Companion runs on another computer, use this computer's IP instead of \"localhost\".",
+                             "In Companion eine \"Generic HTTP\"-Verbindung mit der Adresse unten als Basis-URL anlegen. Jeder Taste eine \"GET\"-Aktion mit einem Befehl geben (z. B. isimlik/1/gizle). Befehle gehen sofort auf Sendung. Die Windows-Firewall fragt eventuell; läuft Companion auf einem anderen Rechner, die IP dieses Rechners statt \"localhost\" verwenden.")
+            };
+            var lv = new ListView { Location = new Point(14, 144), Size = new Size(930, 172), View = View.Details, FullRowSelect = true, HeaderStyle = ColumnHeaderStyle.Nonclickable };
+            lv.Columns.Add(Dil.T("Adres", "Address", "Adresse"), 380); lv.Columns.Add(Dil.T("Ne yapar", "What it does", "Funktion"), 520);
+            Action doldur = () =>
+            {
+                lv.Items.Clear();
+                foreach (var k in KontrolSunucu.Komutlar()) lv.Items.Add(new ListViewItem(new[] { "http://localhost:" + A.KontrolPort + "/" + k[0], k[1] }));
+                for (int i = 0; i < A.Hazirlar.Count; i++) lv.Items.Add(new ListViewItem(new[] { "http://localhost:" + A.KontrolPort + "/hazir/" + (i + 1), Dil.T("Hazır ayar: ", "Preset: ", "Vorlage: ") + A.Hazirlar[i].Ad }));
+                string ip = KontrolSunucu.YerelIp();
+                if (ip != "")
+                    lv.Items.Insert(0, new ListViewItem(new[] { "http://" + ip + ":" + A.KontrolPort + "/grafik/?vmix", Dil.T("Grafik: ağdaki başka bilgisayarın vMix'i için Web Browser adresi", "Graphic: Web Browser address for vMix on another computer", "Grafik: Web-Browser-Adresse für vMix auf einem anderen Rechner") }));
+            };
+            doldur();
+            p.VisibleChanged += (o, e) => { if (p.Visible) doldur(); };   // hazır ayarlar değişmiş olabilir
+            Action kopyala = () => { if (lv.SelectedItems.Count > 0) try { Clipboard.SetText(lv.SelectedItems[0].Text); } catch { } };
+            var btnKopya = new Button { Text = Dil.T("Seçili adresi kopyala", "Copy selected address", "Gewählte Adresse kopieren"), Location = new Point(14, 322), Size = new Size(200, 30), FlatStyle = FlatStyle.System };
+            btnKopya.Click += (o, e) => kopyala();
+            lv.DoubleClick += (o, e) => kopyala();
+            var chkComp = new CheckBox { Text = Dil.T("Durumu Companion'a bildir (tuş renkleri)", "Report status to Companion (button colours)", "Status an Companion melden (Tastenfarben)"), Location = new Point(14, 362), AutoSize = true, Checked = A.CompanionAcik };
+            p.Controls.Add(new Label { Text = Dil.T("Companion adresi", "Companion address", "Companion-Adresse"), Location = new Point(420, 364), AutoSize = true });
+            var txtComp = new TextBox { Text = A.CompanionAdres, Location = new Point(560, 360), Size = new Size(384, 26) };
+            lblComp = new Label { Location = new Point(14, 394), Size = new Size(930, 36), ForeColor = Color.FromArgb(60, 70, 85) };
+            KompDurumYaz();
+
+            chkAcik.CheckedChanged += (o, e) => { A.KontrolAcik = chkAcik.Checked; Kaydet(); KontrolBaslat(); };
+            nudPort.ValueChanged += (o, e) =>
+            {
+                int yeni = (int)nudPort.Value;
+                if (Ayar.VmixPortu(yeni)) { lblPort.Text = Dil.T("8088 ve 8099 vMix'in kendi portları. Başka bir port seçin, örn. 8090.", "8088 and 8099 are vMix's own ports. Choose another, e.g. 8090.", "8088 und 8099 sind Ports von vMix. Bitte einen anderen wählen, z. B. 8090."); return; }
+                lblPort.Text = "";
+                A.KontrolPort = yeni; Kaydet(); KontrolBaslat(); doldur();
+            };
+            chkComp.CheckedChanged += (o, e) => { A.CompanionAcik = chkComp.Checked; Kaydet(); KompDurumYaz(); };
+            txtComp.Leave += (o, e) =>
+            {
                 string ca = txtComp.Text.Trim();
                 if (ca != "" && !ca.StartsWith("http", StringComparison.OrdinalIgnoreCase)) ca = "http://" + ca;
                 A.CompanionAdres = ca == "" ? "http://127.0.0.1:8000" : ca;
-                Kaydet();
-                KontrolBaslat();
-            }
+                txtComp.Text = A.CompanionAdres; Kaydet();
+            };
+            p.Controls.AddRange(new Control[] { btnAc, lblKontrol, chkAcik, nudPort, lblPort, aciklama, lv, btnKopya, chkComp, txtComp, lblComp });
         }
 
         // ---- Sayfa 5: YouTube yorumları ----
@@ -3889,21 +3900,6 @@ namespace Technoscope
             btnSifirla.Click += (o, e) => AyarlariSifirla();
             p.Controls.AddRange(new Control[] { btnDisa, btnIce, btnSifirla });
             ipucu.SetToolTip(btnSifirla, Dil.T("İsimleri, listeyi, API anahtarını ve diğer bütün ayarları siler. Dil ve tema kalır.", "Clears names, list, API key and all other settings. Language and theme stay.", "Löscht Namen, Liste, API-Schlüssel und alle anderen Einstellungen. Sprache und Thema bleiben."));
-            // "Uzaktan kontrol" kontrol panelini doğrudan tarayıcıda yeni sekmede açar; adres listesi ve Companion ayarları yanındaki düğmede
-            var btnKontrol = new Button { Text = Dil.T("Uzaktan kontrol", "Remote control", "Fernsteuerung"), Location = new Point(130, 398), Size = new Size(170, 32), FlatStyle = FlatStyle.System };
-            btnKontrol.Click += (o, e) =>
-            {
-                if (!A.KontrolAcik || !KontrolSunucu.Calisiyor) { KontrolAyarlari(); return; }
-                try { Process.Start(KontrolAdresi()); } catch { }
-            };
-            ipucu.SetToolTip(btnKontrol, Dil.T("Kontrol panelini tarayıcıda açar", "Opens the control panel in the browser", "Öffnet das Steuerpanel im Browser"));
-            var btnKontrolAyar = new Button { Text = Dil.T("Ayarlar…", "Settings…", "Einstellungen…"), Location = new Point(306, 398), Size = new Size(110, 32), FlatStyle = FlatStyle.System };
-            btnKontrolAyar.Click += (o, e) => KontrolAyarlari();
-            ipucu.SetToolTip(btnKontrolAyar, Dil.T("Port, ağ erişimi, komut adresleri, Stream Deck / Companion", "Port, network access, command addresses, Stream Deck / Companion", "Port, Netzwerkzugriff, Befehlsadressen, Stream Deck / Companion"));
-            p.Controls.Add(btnKontrol);
-            p.Controls.Add(btnKontrolAyar);
-            lblKontrol = new Label { Location = new Point(424, 406), Size = new Size(524, 20), Tag = "sabit", ForeColor = Tema.Ikincil, AutoEllipsis = true };
-            p.Controls.Add(lblKontrol);
             btnLogoSec.Click += (o, e) => LogoSec();
             btnKlasor.Click += (o, e) => KlasorSec();
             btnKur.Click += (o, e) => SablonuKur(true);
@@ -3990,7 +3986,7 @@ namespace Technoscope
         {
             yukleniyor = true;
             nudSayi.Value = A.Sayi;
-            cmbOran.SelectedIndex = A.Oran;
+            cmbOran.SelectedIndex = 1;
             DuzenleriDoldur();
             SatirlariGoster();
             for (int i = 0; i < Ayar.EnFazla; i++) { txtAd[i].Text = A.K[i].Ad; txtUnvan[i].Text = A.K[i].Unvan; chkGoster[i].Checked = A.K[i].Goster; }
@@ -4024,7 +4020,7 @@ namespace Technoscope
 
         void Topla()
         {
-            A.Sayi = (int)nudSayi.Value; DuzenAl(); A.Oran = Math.Max(0, cmbOran.SelectedIndex);
+            A.Sayi = (int)nudSayi.Value; DuzenAl(); A.Oran = 1;
             for (int i = 0; i < Ayar.EnFazla; i++) { A.K[i].Ad = txtAd[i].Text.Trim(); A.K[i].Unvan = txtUnvan[i].Text.Trim(); A.K[i].Goster = chkGoster[i].Checked; }
             A.GundemEtiketi = txtEtiket.Text.Trim(); A.Baslik = txtBaslik.Text.Trim(); A.Kayan = txtKayan.Text.Trim(); A.KayanSure = (int)nudSure.Value;
             A.UstEtiket = txtUst.Text.Trim(); A.UstGoster = chkUst.Checked; A.CanliEtiketi = txtCanli.Text.Trim(); A.CanliGoster = chkCanli.Checked;

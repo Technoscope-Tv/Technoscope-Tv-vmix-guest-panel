@@ -82,7 +82,7 @@ jobs:
             $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\kart-$d.png",$d,"acik","5" -Wait -PassThru
             "kart-$d.png: $($p.ExitCode)"
           }
-          foreach ($s in @(@("yayin","1"),@("logo","3"))) {
+          foreach ($s in @(@("yayin","1"),@("logo","3"),@("kontrol","6"))) {
             $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\$($s[0])-tr.png","tr","acik",$s[1] -Wait -PassThru
             "$($s[0])-tr.png: $($p.ExitCode)"
           }
