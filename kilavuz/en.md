@@ -133,13 +133,14 @@ Shows a viewer question or your own text in the bottom bar: while the card is on
 - **Next approved comment** cycles through the comments you added to the ticker.
 - When **Time on screen** runs out the card closes by itself (0 = stays until you press **Remove card**). The remaining time is shown on the tab.
 
-## DSF · natural sound under {#dsf}
+## Guests + Video {#video}
 
-A second graphic output for guests talking in small windows while a video plays. Pick the layout on the **DSF** tab: **video on top, guests below**, **video left, guests right** or **full-screen video, guests in the corner**. The video area and guest windows are 16:9, name straps below the windows. DSF is for 1–5 guests; with more, the first 5 are shown.
+A second graphic output for guests talking in small windows while a video plays (formerly DSF). Pick the layout on the **Guests + Video** tab: **video on top, guests below**, **video left, guests right** or **full-screen video, guests in the corner**. The video area and guest windows are 16:9, name straps below the windows. In "video on top" the guest boxes are at most 480×270 (with 3 guests the video is 844×475); with 4–5 guests the boxes shrink to fit side by side. This layout is for 1–5 guests; with more, the first 5 are shown.
 
-- In vMix add a separate **Web Browser** input with the tab's **vMix address (DSF)** as URL (the normal address with `&dsf` added). Width / Height as the normal input.
-- Place the cameras and the video on this input as layers. The values are in **Window positions (DSF)…**; the video area is at the end of the list. The normal layout's values are on the **Normal** tab of the same window.
-- The normal layout and its crops do not change. Switch between them by changing the input in vMix.
+- In vMix add a separate **Web Browser** input with the tab's **vMix address (video layout)** as URL (the normal address with `&video` added; the v2.0 `&dsf` still works). Width / Height as the normal input.
+- Place the cameras and the video on this input as layers. The values are on the **Guests + Video** tab of the **Window positions…** window; the video area is at the end of the list. The normal layout's values are on the **Normal** tab of the same window.
+- The normal layout and its crops do not change.
+- **Switch button:** at the bottom right of the tab, type vMix's address in the **vMix** box (on the same computer `127.0.0.1:8088`; the port from vMix → Settings → Web Controller). Press **Get inputs from vMix**, then pick the two Web Browser inputs in **Normal layout** and **Video layout**. You do this once; it is saved. Then **Switch to video layout ▶** puts the video layout input on air in vMix (Cut); the button becomes **◀ Back to normal layout** and pressing it again returns to the normal input.
 - Names, topic, ticker, clock, LIVE and logo are shared by both outputs.
 
 ## Remote control: phone, tablet, Stream Deck {#companion}

@@ -133,13 +133,14 @@ Zeigt eine Zuschauerfrage oder eigenen Text in der unteren Leiste: solange die K
 - **Nächster freigegebener Kommentar** zeigt nacheinander die Kommentare aus der Laufschrift.
 - Nach Ablauf der **Anzeigedauer** schließt sich die Karte selbst (0 = bis **Karte entfernen**). Die Restzeit steht im Reiter.
 
-## DSF · O-Ton unter {#dsf}
+## Gäste + Video {#video}
 
-Ein zweiter Grafikausgang, damit Gäste in kleinen Fenstern sprechen, während ein Video läuft. Anordnung im Reiter **DSF** wählen: **Video oben, Gäste unten**, **Video links, Gäste rechts** oder **Vollbild-Video, Gäste in der Ecke**. Videofläche und Gastfenster sind 16:9, Bauchbinden unter den Fenstern. DSF ist für 1–5 Gäste; bei mehr werden die ersten 5 gezeigt.
+Ein zweiter Grafikausgang, damit Gäste in kleinen Fenstern sprechen, während ein Video läuft (früher DSF). Anordnung im Reiter **Gäste + Video** wählen: **Video oben, Gäste unten**, **Video links, Gäste rechts** oder **Vollbild-Video, Gäste in der Ecke**. Videofläche und Gastfenster sind 16:9, Bauchbinden unter den Fenstern. Bei "Video oben" sind die Gastfenster höchstens 480×270 (bei 3 Gästen ist das Video 844×475); bei 4–5 Gästen werden sie so klein, dass sie nebeneinander passen. Diese Anordnung ist für 1–5 Gäste; bei mehr werden die ersten 5 gezeigt.
 
-- In vMix einen eigenen **Web Browser**-Eingang mit der **vMix-Adresse (DSF)** aus dem Reiter anlegen (normale Adresse mit `&dsf`). Width / Height wie beim normalen Eingang.
-- Kameras und Video als Ebenen auf diesen Eingang legen. Die Werte stehen in **Fensterpositionen (DSF)…**; die Videofläche steht am Ende der Liste. Die Werte der normalen Anordnung im Reiter **Normal** desselben Fensters.
-- Die normale Anordnung und ihre Crops ändern sich nicht. Umgeschaltet wird in vMix über den Eingang.
+- In vMix einen eigenen **Web Browser**-Eingang mit der **vMix-Adresse (Video-Anordnung)** aus dem Reiter anlegen (normale Adresse mit `&video`; das `&dsf` aus v2.0 funktioniert weiter). Width / Height wie beim normalen Eingang.
+- Kameras und Video als Ebenen auf diesen Eingang legen. Die Werte stehen im Reiter **Gäste + Video** des Fensters **Fensterpositionen…**; die Videofläche steht am Ende der Liste. Die Werte der normalen Anordnung im Reiter **Normal** desselben Fensters.
+- Die normale Anordnung und ihre Crops ändern sich nicht.
+- **Umschaltknopf:** unten rechts im Reiter die Adresse von vMix ins Feld **vMix** schreiben (auf demselben Rechner `127.0.0.1:8088`; Port aus vMix → Settings → Web Controller). **Eingänge aus vMix holen** drücken, dann unter **Normale Anordnung** und **Video-Anordnung** die beiden Web-Browser-Eingänge wählen. Das geschieht einmal und wird gespeichert. Danach nimmt **Zur Video-Anordnung ▶** den Eingang der Video-Anordnung in vMix auf Sendung (Cut); der Knopf wird zu **◀ Zurück zur normalen Anordnung** und schaltet beim nächsten Druck zurück.
 - Namen, Thema, Laufschrift, Uhr, LIVE und Logo sind in beiden Ausgängen gleich.
 
 ## Fernsteuerung: Handy, Tablet, Stream Deck {#companion}

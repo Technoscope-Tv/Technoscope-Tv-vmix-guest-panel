@@ -134,13 +134,14 @@ Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir
 - **Ekranda kalma süresi** dolunca kart kendiliğinden kapanır (0 = siz **Kartı kaldır**'a basana kadar kalır). Kalan süre sekmede görünür.
 - Kart ekrandayken diğer değişiklikleri gönderseniz de süre sıfırlanmaz.
 
-## DSF · doğal ses fonda {#dsf}
+## Konuklar + Video {#video}
 
-Video oynarken konukların küçük pencerelerde konuşması için ikinci bir grafik çıkışı. **DSF** sekmesinden düzeni seçin: **video üstte, konuklar altta**, **video solda, konuklar sağda** ya da **tam ekran video, konuklar köşede**. Video alanı ve konuk pencereleri 16:9, isimlikler pencerelerin altında. DSF 1–5 konuk içindir; konuk sayısı 5'ten fazlaysa ilk 5 konuk gösterilir.
+Video oynarken konukların küçük pencerelerde konuşması için ikinci bir grafik çıkışı (eski adı DSF, doğal ses fonda). **Konuklar + Video** sekmesinden düzeni seçin: **video üstte, konuklar altta**, **video solda, konuklar sağda** ya da **tam ekran video, konuklar köşede**. Video alanı ve konuk pencereleri 16:9, isimlikler pencerelerin altında. "Video üstte" düzeninde konuk kutuları en fazla 480×270 (3 konukta video 844×475); 4–5 konukta kutular yan yana sığacak kadar küçülür. Bu düzen 1–5 konuk içindir; konuk sayısı 5'ten fazlaysa ilk 5 konuk gösterilir.
 
-- vMix'te ayrı bir **Web Browser** girişi açın, URL olarak sekmedeki **vMix adresi (DSF)**'yi yapıştırın (normal adresin sonuna `&dsf` eklenmiş hâli). Width / Height normal girişle aynı.
-- Kameraları ve videoyu bu girişe katman olarak yerleştirin. Değerler **Pencere konumları (DSF)…** penceresinde; listenin sonunda video alanı da var. Normal düzenin değerleri aynı pencerenin **Normal** sekmesinde.
-- Normal düzen ve onun crop'ları değişmez. İkisi arasında vMix'te girişi değiştirerek geçersiniz.
+- vMix'te ayrı bir **Web Browser** girişi açın, URL olarak sekmedeki **vMix adresi (video düzeni)**'ni yapıştırın (normal adresin sonuna `&video` eklenmiş hâli; v2.0'daki `&dsf` de çalışır). Width / Height normal girişle aynı.
+- Kameraları ve videoyu bu girişe katman olarak yerleştirin. Değerler **Pencere konumları…** penceresinin **Konuklar + Video** sekmesinde; listenin sonunda video alanı da var. Normal düzenin değerleri aynı pencerenin **Normal** sekmesinde.
+- Normal düzen ve onun crop'ları değişmez.
+- **Geçiş düğmesi:** sekmenin sağ altında **vMix** kutusuna vMix'in adresini yazın (aynı bilgisayarda `127.0.0.1:8088`; vMix → Settings → Web Controller'daki port). **Girişleri vMix'ten al**'a basın, sonra **Normal düzen** ve **Video düzeni** listelerinden iki Web Browser girişini seçin. Bu bir kere yapılır, kaydedilir. Sonra **Video düzenine geç ▶** düğmesi vMix'te video düzeni girişini programa alır (Cut); düğme **◀ Normal düzene dön** olur ve tekrar basınca normal girişe döner.
 - İsimler, gündem, kayan yazı, saat, CANLI ve logo iki çıkışta ortaktır.
 
 ## Uzaktan kontrol: telefon, tablet, Stream Deck {#companion}
