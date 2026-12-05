@@ -347,14 +347,12 @@ namespace Technoscope
             {
                 int c = siralar[ri];
                 double sutunW = (W - (c - 1) * bosluk) / c, y = Y0 + ri * (siraH + bosluk);
+                // Pencereler her zaman 16:9 ("Alanı doldur" kaldırıldı, oran yok sayılır); sıra bir bütün olarak ortalanır
+                double w = Math.Min(sutunW, (siraH - kh - kg) * 16 / 9), h = w * 9 / 16;
+                double sol = X0 + (W - (c * w + (c - 1) * bosluk)) / 2, yy = y + (siraH - (h + kg + kh)) / 2;
                 for (int ci = 0; ci < c; ci++)
                 {
-                    double x = X0 + ci * (sutunW + bosluk), w = sutunW, h = siraH - kh - kg, yy = y;
-                    // "Alanı doldur" kaldırıldı: pencereler her zaman 16:9 (oran yok sayılır)
-                    {
-                        double w2 = Math.Min(sutunW, h * 16 / 9), h2 = w2 * 9 / 16;
-                        x += (sutunW - w2) / 2; yy = y + (siraH - (h2 + kg + kh)) / 2; w = w2; h = h2;
-                    }
+                    double x = sol + ci * (w + bosluk);
                     l.Add(new Pencere { X = Math.Round(x, 2), Y = Math.Round(yy, 2), W = Math.Round(w, 2), H = Math.Round(h, 2), Kh = kh, Kg = kg, Icerde = icerde });
                 }
             }
@@ -2005,8 +2003,8 @@ namespace Technoscope
                 kontrol(Cikti.Eski(tmp), "Eski şablon fark edilir");
                 kontrol(Cikti.Url(tmp).StartsWith("file:///") && Cikti.Url(tmp).EndsWith(Cikti.SablonAdi + "?vmix"), "vMix adresi (?vmix)");
                 kontrol(Cikti.Sablon().Contains("/[?&]vmix\\b/i.test(location.search)"), "Şablon: boyut uyarısı yalnızca vMix adresinde");
-                var pa = Yerlesim.Hesapla(a)[0]; var pd = Yerlesim.Hesapla(new Ayar())[0];
-                kontrol(Cikti.Konumlar(a).Contains("X " + Cikti.Sayi(pa.X) + "   Y " + Cikti.Sayi(pa.Y)) && Cikti.Konumlar(new Ayar()).Contains("X " + Cikti.Sayi(pd.X * 2) + "   Y " + Cikti.Sayi(pd.Y * 2)), "Pencere konumları (çıkış pikseli)");
+                var pa0 = Yerlesim.Hesapla(a)[0]; var pd0 = Yerlesim.Hesapla(new Ayar())[0];
+                kontrol(Cikti.Konumlar(a).Contains("X " + Cikti.Sayi(pa0.X) + "   Y " + Cikti.Sayi(pa0.Y)) && Cikti.Konumlar(new Ayar()).Contains("X " + Cikti.Sayi(pd0.X * 2) + "   Y " + Cikti.Sayi(pd0.Y * 2)), "Pencere konumları (çıkış pikseli)");
                 // vMix katmanı: kırpılan görüntü pencereye tam oturur (4K, 3 konuk, 1. pencere)
                 var pk = Yerlesim.Hesapla(new[] { 3 }, 0)[0];
                 bool katmanOk = true;
