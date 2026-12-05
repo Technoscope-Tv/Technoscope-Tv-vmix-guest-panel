@@ -71,18 +71,18 @@ jobs:
             "panel-$d-$t.png: $($p.ExitCode)"
           } }
           foreach ($d in "tr","en","de") {
-            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\gorunum-$d.png",$d,"acik","2" -Wait -PassThru
+            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\gorunum-$d.png",$d,"acik","3" -Wait -PassThru
             "gorunum-$d.png: $($p.ExitCode)"
           }
           foreach ($d in "tr","en","de") {
-            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\yorumlar-$d.png",$d,"acik","4" -Wait -PassThru
+            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\yorumlar-$d.png",$d,"acik","5" -Wait -PassThru
             "yorumlar-$d.png: $($p.ExitCode)"
           }
           foreach ($d in "tr","en","de") {
-            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\kart-$d.png",$d,"acik","5" -Wait -PassThru
+            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\kart-$d.png",$d,"acik","6" -Wait -PassThru
             "kart-$d.png: $($p.ExitCode)"
           }
-          foreach ($s in @(@("yayin","1"),@("logo","3"),@("kontrol","6"),@("dsf","7"))) {
+          foreach ($s in @(@("video","1"),@("yayin","2"),@("logo","4"),@("kontrol","7"))) {
             $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\$($s[0])-tr.png","tr","acik",$s[1] -Wait -PassThru
             "$($s[0])-tr.png: $($p.ExitCode)"
           }

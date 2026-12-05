@@ -659,8 +659,8 @@
     return s;
   }
 
-  // DSF çıkışı (…?vmix&dsf): video alanı + en fazla 5 konuk, ayarlar.js → dsf
-  var DSF = /[?&]dsf\b/i.test(location.search);
+  // Konuklar + Video çıkışı (…?vmix&video; v2.0 adresi &dsf de çalışır): video alanı + en fazla 5 konuk, ayarlar.js → dsf
+  var DSF = /[?&](video|dsf)\b/i.test(location.search);
   var videoCerceve = null;
   function yerlestir(cfg) {
     var dsf = DSF && cfg.dsf && cfg.dsf.pencereler && cfg.dsf.pencereler.length ? cfg.dsf : null;
