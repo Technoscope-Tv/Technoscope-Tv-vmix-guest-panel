@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.29.0.0")]
+[assembly: AssemblyVersion("1.30.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -1479,6 +1479,7 @@ namespace Technoscope
                     while (!string.IsNullOrEmpty(oku.ReadLine())) { }
                     var p = ilk.Split(' ');
                     if (p.Length >= 2 && p[0] == "GET" && GrafikSun(ns, p[1])) return;
+                    if (p.Length >= 2 && p[0] == "GET" && IkonSun(ns, p[1])) return;
                     string yanit, tur = "text/plain";
                     int kod = 200;
                     if (p.Length < 2 || (p[0] != "GET" && p[0] != "POST")) { kod = 400; yanit = "?"; }
@@ -1503,6 +1504,48 @@ namespace Technoscope
                 }
                 catch { }
             }
+        }
+
+        // Kontrol paneli ana ekrana / kısayola eklenince görünen simgeler ve web uygulaması bildirimi
+        static readonly Dictionary<string, string> Ikonlar = new Dictionary<string, string>
+        {
+            { "favicon.ico", "panel-32.png" }, { "ikon-32.png", "panel-32.png" },
+            { "apple-touch-icon.png", "panel-180.png" }, { "apple-touch-icon-precomposed.png", "panel-180.png" },
+            { "ikon-192.png", "panel-192.png" }, { "ikon-512.png", "panel-512.png" },
+        };
+
+        public static string Manifest()
+        {
+            return "{\"name\":\"vMix Guest Panel\",\"short_name\":\"Guest Panel\",\"start_url\":\"/\",\"scope\":\"/\",\"display\":\"standalone\"," +
+                "\"background_color\":\"#0b1424\",\"theme_color\":\"#0b1424\",\"icons\":[" +
+                "{\"src\":\"/ikon-192.png\",\"sizes\":\"192x192\",\"type\":\"image/png\"}," +
+                "{\"src\":\"/ikon-512.png\",\"sizes\":\"512x512\",\"type\":\"image/png\"}," +
+                "{\"src\":\"/apple-touch-icon.png\",\"sizes\":\"180x180\",\"type\":\"image/png\"}]}";
+        }
+
+        public static byte[] IkonVerisi(string yol)
+        {
+            string ad;
+            if (!Ikonlar.TryGetValue(yol, out ad)) return null;
+            using (var st = Assembly.GetExecutingAssembly().GetManifestResourceStream(ad))
+            {
+                if (st == null) return null;
+                var ms = new MemoryStream(); st.CopyTo(ms); return ms.ToArray();
+            }
+        }
+
+        static bool IkonSun(Stream ns, string hedef)
+        {
+            string yol; Dictionary<string, string> q;
+            AdresAyir(hedef, out yol, out q);
+            byte[] govde; string tur;
+            if (yol == "manifest.webmanifest") { govde = Encoding.UTF8.GetBytes(Manifest()); tur = "application/manifest+json; charset=utf-8"; }
+            else { govde = IkonVerisi(yol); tur = "image/png"; }
+            if (govde == null) return false;
+            var bas = Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: " + tur + "\r\nAccess-Control-Allow-Origin: *\r\nCache-Control: max-age=86400\r\nContent-Length: " + govde.Length + "\r\nConnection: close\r\n\r\n");
+            ns.Write(bas, 0, bas.Length);
+            ns.Write(govde, 0, govde.Length);
+            return true;
         }
 
         // Programdaki "Kontrol adresleri" listesi ve kök sayfa için
@@ -2082,6 +2125,7 @@ namespace Technoscope
                 kontrol(panel.StartsWith("<!doctype html>") && panel.Contains("fetch(\"/durum\"") && panel.Contains("\"isimlik/hepsi/gizle\"") && !panel.Contains("/degistir\")); });") && panel.Contains("button.acik { background: #d62d3a; }") && !panel.Contains("/*T*/{}") && panel.Contains("\"kartGoster\":"), "Kontrol paneli sayfası");
                 kontrol(dj.Contains("\"ustGoster\":true") && dj.Contains("\"yerGoster\":true") && dj.Contains("\"saat\":true") && dj.Contains("\"kartSure\":15") && !panel.Contains("konukForm") && panel.Contains("id=\"kartYt\"") && panel.Contains("fetch(\"/yorumlar\"") && panel.Contains("\"yorum/ekle\" + id"), "Kontrol paneli: üst etiket, yer, saat, kart ayarları");
                 kontrol(panel.Contains("id=\"ytBaslat\"") && panel.Contains("yorum/sayi?n=") && panel.Contains("yorum/duzenle?") && panel.Contains("id=\"ytGoster\""), "Kontrol paneli: yorum alma, kayan yazıda göster, en fazla, düzenle");
+                kontrol(panel.Contains("apple-touch-icon.png") && panel.Contains("manifest.webmanifest") && KontrolSunucu.IkonVerisi("apple-touch-icon.png") != null && KontrolSunucu.IkonVerisi("ikon-512.png") != null && KontrolSunucu.IkonVerisi("favicon.ico") != null && KontrolSunucu.Manifest().Contains("ikon-512.png"), "Kontrol paneli: kısayol simgeleri");
                 kontrol(dj.Contains("\"baslik\":\"\"") && dj.Contains("\"kayanSure\":28") && dj.Contains("\"kayanGoster\":true") && dj.Contains("\"kayan\":true"), "Kontrol paneli yazı alanları");
 
                 // ---- Companion tuş renkleri: durum değişkenlere gider ----
