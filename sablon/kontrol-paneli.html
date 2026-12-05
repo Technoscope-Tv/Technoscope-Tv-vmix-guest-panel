@@ -213,6 +213,8 @@ function ciz(d) {
   var acik = d.konuklar.filter(function (x) { return x.goster; }).length, toplam = d.konuklar.length;
   k.appendChild(dugme(acik === toplam ? "acik" : "notr", T.hepsiGoster, acik === toplam ? T.ekranda : acik + " / " + toplam, "isimlik/hepsi/goster"));
   k.appendChild(dugme(acik === 0 ? "kapali" : "notr", T.hepsiGizle, acik === 0 ? T.kapali : "", "isimlik/hepsi/gizle"));
+  // vMix'te normal düzen ↔ video düzeni (girişler programda seçiliyse)
+  if (d.gecis) o.appendChild(dugme(d.gecis === 2 ? "acik" : "notr", d.gecis === 2 ? T.normalDon : T.videoGec, d.gecis === 2 ? T.videoda : T.normalde, d.gecis === 2 ? "duzen/normal" : "duzen/video"));
   o.appendChild(acKapa(d.canli, T.canli, "canli/degistir"));
   o.appendChild(acKapa(d.ustGoster, T.ustGoster, "ust/degistir"));
   o.appendChild(acKapa(d.yerGoster, T.yerGoster, "yer/degistir"));

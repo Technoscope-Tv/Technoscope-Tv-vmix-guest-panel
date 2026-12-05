@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -2295,6 +2295,7 @@ namespace Technoscope
                 // ---- Kontrol paneli ----
                 var pa = new Ayar { Sayi = 2 }; pa.K[0].Ad = "Ayşe \"D\""; pa.K[1].Goster = false; pa.Hazirlar.Add(new Hazir { Ad = "Pazar" });
                 string dj = AnaForm.DurumJson(pa, true, 3), panel = AnaForm.KontrolPaneli();
+                kontrol(dj.Contains("\"gecis\":0") && AnaForm.DurumJson(pa, true, 3, 2).Contains("\"gecis\":2") && panel.Contains("\"duzen/normal\"") && panel.Contains("\"duzen/video\"") && panel.Contains("\"normalDon\""), "Kontrol paneli: normal ↔ video düzeni düğmesi");
                 kontrol(dj.Contains("\"konuklar\":[{\"ad\":\"Ayşe \\\"D\\\"\",\"unvan\":\"\",\"goster\":true},{\"ad\":\"\",\"unvan\":\"\",\"goster\":false}]") && dj.Contains("\"kart\":true") && dj.Contains("\"hazirlar\":[\"Pazar\"]") && dj.Contains("\"onayliYorum\":3"), "Kontrol paneli durum bilgisi");
                 kontrol(panel.StartsWith("<!doctype html>") && panel.Contains("fetch(\"/durum\"") && panel.Contains("\"isimlik/hepsi/gizle\"") && !panel.Contains("/degistir\")); });") && panel.Contains("button.acik { background: #d62d3a; }") && !panel.Contains("/*T*/{}") && panel.Contains("\"kartGoster\":"), "Kontrol paneli sayfası");
                 kontrol(dj.Contains("\"ustGoster\":true") && dj.Contains("\"yerGoster\":true") && dj.Contains("\"saat\":true") && dj.Contains("\"kartSure\":15") && !panel.Contains("konukForm") && panel.Contains("id=\"kartYt\"") && panel.Contains("fetch(\"/yorumlar\"") && panel.Contains("\"yorum/ekle\" + id"), "Kontrol paneli: üst etiket, yer, saat, kart ayarları");
@@ -3293,7 +3294,13 @@ namespace Technoscope
             Func<string, bool> gecerli = islem => islem == "goster" || islem == "gizle" || islem == "degistir";
             if (yol == "") return KontrolPaneli();
             if (yol == "komutlar") return KontrolSayfasi();
-            if (yol == "durum") return DurumJson(A, KartAcik(), yorumKuyrugu());
+            if (yol == "durum") { VmixTazele(); return DurumJson(A, KartAcik(), yorumKuyrugu(), GecisDurumu()); }
+            // ---- vMix'te normal düzen ↔ video düzeni (programdaki geçiş düğmesinin aynısı) ----
+            if (p.Length == 2 && p[0] == "duzen" && (p[1] == "video" || p[1] == "normal" || p[1] == "degistir"))
+            {
+                string h = DuzenGec(p[1]);
+                return h == null ? "OK" : h;
+            }
             if (yol == "gonder") { Gonder(); return "OK"; }
             // ---- YouTube yorumları (kontrol paneli): gelenleri kayan yazıya ekle / kartta göster / gizle, kayan yazıdakileri çıkar ----
             if (yol == "yorumlar") return YorumlarJson();
@@ -3424,9 +3431,9 @@ namespace Technoscope
         }
 
         // Kontrol panelinin her saniye okuduğu durum (Companion'ın eski "durum" alanları da korunur)
-        internal static string DurumJson(Ayar a, bool kartAcik, int yorumSayisi)
+        internal static string DurumJson(Ayar a, bool kartAcik, int yorumSayisi, int gecis = 0)
         {
-            var sb = new StringBuilder("{\"surum\":").Append(Cikti.Js(Cikti.SablonSurum)).Append(",\"konukSayisi\":").Append(a.Sayi)
+            var sb = new StringBuilder("{\"surum\":").Append(Cikti.Js(Cikti.SablonSurum)).Append(",\"gecis\":").Append(gecis).Append(",\"konukSayisi\":").Append(a.Sayi)
                 .Append(",\"canli\":").Append(a.CanliGoster ? "true" : "false").Append(",\"kayan\":").Append(a.KayanGoster ? "true" : "false")
                 .Append(",\"yorumlar\":").Append(a.YorumGoster ? "true" : "false").Append(",\"kart\":").Append(kartAcik ? "true" : "false")
                 .Append(",\"onayliYorum\":").Append(yorumSayisi)
@@ -3482,6 +3489,10 @@ namespace Technoscope
                 new[] { "hepsiGoster", "Hepsini göster", "Show all", "Alle zeigen" },
                 new[] { "hepsiGizle", "Hepsini gizle", "Hide all", "Alle ausblenden" },
                 new[] { "canli", "CANLI rozeti", "LIVE badge", "LIVE-Badge" },
+                new[] { "videoGec", "Video düzenine geç ▶", "Switch to video layout ▶", "Zur Video-Anordnung ▶" },
+                new[] { "normalDon", "◀ Normal düzene dön", "◀ Back to normal layout", "◀ Zurück zur normalen Anordnung" },
+                new[] { "videoda", "Video düzeni yayında", "Video layout on air", "Video-Anordnung auf Sendung" },
+                new[] { "normalde", "Normal düzen yayında", "Normal layout on air", "Normale Anordnung auf Sendung" },
                 new[] { "yorumlar", "YouTube yorumları", "YouTube comments", "YouTube-Kommentare" },
                 new[] { "sonraki", "Sıradaki yorum", "Next comment", "Nächster Kommentar" },
                 new[] { "yuklensin", "yüklenip yayına gönderilsin mi?", "load and send to air?", "laden und senden?" },
@@ -3559,6 +3570,68 @@ namespace Technoscope
             lblComp.Text = (CompanionDurum.Durum != "" ? "● " + CompanionDurum.Durum + "\n" : "") + Dil.T("Değişkenler: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = açık, 0 = kapalı). Ayrıntı: kılavuz → Stream Deck tuş renkleri.", "Variables: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = on, 0 = off). Details: manual → Stream Deck button colours.", "Variablen: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = an, 0 = aus). Details: Handbuch → Stream-Deck-Tastenfarben.");
         }
 
+        // vMix'te programdaki giriş (anahtar); geçiş düğmesi ve kontrol paneli bunu gösterir
+        string programda = "";
+        DateTime programdaZaman = DateTime.MinValue;
+        bool programdaOkunuyor;
+        Action gecisDugmeYaz;
+
+        // 0 girişler seçilmemiş, 1 normal düzen (ya da başka giriş) yayında, 2 video düzeni yayında
+        int GecisDurumu()
+        {
+            if (A.NormalGirisAnahtar == "" || A.VideoGirisAnahtar == "" || A.NormalGirisAnahtar == A.VideoGirisAnahtar) return 0;
+            return programda != "" && programda == A.VideoGirisAnahtar ? 2 : 1;
+        }
+
+        // Kontrol paneli durumu sorarken programdaki girişi vMix'ten en fazla 2 sn'de bir, arka planda tazeler
+        void VmixTazele()
+        {
+            if (Demo || GecisDurumu() == 0 || programdaOkunuyor || (DateTime.UtcNow - programdaZaman).TotalSeconds < 2) return;
+            programdaOkunuyor = true;
+            string adres = A.VmixAdres;
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                string pr = null;
+                try { VmixApi.Girisler(adres, out pr); } catch { }
+                try
+                {
+                    BeginInvoke((Action)(() =>
+                    {
+                        programdaOkunuyor = false; programdaZaman = DateTime.UtcNow;
+                        if (pr != null && pr != programda) { programda = pr; if (gecisDugmeYaz != null) gecisDugmeYaz(); }
+                    }));
+                }
+                catch { programdaOkunuyor = false; }
+            });
+        }
+
+        // yon: "video", "normal" ya da "degistir". Başarılıysa null, değilse hata metni (UI iş parçacığında çağrılır)
+        internal string DuzenGec(string yon)
+        {
+            if (GecisDurumu() == 0)
+            {
+                string m = Dil.T("Önce \"Konuklar + Video\" sekmesinde \"Girişleri vMix'ten al\"a basın, sonra normal düzen ve video düzeni girişlerini seçin.", "First press \"Get inputs from vMix\" on the \"Guests + Video\" tab, then pick the normal and the video layout inputs.", "Zuerst im Reiter \"Gäste + Video\" \"Eingänge aus vMix holen\" drücken, dann die Eingänge für normale und Video-Anordnung wählen.");
+                lblAltDurum.Text = m; return m;
+            }
+            string adres = A.VmixAdres, hedef, hedefAd;
+            try
+            {
+                if (yon == "degistir") { string pr; VmixApi.Girisler(adres, out pr); programda = pr; yon = pr == A.VideoGirisAnahtar ? "normal" : "video"; }
+                bool video = yon == "video";
+                hedef = video ? A.VideoGirisAnahtar : A.NormalGirisAnahtar; hedefAd = video ? A.VideoGirisAd : A.NormalGirisAd;
+                VmixApi.Gec(adres, hedef);
+            }
+            catch (Exception ex)
+            {
+                string m = Dil.T("vMix'e bağlanılamadı (", "Could not reach vMix (", "vMix nicht erreichbar (") + VmixApi.Kok(adres) + "): " + ex.Message;
+                lblAltDurum.Text = m; return m;
+            }
+            programda = hedef; programdaZaman = DateTime.UtcNow;
+            if (gecisDugmeYaz != null) gecisDugmeYaz();
+            lblAltDurum.Text = Dil.T("vMix'te programa alındı: ", "Now on air in vMix: ", "In vMix auf Sendung: ") + hedefAd;
+            return null;
+        }
+
         // ---- Sayfa 2: Konuklar + Video: video + konuklar, normal düzenden ayrı ikinci çıkış (&video) ve vMix'te geçiş düğmesi ----
         void DsfSayfasi(Panel p)
         {
@@ -3616,11 +3689,10 @@ namespace Technoscope
             var btnGecis = new Button { Location = new Point(800, 360), Size = new Size(136, 62), FlatStyle = FlatStyle.Flat, BackColor = Mavi, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 9.5f), Tag = "sabit", Cursor = Cursors.Hand };
             btnGecis.FlatAppearance.BorderSize = 0;
             ipucu.SetToolTip(txtVmix, Dil.T("vMix'in adresi ve Web Controller portu (vMix → Settings → Web Controller; varsayılan 8088). vMix başka bilgisayardaysa onun IP'si.", "vMix address and Web Controller port (vMix → Settings → Web Controller; default 8088). If vMix runs on another computer, its IP.", "vMix-Adresse und Web-Controller-Port (vMix → Settings → Web Controller; Standard 8088). Läuft vMix auf einem anderen Rechner, dessen IP."));
-            string programda = "";
             bool girisDolduruluyor = false;
             Action dugmeYaz = () =>
             {
-                bool videoda = programda != "" && programda == A.VideoGirisAnahtar;
+                bool videoda = GecisDurumu() == 2;
                 btnGecis.Text = videoda ? Dil.T("◀  Normal düzene dön", "◀  Back to normal layout", "◀  Zurück zur normalen Anordnung") : Dil.T("Video düzenine geç  ▶", "Switch to video layout  ▶", "Zur Video-Anordnung  ▶");
             };
             Action<ComboBox, List<VmixApi.Giris>, string, string> listeKoy = (cmb, l, anahtar, ad) =>
@@ -3656,7 +3728,7 @@ namespace Technoscope
                     {
                         BeginInvoke((Action)(() =>
                         {
-                            if (l != null) { programda = pr; listeleriKoy(l); if (sonra != null) sonra(); }
+                            if (l != null) { programda = pr; programdaZaman = DateTime.UtcNow; listeleriKoy(l); if (sonra != null) sonra(); }
                             else if (!sessiz) lblAltDurum.Text = Dil.T("vMix'e bağlanılamadı (", "Could not reach vMix (", "vMix nicht erreichbar (") + VmixApi.Kok(adres) + "): " + hata;
                         }));
                     }
@@ -3689,38 +3761,12 @@ namespace Technoscope
             };
             btnGecis.Click += (o, e) =>
             {
-                if (A.NormalGirisAnahtar == "" || A.VideoGirisAnahtar == "" || A.NormalGirisAnahtar == A.VideoGirisAnahtar)
-                {
-                    lblAltDurum.Text = Dil.T("Önce \"Girişleri vMix'ten al\"a basın, sonra normal düzen ve video düzeni girişlerini seçin.", "First press \"Get inputs from vMix\", then pick the normal and the video layout inputs.", "Zuerst \"Eingänge aus vMix holen\" drücken, dann die Eingänge für normale und Video-Anordnung wählen.");
-                    return;
-                }
                 if (Demo) return;
-                string adres = A.VmixAdres, normal = A.NormalGirisAnahtar, video = A.VideoGirisAnahtar, normalAd = A.NormalGirisAd, videoAd = A.VideoGirisAd;
                 btnGecis.Enabled = false;
-                ThreadPool.QueueUserWorkItem(_ =>
-                {
-                    string pr = "", hata = null, hedef = video, hedefAd = videoAd;
-                    try
-                    {
-                        // Programdaki girişi vMix'ten tazele: video düzenindeyse normale, değilse videoya geç
-                        VmixApi.Girisler(adres, out pr);
-                        if (pr == video) { hedef = normal; hedefAd = normalAd; }
-                        VmixApi.Gec(adres, hedef);
-                    }
-                    catch (Exception ex) { hata = ex.Message; }
-                    try
-                    {
-                        BeginInvoke((Action)(() =>
-                        {
-                            btnGecis.Enabled = true;
-                            if (hata != null) { lblAltDurum.Text = Dil.T("vMix'e bağlanılamadı (", "Could not reach vMix (", "vMix nicht erreichbar (") + VmixApi.Kok(adres) + "): " + hata; return; }
-                            programda = hedef; dugmeYaz();
-                            lblAltDurum.Text = Dil.T("vMix'te programa alındı: ", "Now on air in vMix: ", "In vMix auf Sendung: ") + hedefAd;
-                        }));
-                    }
-                    catch { }
-                });
+                try { string h = DuzenGec("degistir"); if (h != null) lblAltDurum.Text = h; }
+                finally { btnGecis.Enabled = true; }
             };
+            gecisDugmeYaz = dugmeYaz;
             if (Demo)
             {
                 var ornek = new List<VmixApi.Giris> {
