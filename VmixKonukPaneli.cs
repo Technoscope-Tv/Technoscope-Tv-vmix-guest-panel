@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("1.27.0.0")]
+[assembly: AssemblyVersion("1.28.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -2067,7 +2067,7 @@ namespace Technoscope
                 string dj = AnaForm.DurumJson(pa, true, 3), panel = AnaForm.KontrolPaneli();
                 kontrol(dj.Contains("\"konuklar\":[{\"ad\":\"Ayşe \\\"D\\\"\",\"unvan\":\"\",\"goster\":true},{\"ad\":\"\",\"unvan\":\"\",\"goster\":false}]") && dj.Contains("\"kart\":true") && dj.Contains("\"hazirlar\":[\"Pazar\"]") && dj.Contains("\"onayliYorum\":3"), "Kontrol paneli durum bilgisi");
                 kontrol(panel.StartsWith("<!doctype html>") && panel.Contains("fetch(\"/durum\"") && panel.Contains("\"isimlik/hepsi/gizle\"") && !panel.Contains("/degistir\")); });") && panel.Contains("button.acik { background: #d62d3a; }") && !panel.Contains("/*T*/{}") && panel.Contains("\"kartGoster\":"), "Kontrol paneli sayfası");
-                kontrol(dj.Contains("\"ustGoster\":true") && dj.Contains("\"yerGoster\":true") && dj.Contains("\"saat\":true") && dj.Contains("\"kartSure\":15") && !panel.Contains("konukForm") && panel.Contains("id=\"kartYt\""), "Kontrol paneli: üst etiket, yer, saat, kart ayarları");
+                kontrol(dj.Contains("\"ustGoster\":true") && dj.Contains("\"yerGoster\":true") && dj.Contains("\"saat\":true") && dj.Contains("\"kartSure\":15") && !panel.Contains("konukForm") && panel.Contains("id=\"kartYt\"") && panel.Contains("fetch(\"/yorumlar\"") && panel.Contains("\"yorum/ekle\" + id"), "Kontrol paneli: üst etiket, yer, saat, kart ayarları");
                 kontrol(dj.Contains("\"baslik\":\"\"") && dj.Contains("\"kayanSure\":28") && dj.Contains("\"kayanGoster\":true") && dj.Contains("\"kayan\":true"), "Kontrol paneli yazı alanları");
 
                 // ---- Companion tuş renkleri: durum değişkenlere gider ----
@@ -3039,6 +3039,28 @@ namespace Technoscope
             if (yol == "komutlar") return KontrolSayfasi();
             if (yol == "durum") return DurumJson(A, KartAcik(), yorumKuyrugu());
             if (yol == "gonder") { Gonder(); return "OK"; }
+            // ---- YouTube yorumları (kontrol paneli): gelenleri kayan yazıya ekle / kartta göster / gizle, kayan yazıdakileri çıkar ----
+            if (yol == "yorumlar") return YorumlarJson();
+            if (p.Length == 2 && p[0] == "yorum")
+            {
+                string id, no; int sira;
+                q.TryGetValue("id", out id); id = id ?? "";
+                if (p[1] == "temizle") { OnayliKaldir(true); return "OK"; }
+                if (p[1] == "cikar")
+                {
+                    int i = id != "" ? A.Yorumlar.FindIndex(x => x.Id == id) : -1;
+                    if (i < 0 && q.TryGetValue("no", out no) && int.TryParse(no, out sira)) i = sira - 1;
+                    if (i < 0 || i >= A.Yorumlar.Count) return "yorum yok";
+                    A.Yorumlar.RemoveAt(i);
+                    OnayliYenile(); YorumlariYenile(); Gonder();
+                    return "OK";
+                }
+                var y = YorumIzleyici.Liste().FirstOrDefault(x => x.Id == id);
+                if (y == null) return "yorum yok";
+                if (p[1] == "ekle") { YorumlariOnayla(new List<Yorum> { y }); return "OK"; }
+                if (p[1] == "kart") return KartGoster(y.Ad, y.Metin, true) ? "OK" : "metin yok";
+                if (p[1] == "gizle") { YorumIzleyici.Gizli.Add(y.Id); YorumlariYenile(); return "OK"; }
+            }
             if (yol == "ayarla")
             {
                 // Kontrol panelindeki yazılar: yalnızca gönderilen alanlar değişir, sonra yayına gider
@@ -3100,6 +3122,23 @@ namespace Technoscope
         string KontrolAdresi() { return "http://localhost:" + A.KontrolPort + "/"; }
 
         int yorumKuyrugu() { return A.Yorumlar.Count; }
+
+        // Kontrol panelinin yorum listesi: son 40 gelen yorum (yeniden eskiye) ve kayan yazıdakiler
+        string YorumlarJson()
+        {
+            var onayli = new HashSet<string>(A.Yorumlar.Select(x => x.Id).Where(x => x != ""));
+            var l = YorumIzleyici.Liste().Where(y => !YorumIzleyici.Gizli.Contains(y.Id)).Reverse().Take(40).ToList();
+            var sb = new StringBuilder("{\"calisiyor\":").Append(YorumIzleyici.Calisiyor ? "true" : "false")
+                .Append(",\"durum\":").Append(Cikti.Js(YorumIzleyici.Durum)).Append(",\"gelen\":[");
+            for (int i = 0; i < l.Count; i++)
+                sb.Append(i > 0 ? "," : "").Append("{\"id\":").Append(Cikti.Js(l[i].Id)).Append(",\"saat\":").Append(Cikti.Js(l[i].Zaman.ToString("HH:mm")))
+                  .Append(",\"ad\":").Append(Cikti.Js(l[i].Ad)).Append(",\"metin\":").Append(Cikti.Js(l[i].Metin)).Append(",\"tutar\":").Append(Cikti.Js(l[i].Tutar))
+                  .Append(",\"onayli\":").Append(onayli.Contains(l[i].Id) ? "true" : "false").Append("}");
+            sb.Append("],\"onayli\":[");
+            for (int i = 0; i < A.Yorumlar.Count; i++)
+                sb.Append(i > 0 ? "," : "").Append("{\"ad\":").Append(Cikti.Js(A.Yorumlar[i].Ad)).Append(",\"metin\":").Append(Cikti.Js(A.Yorumlar[i].Metin)).Append("}");
+            return sb.Append("]}").ToString();
+        }
 
         // Kontrol panelinin her saniye okuduğu durum (Companion'ın eski "durum" alanları da korunur)
         internal static string DurumJson(Ayar a, bool kartAcik, int yorumSayisi)
@@ -3167,6 +3206,18 @@ namespace Technoscope
                 new[] { "kopuk", "● program kapalı ya da ağ yok", "● program closed or no network", "● Programm geschlossen oder kein Netz" },
                 new[] { "not", "Kırmızı = ekranda, yeşil = kapalı. Dokununca değişir. Yazılar \"Yayına gönder\" ile gider.", "Red = on air, green = off. Tap to toggle. Texts go with \"Send\".", "Rot = auf Sendung, grün = aus. Antippen schaltet um. Texte gehen mit \"Senden\"." },
                 new[] { "komutlar", "Komut adresleri", "Command addresses", "Befehlsadressen" },
+                new[] { "ytBaslik", "YouTube yorumları", "YouTube comments", "YouTube-Kommentare" },
+                new[] { "ytKapali", "Yorum alma kapalı. Programda \"YouTube yorumları\" sekmesinden başlatın.", "Comment fetching is off. Start it in the program's \"YouTube comments\" tab.", "Kommentarabruf ist aus. Im Programm im Reiter \"YouTube-Kommentare\" starten." },
+                new[] { "kayandakiler", "Kayan yazıdakiler", "In the ticker", "In der Laufschrift" },
+                new[] { "gelenYorumlar", "Gelen yorumlar", "Incoming comments", "Eingehende Kommentare" },
+                new[] { "kayanaEkle", "+ Kayan yazı", "+ Ticker", "+ Laufschrift" },
+                new[] { "kayanda", "✓ Kayan yazıda", "✓ In ticker", "✓ In Laufschrift" },
+                new[] { "karttaGoster", "Kartta göster", "Show on card", "Auf Karte" },
+                new[] { "gizle", "Gizle", "Hide", "Ausblenden" },
+                new[] { "cikar", "Çıkar", "Remove", "Entfernen" },
+                new[] { "hepsiniCikar", "Hepsini çıkar", "Remove all", "Alle entfernen" },
+                new[] { "yorumYok", "Henüz yorum yok.", "No comments yet.", "Noch keine Kommentare." },
+                new[] { "kayanBos", "Kayan yazıda yorum yok.", "No comments in the ticker.", "Keine Kommentare in der Laufschrift." },
             };
             var sb = new StringBuilder("{");
             for (int i = 0; i < t.Count; i++) sb.Append(i > 0 ? "," : "").Append(Cikti.Js(t[i][0])).Append(":").Append(Cikti.Js(Dil.T(t[i][1], t[i][2], t[i][3])));
@@ -3599,9 +3650,11 @@ namespace Technoscope
             lvGelen.EndUpdate();
         }
 
-        void YorumOnayla()
+        void YorumOnayla() { YorumlariOnayla(lvGelen.SelectedItems.Cast<ListViewItem>().Select(x => (Yorum)x.Tag).Reverse().ToList()); }
+
+        // Seçilen gelen yorumları kayan yazıya ekler (programdan da kontrol panelinden de)
+        void YorumlariOnayla(List<Yorum> sec)
         {
-            var sec = lvGelen.SelectedItems.Cast<ListViewItem>().Select(x => (Yorum)x.Tag).Reverse().ToList();
             if (sec.Count == 0) return;
             foreach (var y in sec)
                 if (!A.Yorumlar.Any(x => x.Id == y.Id)) A.Yorumlar.Add(y.Kopya());

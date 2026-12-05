@@ -25,7 +25,7 @@ by **Kamil Özgen · Technoscope**
 - **Hazır yayın ayarları:** yayınları adla saklayıp tek tuşla yükleyin (Stream Deck: `hazir/1`). **Dışa / içe aktar:** ayarlar ve logo tek dosyada.
 - **İsimlik yeri:** pencerenin altında ya da çerçevenin içinde (otomatik: 5+ konukta içeride).
 - **Ağdan grafik:** **Ağ adresi…** ile grafiği ağdaki başka bir bilgisayarda, tablette ya da vMix'te açın (`http://192.168…:8090/grafik/`); dosya paylaşımı gerekmez. **Tarayıcıda aç** ile Chrome'da bakın.
-- **Uzaktan kontrol paneli:** telefon, tablet ya da tarayıcıda büyük tuşlar; isimlik ekrandaysa kırmızı, kapalıysa yeşil, dokununca değişir. Gündem, kayan yazı, üst etiket, CANLI, yer, saat ve soru kartı da panelden yönetilir. Stream Deck / Companion da desteklenir.
+- **Uzaktan kontrol paneli:** telefon, tablet ya da tarayıcıda büyük tuşlar; isimlik ekrandaysa kırmızı, kapalıysa yeşil, dokununca değişir. Gündem, kayan yazı, üst etiket, CANLI, yer, saat, soru kartı ve YouTube yorumları da panelden yönetilir. Stream Deck / Companion da desteklenir.
 - **Alt bant:** logo, gündem etiketi ve başlığı, kayan yazı (hızı ayarlanır), saat, tarih ve **yer bilgisi**.
 - **Üstte:** CANLI rozeti ve etiket; yazıları değiştirilebilir, ikisi de gizlenebilir.
 - **Logo:** technoscope yuvarlak, yatay banner ya da **kendi logonuz** (PNG, JPG, WEBP, SVG).
@@ -58,7 +58,7 @@ A ready-made vMix graphic for live shows with 1 to 9 guests and a small Windows 
 - **Presets:** save shows by name and load them with one click (Stream Deck: `hazir/1`); **export / import** settings and logo in one file
 - **Name strap position:** below the window or inside the frame (automatic: inside with 5+ guests)
 - **Graphic over the network:** **Network address…** opens the graphic on another computer, tablet or vMix (`http://192.168…:8090/grafik/`), no file sharing; **Open in browser** to view it in Chrome
-- **Remote control panel:** big buttons on a phone, tablet or browser; red while a strap is on air, green when off, tap to toggle; topic, ticker, top label, LIVE, location, clock and question card are controlled there too. Stream Deck / Companion supported too
+- **Remote control panel:** big buttons on a phone, tablet or browser; red while a strap is on air, green when off, tap to toggle; topic, ticker, top label, LIVE, location, clock, question card and YouTube comments are controlled there too. Stream Deck / Companion supported too
 - **Bottom bar:** logo, topic label and topic, ticker (adjustable speed), clock, date and **location**
 - **Top:** LIVE badge and label, text editable, both can be hidden
 - **Logo:** technoscope round, wide banner or **your own logo** (PNG, JPG, WEBP, SVG)
@@ -85,7 +85,7 @@ Eine fertige vMix-Grafik für Live-Sendungen mit 1 bis 9 Gästen und ein kleines
 - **Vorlagen:** Sendungen unter einem Namen speichern und mit einem Klick laden (Stream Deck: `hazir/1`); **Export / Import** von Einstellungen und Logo in einer Datei
 - **Bauchbinde:** unter dem Fenster oder im Rahmen (automatisch: ab 5 Gästen im Rahmen)
 - **Grafik im Netzwerk:** mit **Netzwerkadresse…** die Grafik auf einem anderen Rechner, Tablet oder in vMix öffnen (`http://192.168…:8090/grafik/`), ohne Dateifreigabe; **Im Browser öffnen** zum Ansehen in Chrome
-- **Steuerpanel:** große Tasten auf Handy, Tablet oder im Browser; rot = Bauchbinde auf Sendung, grün = aus, Antippen schaltet um; Thema, Laufschrift, oberes Label, LIVE, Ort, Uhr und Fragekarte ebenfalls dort. Stream Deck / Companion ebenfalls
+- **Steuerpanel:** große Tasten auf Handy, Tablet oder im Browser; rot = Bauchbinde auf Sendung, grün = aus, Antippen schaltet um; Thema, Laufschrift, oberes Label, LIVE, Ort, Uhr, Fragekarte und YouTube-Kommentare ebenfalls dort. Stream Deck / Companion ebenfalls
 - **Untere Leiste:** Logo, Themen-Label und Thema, Laufschrift (Tempo einstellbar), Uhr, Datum und **Ort**
 - **Oben:** LIVE-Badge und Label, Texte änderbar, beide ausblendbar
 - **Logo:** technoscope rund, breites Banner oder **eigenes Logo** (PNG, JPG, WEBP, SVG)
