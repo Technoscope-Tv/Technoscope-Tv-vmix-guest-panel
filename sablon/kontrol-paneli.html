@@ -72,6 +72,15 @@
   footer { padding: 24px 16px; font-size: 12px; color: #7f8fa6; }
   footer a { color: #4fc3ff; }
   @media (min-width: 900px) { .ikiSutun { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; } }
+  #duzelt { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 10; }
+  #duzelt .kutu { background: #13223a; border: 1px solid #22344f; border-radius: 12px; padding: 14px; width: 100%; max-width: 560px; }
+  #duzelt label { display: block; font-size: 13px; color: #7f8fa6; margin: 8px 0 4px; }
+  #duzelt input, #duzelt textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; }
+  #duzelt textarea { min-height: 90px; resize: vertical; }
+  #duzelt .asil, #duzelt .oneri { font-size: 14px; line-height: 1.35; word-break: break-word; }
+  #duzelt .asil { color: #7f8fa6; }
+  #duzelt mark { background: #ffe678; color: #000; border-radius: 3px; }
+  #duzelt .tuslar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -135,6 +144,14 @@
 </div>
 <footer><span data-t="not"></span> · <a href="/komutlar" data-t="komutlar"></a></footer>
 
+<div id="duzelt"><div class="kutu">
+  <label id="dzAdE"></label><input type="text" id="dzAd">
+  <label id="dzAsilE"></label><div class="asil" id="dzAsil"></div>
+  <label id="dzOneriE"></label><div class="oneri" id="dzOneri"></div>
+  <label id="dzMetinE"></label><textarea id="dzMetin"></textarea>
+  <div class="bos" id="dzNot"></div>
+  <div class="tuslar"><button class="kucuk yesil" id="dzGonder"></button><button class="kucuk" id="dzAsilGonder"></button><button class="kucuk gri" id="dzIptal"></button></div>
+</div></div>
 <script>
 var T = /*T*/{};
 document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = T[e.getAttribute("data-t")] || ""; });
@@ -288,6 +305,41 @@ document.getElementById("ytBaslat").onclick = function () {
 document.getElementById("ytGoster").onclick = function () { yorumKomut("yorumlar/degistir", this); };
 document.getElementById("ytAz").onclick = function () { if (ytSon && ytSon.enFazla > 1) yorumKomut("yorum/sayi?n=" + (ytSon.enFazla - 1), this); };
 document.getElementById("ytCok").onclick = function () { if (ytSon && ytSon.enFazla < 20) yorumKomut("yorum/sayi?n=" + (ytSon.enFazla + 1), this); };
+// Yorum yayına çıkmadan önce: düzeltme önerisi gelir, değişen kelimeler sarı; elle de düzeltilebilir
+document.getElementById("dzAdE").textContent = T.dzAd;
+document.getElementById("dzAsilE").textContent = T.dzAsil;
+document.getElementById("dzOneriE").textContent = T.dzOneri;
+document.getElementById("dzMetinE").textContent = T.dzMetin;
+document.getElementById("dzAsilGonder").textContent = T.dzAsilGonder;
+document.getElementById("dzIptal").textContent = T.dzIptal;
+function duzeltKapat() { document.getElementById("duzelt").style.display = "none"; mesgul = false; }
+document.getElementById("dzIptal").onclick = duzeltKapat;
+function duzeltAc(komut, id, gonderYazi, b) {
+  b.classList.add("bekle"); mesgul = true;
+  fetch("/yorum/oneri?id=" + encodeURIComponent(id), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (m) {
+    b.classList.remove("bekle");
+    var o; try { o = JSON.parse(m); } catch (e) { mesgul = false; alert(m); return; }
+    var on = document.getElementById("dzOneri"); on.innerHTML = ""; var son = 0;
+    o.yerler.forEach(function (w) {
+      on.appendChild(document.createTextNode(o.metin.substring(son, w[0])));
+      var k = document.createElement("mark"); k.textContent = o.metin.substr(w[0], w[1]); on.appendChild(k); son = w[0] + w[1];
+    });
+    on.appendChild(document.createTextNode(o.metin.substring(son)));
+    document.getElementById("dzAd").value = o.ad;
+    document.getElementById("dzAsil").textContent = o.asil;
+    document.getElementById("dzMetin").value = o.metin;
+    document.getElementById("dzNot").textContent = !o.denetci ? T.dzDenetciYok : (o.metin === o.asil ? T.dzDegisiklikYok : T.dzSari);
+    var g = document.getElementById("dzGonder"); g.textContent = gonderYazi;
+    var gonder = function (metin) {
+      document.getElementById("duzelt").style.display = "none";
+      yorumKomut(komut + "?" + new URLSearchParams({ id: id, ad: document.getElementById("dzAd").value.trim(), metin: metin }).toString(), b);
+    };
+    g.onclick = function () { var m2 = document.getElementById("dzMetin").value.trim(); if (m2) gonder(m2); };
+    document.getElementById("dzAsilGonder").onclick = function () { gonder(o.asil); };
+    document.getElementById("duzelt").style.display = "flex";
+    document.getElementById("dzMetin").focus();
+  }).catch(function () { b.classList.remove("bekle"); mesgul = false; });
+}
 function yorumDuzenle(y, i, b) {
   var m = prompt(T.yorumMetni, y.metin);
   if (m === null || !m.trim() || m === y.metin) return;
@@ -317,9 +369,10 @@ function yorumCiz(d) {
   if (!d.gelen.length) { var b2 = document.createElement("div"); b2.className = "bos"; b2.textContent = T.yorumYok; g.appendChild(b2); }
   d.gelen.forEach(function (y) {
     var id = "?id=" + encodeURIComponent(y.id);
+    var eb = kucuk("", T.kayanaEkle, null); eb.onclick = function () { duzeltAc("yorum/ekle", y.id, T.kayanaEkle, eb); };
+    var kb = kucuk("", T.karttaGoster, null); kb.onclick = function () { duzeltAc("yorum/kart", y.id, T.karttaGoster, kb); };
     g.appendChild(yorumKarti(y, [
-      y.onayli ? kucuk("yesil", T.kayanda, null) : kucuk("", T.kayanaEkle, "yorum/ekle" + id),
-      kucuk("", T.karttaGoster, "yorum/kart" + id),
+      y.onayli ? kucuk("yesil", T.kayanda, null) : eb, kb,
       kucuk("gri", T.gizle, "yorum/gizle" + id)
     ]));
   });

@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.3.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -1253,6 +1253,128 @@ namespace Technoscope
         public static List<object> Dizi(object o, string yol) { return Al(o, yol) as List<object> ?? new List<object>(); }
     }
 
+    // ================= Yazım düzeltme önerisi (Windows yazım denetleyicisi + basit kurallar) =================
+    // Çevrimdışı ve ücretsiz: Windows 8 ve sonrasının kendi yazım denetleyicisini kullanır. Yoksa yalnızca kurallar uygulanır.
+    [ComImport, Guid("8E018A9D-2415-4677-BF08-794EA61F94BB"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface ISpellCheckerFactory
+    {
+        System.Runtime.InteropServices.ComTypes.IEnumString SupportedLanguages { get; }
+        int IsSupported([MarshalAs(UnmanagedType.LPWStr)] string languageTag);
+        ISpellChecker CreateSpellChecker([MarshalAs(UnmanagedType.LPWStr)] string languageTag);
+    }
+    [ComImport, Guid("B6FD0B71-E2BC-4653-8D05-F197E412770B"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface ISpellChecker
+    {
+        string LanguageTag { [return: MarshalAs(UnmanagedType.LPWStr)] get; }
+        IEnumSpellingError Check([MarshalAs(UnmanagedType.LPWStr)] string text);
+        System.Runtime.InteropServices.ComTypes.IEnumString Suggest([MarshalAs(UnmanagedType.LPWStr)] string word);
+    }
+    [ComImport, Guid("803E3BD4-2828-4410-8290-418D1D73C762"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IEnumSpellingError
+    {
+        [PreserveSig] int Next(out ISpellingError value);
+    }
+    [ComImport, Guid("B7C82D61-FBE8-4B47-9B27-6C0D2E0DE0A3"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface ISpellingError
+    {
+        uint StartIndex { get; }
+        uint Length { get; }
+        int CorrectiveAction { get; }
+        string Replacement { [return: MarshalAs(UnmanagedType.LPWStr)] get; }
+    }
+
+    static class Yazim
+    {
+        static ISpellChecker denetci;
+        static string denetciDil;
+        public static bool DenetciVar { get { return Denetci() != null; } }
+
+        static ISpellChecker Denetci()
+        {
+            string dil = new[] { "tr-TR", "en-US", "de-DE" }[Math.Max(0, Math.Min(2, Dil.K))];
+            if (denetciDil == dil) return denetci;
+            denetciDil = dil; denetci = null;
+            try
+            {
+                var f = (ISpellCheckerFactory)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("7AB36653-1796-484B-BDFA-E74F1DB7C1DC")));
+                if (f.IsSupported(dil) != 0) denetci = f.CreateSpellChecker(dil);
+            }
+            catch { denetci = null; }
+            return denetci;
+        }
+
+        // Basit kurallar: fazla boşluk, noktalama öncesi boşluk, "!!!!" gibi tekrarlar
+        public static string Kurallar(string s)
+        {
+            s = Regex.Replace(s ?? "", @"\s+", " ").Trim();
+            s = Regex.Replace(s, @"!{2,}", "!");
+            s = Regex.Replace(s, @"\?{2,}", "?");
+            s = Regex.Replace(s, @"\.{4,}", "...");
+            s = Regex.Replace(s, @",{2,}", ",");
+            s = Regex.Replace(s, @"\s+([,.!?;])(?=\s|$)", "$1");
+            return s;
+        }
+
+        static string IlkHarfBuyuk(string s)
+        {
+            for (int i = 0; i < s.Length; i++)
+                if (char.IsLetter(s[i])) { return s.Substring(0, i) + s[i].ToString().ToUpper(new System.Globalization.CultureInfo(Dil.K == 0 ? "tr-TR" : Dil.K == 2 ? "de-DE" : "en-US")) + s.Substring(i + 1); }
+                else if (!char.IsWhiteSpace(s[i]) && !char.IsPunctuation(s[i])) return s;
+            return s;
+        }
+
+        // Düzeltilmiş metni ve denetleyicinin değiştirdiği yerleri (başlangıç, uzunluk) verir
+        public static string Duzelt(string metin, out List<int[]> yerler)
+        {
+            yerler = new List<int[]>();
+            string s = Kurallar(metin);
+            var d = Denetci();
+            if (d != null && s != "")
+            {
+                try
+                {
+                    var hatalar = new List<Tuple<int, int, string>>();
+                    var en = d.Check(s);
+                    ISpellingError h;
+                    while (en.Next(out h) == 0 && h != null)
+                    {
+                        int bas = (int)h.StartIndex, uz = (int)h.Length;
+                        if (bas < 0 || uz <= 0 || bas + uz > s.Length) continue;
+                        string yeni = null;
+                        if (h.CorrectiveAction == 2) yeni = h.Replacement;          // değiştir
+                        else if (h.CorrectiveAction == 1) yeni = IlkOneri(d, s.Substring(bas, uz));
+                        else if (h.CorrectiveAction == 3)                           // sil (yinelenen kelime), yanındaki boşlukla
+                        {
+                            yeni = "";
+                            if (bas + uz < s.Length && s[bas + uz] == ' ') uz++; else if (bas > 0 && s[bas - 1] == ' ') { bas--; uz++; }
+                        }
+                        if (yeni != null && yeni != s.Substring(bas, uz)) hatalar.Add(Tuple.Create(bas, uz, yeni));
+                    }
+                    var sb = new StringBuilder(); int son = 0;
+                    foreach (var x in hatalar.OrderBy(x => x.Item1))
+                    {
+                        if (x.Item1 < son) continue;
+                        sb.Append(s, son, x.Item1 - son);
+                        if (x.Item3 != "") yerler.Add(new[] { sb.Length, x.Item3.Length });
+                        sb.Append(x.Item3);
+                        son = x.Item1 + x.Item2;
+                    }
+                    sb.Append(s, son, s.Length - son);
+                    s = sb.ToString().Trim();
+                }
+                catch { yerler.Clear(); s = Kurallar(metin); }
+            }
+            return IlkHarfBuyuk(s);
+        }
+
+        static string IlkOneri(ISpellChecker d, string kelime)
+        {
+            var e = d.Suggest(kelime);
+            var a = new string[1];
+            return e != null && e.Next(1, a, IntPtr.Zero) == 0 && !string.IsNullOrEmpty(a[0]) ? a[0] : null;
+        }
+    }
+
     // ================= YouTube Data API v3 =================
     class YtHata : Exception
     {
@@ -2298,7 +2420,7 @@ namespace Technoscope
                 kontrol(dj.Contains("\"gecis\":0") && AnaForm.DurumJson(pa, true, 3, 2).Contains("\"gecis\":2") && panel.Contains("\"duzen/normal\"") && panel.Contains("\"duzen/video\"") && panel.Contains("\"normalDon\"") && dj.Contains("\"vmixWeb\":\"http://127.0.0.1:8088/\"") && panel.Contains("id=\"vmixWeb\""), "Kontrol paneli: normal ↔ video düzeni düğmesi, vMix kısayolları");
                 kontrol(dj.Contains("\"konuklar\":[{\"ad\":\"Ayşe \\\"D\\\"\",\"unvan\":\"\",\"goster\":true},{\"ad\":\"\",\"unvan\":\"\",\"goster\":false}]") && dj.Contains("\"kart\":true") && dj.Contains("\"hazirlar\":[\"Pazar\"]") && dj.Contains("\"onayliYorum\":3"), "Kontrol paneli durum bilgisi");
                 kontrol(panel.StartsWith("<!doctype html>") && panel.Contains("fetch(\"/durum\"") && panel.Contains("\"isimlik/hepsi/gizle\"") && !panel.Contains("/degistir\")); });") && panel.Contains("button.acik { background: #d62d3a; }") && !panel.Contains("/*T*/{}") && panel.Contains("\"kartGoster\":"), "Kontrol paneli sayfası");
-                kontrol(dj.Contains("\"ustGoster\":true") && dj.Contains("\"yerGoster\":true") && dj.Contains("\"saat\":true") && dj.Contains("\"kartSure\":15") && !panel.Contains("konukForm") && panel.Contains("id=\"kartYt\"") && panel.Contains("fetch(\"/yorumlar\"") && panel.Contains("\"yorum/ekle\" + id"), "Kontrol paneli: üst etiket, yer, saat, kart ayarları");
+                kontrol(dj.Contains("\"ustGoster\":true") && dj.Contains("\"yerGoster\":true") && dj.Contains("\"saat\":true") && dj.Contains("\"kartSure\":15") && !panel.Contains("konukForm") && panel.Contains("id=\"kartYt\"") && panel.Contains("fetch(\"/yorumlar\"") && panel.Contains("duzeltAc(\"yorum/ekle\"") && panel.Contains("/yorum/oneri?id="), "Kontrol paneli: üst etiket, yer, saat, kart ayarları");
                 kontrol(panel.Contains("id=\"ytBaslat\"") && panel.Contains("yorum/sayi?n=") && panel.Contains("yorum/duzenle?") && panel.Contains("id=\"ytGoster\""), "Kontrol paneli: yorum alma, kayan yazıda göster, en fazla, düzenle");
                 kontrol(panel.Contains("apple-touch-icon.png") && panel.Contains("manifest.webmanifest") && KontrolSunucu.IkonVerisi("apple-touch-icon.png") != null && KontrolSunucu.IkonVerisi("ikon-512.png") != null && KontrolSunucu.IkonVerisi("favicon.ico") != null && KontrolSunucu.Manifest().Contains("ikon-512.png"), "Kontrol paneli: kısayol simgeleri");
                 kontrol(dj.Contains("\"baslik\":\"\"") && dj.Contains("\"kayanSure\":28") && dj.Contains("\"kayanGoster\":true") && dj.Contains("\"kayan\":true"), "Kontrol paneli yazı alanları");
@@ -2370,6 +2492,8 @@ namespace Technoscope
                 var sf = new Ayar();
                 kontrol(sf.YtAnahtar == "" && sf.YtAdres == "" && sf.Liste.Count == 0 && sf.Klasor == "" && sf.Yorumlar.Count == 0, "Sıfır ayarda kişisel bilgi yok");
                 // ---- YouTube yorumları ----
+                List<int[]> yzYer;
+                kontrol(Yazim.Kurallar("  merhaba   dünya !!!!  nasılsınız ??? harika :) ") == "merhaba dünya! nasılsınız? harika :)" && Yazim.Duzelt("", out yzYer) == "", "Yazım düzeltme: basit kurallar");
                 kontrol(YouTube.VideoId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=5s") == "dQw4w9WgXcQ" && YouTube.VideoId("https://youtu.be/dQw4w9WgXcQ?si=x") == "dQw4w9WgXcQ"
                     && YouTube.VideoId("https://www.youtube.com/live/dQw4w9WgXcQ?feature=share") == "dQw4w9WgXcQ" && YouTube.VideoId(" dQw4w9WgXcQ ") == "dQw4w9WgXcQ"
                     && YouTube.VideoId("https://studio.youtube.com/video/dQw4w9WgXcQ/livestreaming") == "dQw4w9WgXcQ"
@@ -3345,6 +3469,16 @@ namespace Technoscope
                 }
                 var y = YorumIzleyici.Liste().FirstOrDefault(x => x.Id == id);
                 if (y == null) return "yorum yok";
+                if (p[1] == "oneri")
+                {
+                    List<int[]> yerler;
+                    string oneri = Yazim.Duzelt(y.Metin, out yerler);
+                    return "{\"ad\":" + Cikti.Js(y.Ad) + ",\"asil\":" + Cikti.Js(y.Metin) + ",\"metin\":" + Cikti.Js(oneri) + ",\"denetci\":" + (Yazim.DenetciVar ? "true" : "false")
+                         + ",\"yerler\":[" + string.Join(",", yerler.Select(w => "[" + w[0] + "," + w[1] + "]")) + "]}";
+                }
+                // Kontrol panelinde düzeltilen metin ve isim (verilmezse gelen yorum olduğu gibi)
+                string dm, da;
+                if (q.TryGetValue("metin", out dm) && dm.Trim() != "") { y = y.Kopya(); y.Metin = dm.Replace("\r", " ").Replace("\n", " ").Trim(); if (q.TryGetValue("ad", out da)) y.Ad = da.Replace("\r", " ").Replace("\n", " ").Trim(); }
                 if (p[1] == "ekle") { YorumlariOnayla(new List<Yorum> { y }); return "OK"; }
                 if (p[1] == "kart") return KartGoster(y.Ad, y.Metin, true) ? "OK" : "metin yok";
                 if (p[1] == "gizle") { YorumIzleyici.Gizli.Add(y.Id); YorumlariYenile(); return "OK"; }
@@ -3523,6 +3657,15 @@ namespace Technoscope
                 new[] { "enFazla", "En fazla", "At most", "Höchstens" },
                 new[] { "duzenle", "Düzenle", "Edit", "Bearbeiten" },
                 new[] { "yorumMetni", "Yorum:", "Comment:", "Kommentar:" },
+                new[] { "dzAd", "İsim", "Name", "Name" },
+                new[] { "dzAsil", "Gelen yorum", "Original", "Original" },
+                new[] { "dzOneri", "Düzeltme önerisi", "Suggested correction", "Korrekturvorschlag" },
+                new[] { "dzMetin", "Yayına gidecek (elle değiştirebilirsiniz)", "Goes on air (you can edit it)", "Geht auf Sendung (bearbeitbar)" },
+                new[] { "dzAsilGonder", "Olduğu gibi gönder", "Send as is", "Unverändert senden" },
+                new[] { "dzIptal", "İptal", "Cancel", "Abbrechen" },
+                new[] { "dzSari", "Sarı kelimeler otomatik düzeltildi.", "Yellow words were corrected automatically.", "Gelbe Wörter wurden automatisch korrigiert." },
+                new[] { "dzDegisiklikYok", "Düzeltilecek bir şey bulunamadı.", "Nothing to correct.", "Nichts zu korrigieren." },
+                new[] { "dzDenetciYok", "Windows yazım denetleyicisi bu dil için yüklü değil; yalnızca basit düzeltmeler yapıldı.", "Windows spell checker is not installed for this language; only simple fixes were made.", "Die Windows-Rechtschreibprüfung ist für diese Sprache nicht installiert; nur einfache Korrekturen." },
             };
             var sb = new StringBuilder("{");
             for (int i = 0; i < t.Count; i++) sb.Append(i > 0 ? "," : "").Append(Cikti.Js(t[i][0])).Append(":").Append(Cikti.Js(Dil.T(t[i][1], t[i][2], t[i][3])));
@@ -3904,8 +4047,8 @@ namespace Technoscope
             btnKartta.Click += (o, e) =>
             {
                 if (lvGelen.SelectedItems.Count == 0) return;
-                var y = (Yorum)lvGelen.SelectedItems[0].Tag;
-                KartGoster(y.Ad, y.Metin, true);
+                var y = DuzeltPenceresi((Yorum)lvGelen.SelectedItems[0].Tag, Dil.T("Soru kartında göster", "Show on question card", "Auf Fragekarte zeigen"));
+                if (y != null) KartGoster(y.Ad, y.Metin, true);
             };
             ipucu.SetToolTip(lvGelen, Dil.T("Çift tıklama ya da Enter: kayan yazıya ekle", "Double-click or Enter: add to ticker", "Doppelklick oder Enter: zur Laufschrift"));
             p.Controls.Add(btnKartta);
@@ -4184,7 +4327,54 @@ namespace Technoscope
             lvGelen.EndUpdate();
         }
 
-        void YorumOnayla() { YorumlariOnayla(lvGelen.SelectedItems.Cast<ListViewItem>().Select(x => (Yorum)x.Tag).Reverse().ToList()); }
+        void YorumOnayla()
+        {
+            var l = new List<Yorum>();
+            foreach (var y in lvGelen.SelectedItems.Cast<ListViewItem>().Select(x => (Yorum)x.Tag).Reverse().ToList())
+            {
+                if (A.Yorumlar.Any(x => x.Id == y.Id)) continue;
+                var d = DuzeltPenceresi(y, Dil.T("Kayan yazıya ekle", "Add to ticker", "Zur Laufschrift"));
+                if (d != null) l.Add(d);
+            }
+            YorumlariOnayla(l);
+        }
+
+        // Yorum yayına çıkmadan önce: düzeltme önerisi hazır gelir, değişen kelimeler sarı; elle de düzeltilebilir. İptalde null.
+        Yorum DuzeltPenceresi(Yorum y, string gonderYazi)
+        {
+            List<int[]> yerler;
+            string oneri = Yazim.Duzelt(y.Metin, out yerler);
+            using (var f = new Form { Text = Dil.T("Düzelt ve gönder", "Correct and send", "Korrigieren und senden"), FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(620, 300), Font = Font, ShowInTaskbar = false })
+            {
+                f.Controls.Add(new Label { Text = Dil.T("İsim", "Name", "Name"), Location = new Point(14, 18), AutoSize = true });
+                var ad = new TextBox { Text = y.Ad, Location = new Point(100, 14), Size = new Size(506, 26) };
+                f.Controls.Add(new Label { Text = Dil.T("Gelen yorum", "Original", "Original"), Location = new Point(14, 52), AutoSize = true });
+                f.Controls.Add(new Label { Text = y.Metin, Location = new Point(100, 52), Size = new Size(506, 42), ForeColor = Tema.Ikincil, AutoEllipsis = true, Tag = "sabit" });
+                f.Controls.Add(new Label { Text = Dil.T("Yayına gidecek", "Goes on air", "Geht auf Sendung"), Location = new Point(14, 100), Size = new Size(84, 40) });
+                var mt = new RichTextBox { Text = oneri, Location = new Point(100, 100), Size = new Size(506, 90), DetectUrls = false, Multiline = true };
+                foreach (var w in yerler)
+                    if (w[0] + w[1] <= mt.TextLength) { mt.Select(w[0], w[1]); mt.SelectionBackColor = Color.FromArgb(255, 230, 120); mt.SelectionColor = Color.Black; }
+                mt.Select(mt.TextLength, 0);
+                mt.KeyDown += (o, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; f.DialogResult = DialogResult.OK; } };
+                string not = !Yazim.DenetciVar ? Dil.T("Windows yazım denetleyicisi bu dil için yüklü değil; yalnızca basit düzeltmeler yapıldı.", "Windows spell checker is not installed for this language; only simple fixes were made.", "Die Windows-Rechtschreibprüfung ist für diese Sprache nicht installiert; nur einfache Korrekturen.")
+                           : oneri == y.Metin ? Dil.T("Düzeltilecek bir şey bulunamadı.", "Nothing to correct.", "Nichts zu korrigieren.")
+                           : Dil.T("Sarı kelimeler otomatik düzeltildi. İsterseniz elle değiştirin.", "Yellow words were corrected automatically. Edit by hand if you like.", "Gelbe Wörter wurden automatisch korrigiert. Bei Bedarf von Hand ändern.");
+                f.Controls.Add(Gri(not, 100, 196, 506, 40));
+                var gonder = new Button { Text = gonderYazi, Location = new Point(100, 252), Size = new Size(190, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.OK };
+                var asil = new Button { Text = Dil.T("Olduğu gibi gönder", "Send as is", "Unverändert senden"), Location = new Point(296, 252), Size = new Size(170, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Yes };
+                var iptal = new Button { Text = Dil.T("İptal", "Cancel", "Abbrechen"), Location = new Point(472, 252), Size = new Size(134, 32), FlatStyle = FlatStyle.System, DialogResult = DialogResult.Cancel };
+                f.Controls.AddRange(new Control[] { ad, mt, gonder, asil, iptal });
+                f.CancelButton = iptal;
+                Tema.Uygula(f);
+                f.Shown += (o, e) => mt.Focus();
+                var r = f.ShowDialog(this);
+                if (r == DialogResult.Cancel) return null;
+                var k = y.Kopya();
+                k.Ad = ad.Text.Replace("\r", " ").Replace("\n", " ").Trim();
+                k.Metin = r == DialogResult.Yes ? y.Metin : mt.Text.Replace("\r", " ").Replace("\n", " ").Trim();
+                return k.Metin == "" ? null : k;
+            }
+        }
 
         // Seçilen gelen yorumları kayan yazıya ekler (programdan da kontrol panelinden de)
         void YorumlariOnayla(List<Yorum> sec)
