@@ -88,8 +88,7 @@
 
 <div class="ikiSutun">
   <div>
-    <h2 data-t="konuklar"></h2>
-    <div class="izgara" id="konuklar"></div>
+    <div class="izgara" id="konuklar" style="display:none"></div>
     <h2 data-t="yayin"></h2>
     <div class="izgara" id="diger"></div>
     <h2 data-t="hazir" id="hazirBaslik"></h2>
@@ -98,7 +97,7 @@
     <div class="yt">
       <div class="ytSatir"><input type="text" id="ytAdres" autocomplete="off" spellcheck="false"><button class="kucuk" id="ytBaslat"></button></div>
       <div class="ytDurum" id="ytDurum"></div>
-      <div class="ytSatir"><button class="kucuk" id="ytGoster"></button><span class="etiket" data-t="enFazla"></span><button class="kucuk gri" id="ytAz">−</button><span class="sayi" id="ytSayi"></span><button class="kucuk gri" id="ytCok">+</button></div>
+      <div class="ytSatir"><span class="etiket" data-t="enFazla"></span><button class="kucuk gri" id="ytAz">−</button><span class="sayi" id="ytSayi"></span><button class="kucuk gri" id="ytCok">+</button></div>
       <div class="altBaslik"><span data-t="kayandakiler"></span> <b id="kayanSayi"></b><button class="kucuk gri" id="hepsiniCikar"></button></div>
       <div id="kayandaki"></div>
       <div class="altBaslik"><span data-t="gelenYorumlar"></span></div>
@@ -230,18 +229,13 @@ document.getElementById("kartGoster").onclick = function () {
 function ciz(d) {
   var k = document.getElementById("konuklar"), o = document.getElementById("diger"), h = document.getElementById("hazir");
   k.innerHTML = ""; o.innerHTML = ""; h.innerHTML = "";
-  // İsimlikler yalnızca topluca: hepsini göster / hepsini gizle (o an ekrandakine göre renkli)
-  var acik = d.konuklar.filter(function (x) { return x.goster; }).length, toplam = d.konuklar.length;
-  k.appendChild(dugme(acik === toplam ? "acik" : "notr", T.hepsiGoster, acik === toplam ? T.ekranda : acik + " / " + toplam, "isimlik/hepsi/goster"));
-  k.appendChild(dugme(acik === 0 ? "kapali" : "notr", T.hepsiGizle, acik === 0 ? T.kapali : "", "isimlik/hepsi/gizle"));
-  // vMix'te normal düzen ↔ video düzeni (girişler programda seçiliyse)
-  if (d.gecis) o.appendChild(dugme(d.gecis === 2 ? "acik" : "notr", d.gecis === 2 ? T.normalDon : T.videoGec, d.gecis === 2 ? T.videoda : T.normalde, d.gecis === 2 ? "duzen/normal" : "duzen/video"));
+  // v3.0: isimlik denetimi panelden kaldırıldı (isimlikler programda kalır)
+  // v3.0: normal ↔ video düzen geçişi panelden kaldırıldı
   o.appendChild(acKapa(d.canli, T.canli, "canli/degistir"));
   o.appendChild(acKapa(d.ustGoster, T.ustGoster, "ust/degistir"));
   o.appendChild(acKapa(d.yerGoster, T.yerGoster, "yer/degistir"));
   o.appendChild(acKapa(d.saat, T.saat, "saat/degistir"));
   o.appendChild(acKapa(d.kayanGoster, T.kayan, "kayan/degistir"));
-  o.appendChild(acKapa(d.yorumlar, T.yorumlar, "yorumlar/degistir"));
   o.appendChild(acKapa(d.kart, T.kart, d.kart ? "kart/kaldir" : "kart/goster"));
   if (d.onayliYorum > 0) o.appendChild(dugme("notr", T.sonraki, "(" + d.onayliYorum + ")", "kart/sonraki"));
   d.hazirlar.forEach(function (x, i) { h.appendChild(dugme("notr", x, String(i + 1), "hazir/" + (i + 1), "“" + x + "” " + T.yuklensin)); });
@@ -302,7 +296,6 @@ document.getElementById("ytBaslat").onclick = function () {
   fetch("/yorum/baslat" + (a ? "?adres=" + encodeURIComponent(a) : ""), { cache: "no-store" }).then(function (r) { return r.text(); }).catch(function () { return ""; })
     .then(function (c) { mesgul = false; ytAdresDegisti = false; if (c && c !== "OK") alert(c); yorumOku(true); });
 };
-document.getElementById("ytGoster").onclick = function () { yorumKomut("yorumlar/degistir", this); };
 document.getElementById("ytAz").onclick = function () { if (ytSon && ytSon.enFazla > 1) yorumKomut("yorum/sayi?n=" + (ytSon.enFazla - 1), this); };
 document.getElementById("ytCok").onclick = function () { if (ytSon && ytSon.enFazla < 20) yorumKomut("yorum/sayi?n=" + (ytSon.enFazla + 1), this); };
 // Yorum yayına çıkmadan önce: düzeltme önerisi gelir, değişen kelimeler sarı; elle de düzeltilebilir
@@ -352,9 +345,6 @@ function yorumCiz(d) {
   yb.className = "kucuk" + (d.calisiyor ? " kirmizi" : "");
   if (!ytAdresDegisti && document.activeElement !== ya) ya.value = d.adres || "";
   ya.disabled = !!d.calisiyor;
-  var yg = document.getElementById("ytGoster");
-  yg.textContent = (d.goster ? "✓ " : "") + T.kayandaGoster;
-  yg.className = "kucuk" + (d.goster ? " yesil" : " gri");
   document.getElementById("ytSayi").textContent = d.enFazla;
   document.getElementById("ytDurum").textContent = d.calisiyor ? (d.durum || "") : (d.anahtar ? T.ytKapali : T.ytAnahtarYok);
   var k = document.getElementById("kayandaki"), g = document.getElementById("gelen");

@@ -363,9 +363,9 @@
     color: #ffffff;
     font-family: 'Chakra Petch', sans-serif;
     font-weight: 700;
-    font-size: calc(14px * var(--topic-scale));
+    font-size: calc(14px * var(--pill-scale, var(--topic-scale)));
     letter-spacing: 1.5px;
-    padding: calc(4px * var(--topic-scale)) calc(12px * var(--topic-scale));
+    padding: calc(4px * var(--pill-scale, var(--topic-scale))) calc(12px * var(--pill-scale, var(--topic-scale)));
     border-radius: 4px;
     flex-shrink: 0;
     box-shadow: 0 0 12px rgba(var(--frame-rgb), 0.5);
@@ -496,6 +496,19 @@
   .guests.parlama-yok .frame-glow-top { display: none; }
   .guests.cerceve-yok .camera-frame { border-color: transparent; }
   .kj-card.bos .kj-title { display: none; }
+  /* Ek logo (v3.0): seçilen köşeye göre serbest konum */
+  /* Rozet köşeleri (v3.0): CANLI, üst yazı, saat ve yer bilgisi istenen köşeye taşınır */
+  .kose-kutu { position: absolute; display: flex; align-items: center; gap: 14px; pointer-events: none; z-index: 40; }
+  #koseSolUst { top: 24px; left: 48px; height: 44px; }
+  #koseSagUst { top: 24px; right: 48px; height: 44px; flex-direction: row-reverse; }
+  #koseSolAlt { bottom: 148px; left: 48px; align-items: flex-end; }
+  #koseSagAlt { bottom: 148px; right: 48px; flex-direction: row-reverse; align-items: flex-end; }
+  .clock-place.yer-rozet {
+    margin-top: 0; font-size: 15px; letter-spacing: 1.5px;
+    background: rgba(var(--panel-dark-rgb), 0.85); border: 1px solid rgba(var(--frame-rgb), 0.35);
+    padding: 7px 16px; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  }
+  .ek-logo { position: absolute; z-index: 50; height: auto; pointer-events: none; display: none; }
 </style>
 </head>
 <body>
@@ -512,8 +525,13 @@
   </div>
 
   <div class="guests" id="guests"></div>
+  <img class="ek-logo" id="ekLogo" alt="">
+  <div class="kose-kutu" id="koseSolUst"></div>
+  <div class="kose-kutu" id="koseSagUst"></div>
+  <div class="kose-kutu" id="koseSolAlt"></div>
+  <div class="kose-kutu" id="koseSagAlt"></div>
 
-  <div class="bottom-bar">
+  <div class="bottom-bar" id="bottomBar">
     <div class="brand-box">
       <img id="brandLogoImg" class="brand-logo-round" alt="Logo">
     </div>
@@ -662,7 +680,18 @@
   // Konuklar + Video çıkışı (…?vmix&video; v2.0 adresi &dsf de çalışır): video alanı + en fazla 5 konuk, ayarlar.js → dsf
   var DSF = /[?&](video|dsf)\b/i.test(location.search);
   var videoCerceve = null;
+  // v3.0 hazır çıkışlar: …&k=3 … &k=6 (videolu: …&video&k=3 …); konuk sayısı sabit, yerleşim programdan hazır gelir
+  var SABIT = (/[?&]k=([3-6])\b/i.exec(location.search) || [])[1] || "";
   function yerlestir(cfg) {
+    var sb = SABIT && cfg.sabit && cfg.sabit[SABIT] ? cfg.sabit[SABIT] : null;
+    if (sb) {
+      cfg = Object.assign({}, cfg, {
+        konuklar: cfg.konuklarSabit || cfg.konuklar,
+        pencereler: sb.pencereler,
+        isimlikYeri: sb.icerde ? "icerde" : "alt",
+        dsf: sb.video
+      });
+    }
     var dsf = DSF && cfg.dsf && cfg.dsf.pencereler && cfg.dsf.pencereler.length ? cfg.dsf : null;
     var p = dsf ? dsf.pencereler : cfg.pencereler && cfg.pencereler.length ? cfg.pencereler : VARSAYILAN.pencereler;
     var c0 = cfg.cerceve || VARSAYILAN.cerceve, fb = Math.max(0, Math.min(20, Number(c0.kalinlik)));
@@ -760,11 +789,14 @@
     degisken("--name-scale", Math.max(0.5, Math.min(2, (Number(cfg.isimBoyutu) || 100) / 100)));
     degisken("--title-scale", Math.max(0.5, Math.min(2, (Number(cfg.unvanBoyutu) || 100) / 100)));
     // Gündem başlığı + kayan yazı alt banda (112 px) sığmazsa ikisi de orantılı küçülür
-    var gs = Math.max(0.6, Math.min(1.5, (Number(cfg.gundemBoyutu) || 100) / 100));
+    // v3.0: GÜNDEM etiketi (ps) ve gündem yazısı (gs) ayrı ayrı, %60–250
+    var gs = Math.max(0.6, Math.min(2.5, (Number(cfg.gundemBoyutu) || 100) / 100));
+    var ps = Math.max(0.6, Math.min(2.5, (Number(cfg.etiketBoyutu) || cfg.gundemBoyutu || 100) / 100));
     var ts = Math.max(0.6, Math.min(1.5, (Number(cfg.kayanBoyutu) || 100) / 100));
-    var gerek = 33.6 * gs + 38 * ts, sigan = 94 - 8;
-    if (gerek > sigan) { gs *= sigan / gerek; ts *= sigan / gerek; }
+    var gerek = Math.max(33.6 * gs, 24.8 * ps) + 38 * ts, sigan = 94 - 8;
+    if (gerek > sigan) { gs *= sigan / gerek; ps *= sigan / gerek; ts *= sigan / gerek; }
     degisken("--topic-scale", gs.toFixed(3));
+    degisken("--pill-scale", ps.toFixed(3));
     degisken("--ticker-scale", ts.toFixed(3));
     kartKur(cfg.soruKarti || VARSAYILAN.soruKarti, cfg.dil);
 
@@ -781,14 +813,15 @@
     goster("topicPill", !!cfg.gundemEtiketi);
     yaz("topicText", cfg.yayinBasligi || "");
 
-    // Kayan yazı: ana metin + onaylanan YouTube yorumları. Yalnız yorumlar değiştiyse
-    // yeni hali turun sonunda gelir; böylece kayan yazı ortasından başa atlamaz.
-    var yorumlar = Array.isArray(cfg.kayanYorumlar) ? cfg.kayanYorumlar : [];
-    var kayan = (cfg.altKayanYazi || "") + "|" + cfg.kayanYaziSure, yk = JSON.stringify(yorumlar);
-    var dolu = cfg.kayanGoster !== false && (!!cfg.altKayanYazi || yorumlar.length > 0);
+    // Kayan yazı: ana metin + dış kaynaklar (RSS, döviz). Yalnız kaynaklar değiştiyse yeni hali
+    // turun sonunda gelir; yalnız süre değiştiyse yazı kaldığı yerden yeni hızla devam eder.
+    var ekler = kayanEkleri(cfg);
+    var kayan = cfg.altKayanYazi || "", yk = JSON.stringify(ekler);
+    var dolu = cfg.kayanGoster !== false && (!!cfg.altKayanYazi || ekler.length > 0);
     goster("tickerWrap", dolu);
     if (kayan !== sonKayan || sonYorum === null || sonYorum === "[]" || !dolu) { bekleyenKayan = null; kayanKur(cfg); }
     else if (yk !== sonYorum) bekleyenKayan = cfg;
+    else if (String(cfg.kayanYaziSure) !== sonSure) hizDegistir(cfg);
 
     yaz("topTag", cfg.ustEtiket || "");
     goster("topTag", cfg.ustEtiketGoster && !!cfg.ustEtiket);
@@ -796,8 +829,10 @@
     goster("liveBadge", !!cfg.canliGoster);
 
     var yer = cfg.yerGoster && !!cfg.yerBilgisi;
-    goster("clockBox", cfg.saatGoster || yer);
-    goster("clockDivider", cfg.saatGoster || yer);
+    var rz = rozetYerlestir(cfg.rozetler || {});
+    var yerSaatte = rz.yer === "saat", saatBantta = rz.saat === "bant";
+    goster("clockBox", cfg.saatGoster || (yer && yerSaatte));
+    goster("clockDivider", saatBantta && (cfg.saatGoster || (yer && yerSaatte)));
     goster("clockTime", !!cfg.saatGoster);
     goster("clockDate", !!cfg.saatGoster);
     yaz("clockPlace", cfg.yerBilgisi || "");
@@ -810,28 +845,80 @@
     if (adres !== sonLogo) { sonLogo = adres; img.src = adres; }
     if (img.className !== sinif) img.className = sinif;
 
+    var ek = cfg.ekLogo || {}, ei = document.getElementById("ekLogo");
+    if (ek.goster && ek.yol) {
+      if (ei.getAttribute("src") !== ek.yol) ei.src = ek.yol;
+      var k = String(ek.kose || "sag-ust");
+      ei.style.width = Math.max(20, Number(ek.w) || 220) + "px";
+      ei.style.left = k.indexOf("sol") === 0 ? (Number(ek.x) || 0) + "px" : "auto";
+      ei.style.right = k.indexOf("sag") === 0 ? (Number(ek.x) || 0) + "px" : "auto";
+      ei.style.top = k.indexOf("ust") > 0 ? (Number(ek.y) || 0) + "px" : "auto";
+      ei.style.bottom = k.indexOf("alt") > 0 ? (Number(ek.y) || 0) + "px" : "auto";
+      ei.style.display = "block";
+    } else ei.style.display = "none";
+
     saat();
+  }
+
+  // CANLI, üst yazı, saat ve yer bilgisini seçilen köşeye (ya da kendi yerine) taşır
+  var KOSE = { "sol-ust": "koseSolUst", "sag-ust": "koseSagUst", "sol-alt": "koseSolAlt", "sag-alt": "koseSagAlt" };
+  function rozetYerlestir(r) {
+    var k = {
+      canli: KOSE[r.canli] ? r.canli : "sol-ust",
+      ust: KOSE[r.ust] ? r.ust : "sag-ust",
+      saat: KOSE[r.saat] ? r.saat : "bant",
+      yer: KOSE[r.yer] ? r.yer : "saat"
+    };
+    var tasi = function (id, hedef) { var e = document.getElementById(id), h = document.getElementById(hedef); if (e.parentNode !== h) h.appendChild(e); };
+    tasi("liveBadge", KOSE[k.canli]);
+    tasi("topTag", KOSE[k.ust]);
+    if (k.saat === "bant") tasi("clockBox", "bottomBar"); else tasi("clockBox", KOSE[k.saat]);
+    var yp = document.getElementById("clockPlace");
+    if (k.yer === "saat") { yp.classList.remove("yer-rozet"); tasi("clockPlace", "clockBox"); }
+    else { yp.classList.add("yer-rozet"); tasi("clockPlace", KOSE[k.yer]); }
+    return k;
   }
 
   function parca(sinif, metin) { var e = document.createElement("span"); if (sinif) e.className = sinif; e.textContent = metin; return e; }
 
-  function kayanKur(cfg) {
-    var t = document.getElementById("tickerText"), yorumlar = Array.isArray(cfg.kayanYorumlar) ? cfg.kayanYorumlar : [];
-    sonKayan = (cfg.altKayanYazi || "") + "|" + cfg.kayanYaziSure;
-    sonYorum = JSON.stringify(yorumlar);
-    t.textContent = "";
-    if (cfg.altKayanYazi) t.appendChild(parca("", cfg.altKayanYazi));
-    yorumlar.forEach(function (y) {
-      if (!y || !y.metin) return;
-      if (t.childNodes.length) t.appendChild(parca("ticker-ayrac", "◆"));
-      if (y.ad) t.appendChild(parca("ticker-yorum-ad", y.ad + ": "));
-      t.appendChild(parca("ticker-yorum", y.metin));
-    });
-    // Süre, bant genişliği kadar bir yazı için bir tur; yazı uzadıkça hız sabit kalsın diye süre uzar
+  function kayanEkleri(cfg) {
+    return (Array.isArray(cfg.kayanEk) ? cfg.kayanEk : []).filter(function (x) { return typeof x === "string" && x; });
+  }
+
+  var sonSure = null;
+  // Süre, bant genişliği kadar bir yazı için bir tur; yazı uzadıkça hız sabit kalsın diye süre uzar
+  function turSuresi(cfg, t) {
     var sure = Math.max(5, Number(cfg.kayanYaziSure) || 28), bant = t.parentNode.clientWidth;
     if (bant > 0) sure = sure * Math.max(1, t.offsetWidth / (2 * bant));
-    t.style.animationDuration = sure.toFixed(2) + "s";
+    return sure;
+  }
+
+  function kayanKur(cfg) {
+    var t = document.getElementById("tickerText"), ekler = kayanEkleri(cfg);
+    sonKayan = cfg.altKayanYazi || "";
+    sonYorum = JSON.stringify(ekler);
+    sonSure = String(cfg.kayanYaziSure);
+    t.textContent = "";
+    if (cfg.altKayanYazi) t.appendChild(parca("", cfg.altKayanYazi));
+    ekler.forEach(function (x) {
+      if (t.childNodes.length) t.appendChild(parca("ticker-ayrac", "◆"));
+      t.appendChild(parca("", x));
+    });
+    t.style.animationDuration = turSuresi(cfg, t).toFixed(2) + "s";
+    t.style.animationDelay = "0s";
     t.style.animationName = "none"; void t.offsetWidth; t.style.animationName = "";
+  }
+
+  // Yalnız hız değişti: yazı baştan başlamaz, bulunduğu yerden yeni hızla sürer
+  function hizDegistir(cfg) {
+    var t = document.getElementById("tickerText");
+    sonSure = String(cfg.kayanYaziSure);
+    var eski = parseFloat(t.style.animationDuration) || 0, yeni = turSuresi(cfg, t), oran = 0;
+    var an = t.getAnimations ? t.getAnimations()[0] : null;
+    if (an && eski > 0 && an.currentTime != null) oran = ((an.currentTime / 1000) % eski) / eski;
+    t.style.animationDuration = yeni.toFixed(2) + "s";
+    an = t.getAnimations ? t.getAnimations()[0] : null;
+    if (an) an.currentTime = oran * yeni * 1000;
   }
 
   document.getElementById("tickerText").addEventListener("animationiteration", function () {
