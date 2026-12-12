@@ -140,7 +140,7 @@ A second graphic output for guests talking in small windows while a video plays 
 - In vMix add a separate **Web Browser** input with the tab's **vMix address (video layout)** as URL (the normal address with `&video` added; the v2.0 `&dsf` still works). Width / Height as the normal input.
 - Place the cameras and the video on this input as layers. The values are on the **Guests + Video** tab of the **Window positions…** window; the video area is at the end of the list. The normal layout's values are on the **Normal** tab of the same window.
 - The normal layout and its crops do not change.
-- **8 preset outputs:** the **8 preset outputs…** button gives an address for 3, 4, 5 and 6 guests, each with and without video (`&k=3`, `&video&k=3` …). Add each as its own Web Browser input in vMix; the guest count is fixed per output. Camera values: **Window positions…** → **Output**. On air just switch inputs in vMix. The video layout now takes up to 6 guests; with "video left" the guest column lines up with the video.
+- **Preset outputs:** small tabs at the top: **Main video** and, for 3, 4, 5 and 6 guests, one output without and one with video (`&k=3`, `&video&k=3` …). Each has a preview, a layout choice, its vMix and network address (Copy) and **Camera positions…**. Add each as its own Web Browser input in vMix; the guest count is fixed per output. On air just switch inputs in vMix. The video layout now takes up to 6 guests; with "video left" the guest column lines up with the video.
 - Names, topic, ticker, clock, LIVE and logo are shared by both outputs.
 
 ## Remote control: phone, tablet, Stream Deck {#companion}

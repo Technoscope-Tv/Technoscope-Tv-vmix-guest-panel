@@ -140,7 +140,7 @@ Ein zweiter Grafikausgang, damit Gäste in kleinen Fenstern sprechen, während e
 - In vMix einen eigenen **Web Browser**-Eingang mit der **vMix-Adresse (Video-Anordnung)** aus dem Reiter anlegen (normale Adresse mit `&video`; das `&dsf` aus v2.0 funktioniert weiter). Width / Height wie beim normalen Eingang.
 - Kameras und Video als Ebenen auf diesen Eingang legen. Die Werte stehen im Reiter **Gäste + Video** des Fensters **Fensterpositionen…**; die Videofläche steht am Ende der Liste. Die Werte der normalen Anordnung im Reiter **Normal** desselben Fensters.
 - Die normale Anordnung und ihre Crops ändern sich nicht.
-- **8 feste Ausgänge:** der Knopf **8 feste Ausgänge…** liefert Adressen für 3, 4, 5 und 6 Gäste, jeweils mit und ohne Video (`&k=3`, `&video&k=3` …). Jede als eigenen Web-Browser-Eingang in vMix anlegen; die Gästezahl ist je Ausgang fest. Kamerawerte: **Fensterpositionen…** → **Ausgang**. In der Sendung nur in vMix umschalten. Die Video-Anordnung nimmt jetzt bis zu 6 Gäste; bei "Video links" ist die Gästespalte bündig mit dem Video.
+- **Feste Ausgänge:** kleine Reiter oben: **Haupt-Video** sowie für 3, 4, 5 und 6 Gäste je ein Ausgang ohne und mit Video (`&k=3`, `&video&k=3` …). Jeder mit Vorschau, Anordnung, vMix- und Netzwerkadresse (Kopieren) und **Kamerapositionen…**. Jeden als eigenen Web-Browser-Eingang in vMix anlegen; die Gästezahl ist je Ausgang fest. In der Sendung nur umschalten. Die Video-Anordnung nimmt bis zu 6 Gäste; bei "Video links" ist die Gästespalte bündig mit dem Video.
 - Namen, Thema, Laufschrift, Uhr, LIVE und Logo sind in beiden Ausgängen gleich.
 
 ## Fernsteuerung: Handy, Tablet, Stream Deck {#companion}

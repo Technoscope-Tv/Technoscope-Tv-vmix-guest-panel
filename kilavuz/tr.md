@@ -137,14 +137,14 @@ Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir
 - **Ekranda kalma süresi** dolunca kart kendiliğinden kapanır (0 = siz **Kartı kaldır**'a basana kadar kalır). Kalan süre sekmede görünür.
 - Kart ekrandayken diğer değişiklikleri gönderseniz de süre sıfırlanmaz.
 
-## Konuklar + Video {#video}
+## Çıkışlar (Konuklar + Video) {#video}
 
 Video oynarken konukların küçük pencerelerde konuşması için ikinci bir grafik çıkışı (eski adı DSF, doğal ses fonda). **Konuklar + Video** sekmesinden düzeni seçin: **video üstte, konuklar altta**, **video solda, konuklar sağda** ya da **tam ekran video, konuklar köşede**. Video alanı ve konuk pencereleri 16:9, isimlikler pencerelerin altında. "Video üstte" düzeninde konuk kutuları en fazla 480×270 (3 konukta video 844×475); 4–5 konukta kutular yan yana sığacak kadar küçülür. Bu düzen 1–6 konuk içindir; konuk sayısı 6'dan fazlaysa ilk 6 konuk gösterilir. "Video solda" düzeninde konuk sütunu videonun üst ve alt kenarıyla hizalıdır.
 
 - vMix'te ayrı bir **Web Browser** girişi açın, URL olarak sekmedeki **vMix adresi (video düzeni)**'ni yapıştırın (normal adresin sonuna `&video` eklenmiş hâli; v2.0'daki `&dsf` de çalışır). Width / Height normal girişle aynı.
 - Kameraları ve videoyu bu girişe katman olarak yerleştirin. Değerler **Pencere konumları…** penceresinin **Konuklar + Video** sekmesinde; listenin sonunda video alanı da var. Normal düzenin değerleri aynı pencerenin **Normal** sekmesinde.
 - Normal düzen ve onun crop'ları değişmez.
-- **8 hazır çıkış:** **8 hazır çıkış…** düğmesi 3, 4, 5 ve 6 konuk için birer konuklu (`&k=3` …) ve birer videolu (`&video&k=3` …) adres verir. Her birini vMix'e ayrı Web Browser girişi olarak ekleyin; konuk sayısı her çıkışta sabittir (3'lüde listedeki ilk 3 konuk). Kameraların değerleri **Pencere konumları…** penceresinde **Çıkış** listesinden seçilir. Yayında konuk sayısı değişince ya da video girip çıkınca sadece vMix'te giriş değiştirirsiniz.
+- **Hazır çıkışlar:** sekmenin üstündeki küçük sekmeler: **Ana video** ve 3, 4, 5, 6 konuk için birer konuklu (`&k=3` …) ve birer videolu (`&video&k=3` …) çıkış. Her birinde önizleme, yerleşim seçimi, vMix adresi ve ağ adresi (Kopyala) ve **Kamera konumları…** vardır. Her çıkışı vMix'e ayrı Web Browser girişi olarak ekleyin; konuk sayısı her çıkışta sabittir (3'lüde listedeki ilk 3 konuk). Yayında konuk sayısı değişince ya da video girip çıkınca sadece vMix'te giriş değiştirirsiniz.
 - İsimler, gündem, kayan yazı, saat, CANLI ve logo iki çıkışta ortaktır.
 
 ## Uzaktan kontrol: telefon, tablet, Stream Deck {#companion}
