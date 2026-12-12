@@ -87,8 +87,7 @@ jobs:
             "$($s[0])-tr.png: $($p.ExitCode)"
           }
       - name: Ekran görüntülerini repoya kaydet
-        # GEÇİCİ (v3.0 deneme dalı): main'e almadan önce geri alınacak
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/project-thread-cf04xq'
+        if: github.ref == 'refs/heads/main'
         shell: pwsh
         continue-on-error: true
         run: |
