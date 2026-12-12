@@ -67,7 +67,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 
 - Type the colour code (e.g. `#00A8FF`) or click the colour box to pick. An invalid code turns red.
 - The darker shades of the bar and strap backgrounds are calculated automatically.
-- **Default colours** returns to the technoscope colours.
+- **Colour template:** save colours, fonts and window frame under a name with **Save…** and bring them back with **Recall**. The 6 templates marked ★ come with the program (Blue = technoscope colours, Red, Green, Purple, Orange, Black-gold) and can't be deleted.
 
 **Window frame:** colour ("Window frame" in the colour list), thickness (0 = no frame) and corner radius (0 = square); corner accents and glow can be switched off. The frame is drawn around the camera, so it stays visible even when the camera layer is on top; camera positions don't change.
 
@@ -103,11 +103,11 @@ See the YouTube comments of your live stream in the program, approve the ones yo
 1. On the **YouTube comments** tab paste the stream link into **Live stream link** (e.g. `https://www.youtube.com/live/…` or `https://www.youtube.com/watch?v=…`; the YouTube Studio link works too).
 2. Enter the **YouTube API key** once (see below).
 3. Press **Get comments**. Comments arrive every 10 seconds, newest on top.
-4. Select a comment and press **Add to ticker** (or double-click, or Enter). It is sent to air at once and appears on the ticker's next pass: the name in the accent colour, the comment in the name text colour.
+4. Select a comment and press **Add to question list** (or double-click, or Enter). The **Correct and send** window opens first with a suggested correction (changed words in yellow); you can also edit by hand. Comments are not shown in the ticker.
 
-- **In the ticker:** the comments on air. **Edit** fixes the name or text, **Remove** takes it off.
-- **At most:** how many comments stay in the ticker (1–20). When a new one is added the oldest drops out.
-- With **Show in ticker** off the comments leave the screen but stay in the list.
+- **Question list:** the comments you added. **Edit** fixes the name or text, **Remove** takes it off, **Show on card** (corrects and) puts the selected one on the question card.
+- **At most:** how many comments stay in the list (1–20). When a new one is added the oldest drops out.
+- The ticker can also show **RSS** headlines and **exchange rates** (CBRT: USD, EUR, GBP / TRY and EUR/USD): Broadcast details → **Add to ticker**. Changing the ticker speed no longer restarts it. **Position on screen** (same tab) moves the top label, LIVE badge, clock and location to any corner. **Extra logo…** (Logo and vMix) places your own logo anywhere; the bar logo stays.
 - **Remove from list** (or Delete) hides an unwanted comment from the incoming list.
 - The longer the ticker, the longer a pass, so the speed stays the same.
 - Pressing **Get comments** with a different stream's link removes the approved comments of the previous stream from the ticker.
@@ -130,7 +130,7 @@ Shows a viewer question or your own text in the bottom bar: while the card is on
 
 - On the **YouTube comments** tab select a comment and press **Show on question card**; the card goes to air at once.
 - On the **Question card** tab you can type a name and question yourself and press **Show on screen**.
-- **Next approved comment** cycles through the comments you added to the ticker.
+- **Next approved comment** cycles through the comments in the question list.
 - When **Time on screen** runs out the card closes by itself (0 = stays until you press **Remove card**). The remaining time is shown on the tab.
 
 ## Guests + Video {#video}
@@ -140,18 +140,18 @@ A second graphic output for guests talking in small windows while a video plays 
 - In vMix add a separate **Web Browser** input with the tab's **vMix address (video layout)** as URL (the normal address with `&video` added; the v2.0 `&dsf` still works). Width / Height as the normal input.
 - Place the cameras and the video on this input as layers. The values are on the **Guests + Video** tab of the **Window positions…** window; the video area is at the end of the list. The normal layout's values are on the **Normal** tab of the same window.
 - The normal layout and its crops do not change.
-- **Switch button:** at the bottom right of the tab, type vMix's address in the **vMix** box (on the same computer `127.0.0.1:8088`; the port from vMix → Settings → Web Controller). Press **Get inputs from vMix**, then pick the two Web Browser inputs in **Normal layout** and **Video layout**. You do this once; it is saved. Then **Switch to video layout ▶** puts the video layout input on air in vMix (Cut); the button becomes **◀ Back to normal layout** and pressing it again returns to the normal input. The same button is in the **Show** section of the control panel: **Switch to video layout ▶** while the normal layout is on air, red **◀ Back to normal layout** while the video layout is on air. vMix's own web controller is shown at the bottom of the panel (address from the **vMix** box); use its **Shortcuts** button to fire your vMix shortcuts.
+- **8 preset outputs:** the **8 preset outputs…** button gives an address for 3, 4, 5 and 6 guests, each with and without video (`&k=3`, `&video&k=3` …). Add each as its own Web Browser input in vMix; the guest count is fixed per output. Camera values: **Window positions…** → **Output**. On air just switch inputs in vMix. The video layout now takes up to 6 guests; with "video left" the guest column lines up with the video.
 - Names, topic, ticker, clock, LIVE and logo are shared by both outputs.
 
 ## Remote control: phone, tablet, Stream Deck {#companion}
 
 The **Control panel** tab has the **Open control panel** button at the top, with the port, command addresses and Companion settings below. Changes are saved automatically. Access from other devices on the network is always on.
 
-**Control panel** (no extra device needed): open `http://localhost:8090/` in a browser (**Control panel** tab → **Open control panel**). The **Name straps** section has **Show all** and **Hide all**: "Show all" turns red when all straps are on air, "Hide all" green when all are off. On the other buttons **red = on air**, **green = off**; tap to toggle. There are also buttons for the LIVE badge, ticker, YouTube comments, question card and presets. The status refreshes every second; changes made in the program show up too.
+**Control panel** (no extra device needed): open `http://localhost:8090/` in a browser (**Control panel** tab → **Open control panel**). On the buttons **red = on air**, **green = off**; tap to toggle. There are buttons for the LIVE badge, top label, location, clock, ticker, question card and presets (name straps are managed in the program). The status refreshes every second; changes made in the program show up too.
 
 The **Show** section has on / off buttons for the LIVE badge, top label, location, clock and date, ticker, YouTube comments and question card. The **Texts** section changes the topic label and topic, ticker and its duration, location, top label and LIVE text. A changed field gets a yellow border; **Send texts to air** sends only the changed fields. The **Question card** section sets the question, the asker, the YouTube icon and how long it stays on air; **Show card on air** / **Remove card**. Guest names, colours, fonts, logo and number of guests stay in the program.
 
-The **YouTube comments** section lists incoming comments (newest first): **+ Ticker**, **Show on card** or **Hide**. Comments in the ticker have their own list: **Edit**, **Remove** or **Remove all**. At the top of the section you can paste the stream link and start or stop fetching with **▶ Get comments** / **■ Stop**; the **Show in ticker** button and the **At most** (− / +) setting are there too. The API key is not in the panel; enter it once in the program. On a phone or tablet open the **Control panel** address from the **Network address…** window (same network, program running). Give it only to the person running the show.
+The **YouTube comments** section lists incoming comments (newest first): **+ Question list**, **Show on card** or **Hide**. Comments in the question list have their own list: **Edit**, **Remove** or **Remove all**. At the top of the section you can paste the stream link and start or stop fetching with **▶ Get comments** / **■ Stop**; the **At most** (− / +) setting is there too. At the bottom of the panel vMix's own web controller appears (address from **vMix address** on the program's **Control panel** tab); use its **Shortcuts** button for vMix shortcuts. The API key is not in the panel; enter it once in the program. On a phone or tablet open the **Control panel** address from the **Network address…** window (same network, program running). Give it only to the person running the show.
 
 **Stream Deck / Bitfocus Companion** (if you have one):
 
@@ -166,7 +166,6 @@ The **YouTube comments** section lists incoming comments (newest first): **+ Tic
 | `kart/goster`, `kart/kaldir` | Show the Question card tab text / remove the card. `kart/goster?ad=Anna&metin=Hello` sends text too |
 | `canli/degistir` (goster, gizle) | LIVE badge |
 | `kayan/degistir` (goster, gizle) | Ticker |
-| `yorumlar/degistir` (goster, gizle) | YouTube comments in the ticker |
 | `hazir/1`, `hazir/Sunday talk` | Load a preset (by number or name) and send to air |
 | `gonder` | Send to air (F5) |
 

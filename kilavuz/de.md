@@ -67,7 +67,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 
 - Farbcode eingeben (z. B. `#00A8FF`) oder auf das Farbfeld klicken. Ein ungültiger Code wird rot.
 - Die dunkleren Töne der Hintergründe berechnet das Programm automatisch.
-- **Standardfarben** stellt die technoscope-Farben wieder her.
+- **Farbvorlage:** Farben, Schriften und Fensterrahmen mit **Speichern…** unter einem Namen sichern und mit **Abrufen** zurückholen. Die 6 mit ★ markierten Vorlagen sind mitgeliefert (Blau = technoscope-Farben, Rot, Grün, Lila, Orange, Schwarz-Gold) und nicht löschbar.
 
 **Fensterrahmen:** Farbe ("Fensterrahmen" in der Farbliste), Stärke (0 = kein Rahmen) und Eckenradius (0 = eckig); Eckakzente und Leuchten abschaltbar. Der Rahmen wird um die Kamera gezeichnet und bleibt sichtbar, auch wenn die Kameraebene oben liegt; die Kamerapositionen ändern sich nicht.
 
@@ -103,11 +103,11 @@ Die YouTube-Kommentare des Livestreams im Programm sehen, passende freigeben und
 1. Im Reiter **YouTube-Kommentare** den Stream-Link in **Livestream-Link** einfügen (z. B. `https://www.youtube.com/live/…` oder `https://www.youtube.com/watch?v=…`; der Link aus YouTube Studio geht auch).
 2. Einmal den **YouTube-API-Schlüssel** eingeben (siehe unten).
 3. **Kommentare holen** drücken. Kommentare kommen alle 10 Sekunden, die neuesten oben.
-4. Kommentar wählen und **Zur Laufschrift** drücken (oder Doppelklick, oder Enter). Er geht sofort auf Sendung und erscheint beim nächsten Durchlauf: Name in der Akzentfarbe, Kommentar in der Farbe der Namensschrift.
+4. Kommentar wählen und **Zur Fragenliste** drücken (oder Doppelklick, oder Enter). Zuerst öffnet sich **Korrigieren und senden** mit Korrekturvorschlag (geänderte Wörter gelb); auch von Hand bearbeitbar. Kommentare erscheinen nicht in der Laufschrift.
 
-- **In der Laufschrift:** die Kommentare auf Sendung. **Bearbeiten** korrigiert Name oder Text, **Entfernen** nimmt ihn heraus.
-- **Höchstens:** wie viele Kommentare in der Laufschrift bleiben (1–20). Kommt ein neuer hinzu, fällt der älteste heraus.
-- Ist **In Laufschrift zeigen** aus, verschwinden die Kommentare vom Bildschirm, bleiben aber in der Liste.
+- **Fragenliste:** die hinzugefügten Kommentare. **Bearbeiten** korrigiert Name oder Text, **Entfernen** nimmt ihn heraus, **Auf Karte zeigen** bringt den gewählten (korrigiert) auf die Fragekarte.
+- **Höchstens:** wie viele Kommentare in der Liste bleiben (1–20). Kommt ein neuer hinzu, fällt der älteste weg.
+- Die Laufschrift kann auch **RSS**-Schlagzeilen und **Wechselkurse** (TCMB: USD, EUR, GBP / TRY und EUR/USD) zeigen: Sendungsangaben → **Zur Laufschrift**. Tempoänderung startet die Laufschrift nicht mehr neu. **Position im Bild** (gleicher Reiter) setzt oberes Label, LIVE-Badge, Uhr und Ort in jede Ecke. **Zusatzlogo…** (Logo und vMix) platziert ein eigenes Logo frei; das Leistenlogo bleibt.
 - **Aus Liste entfernen** (oder Entf) blendet einen unerwünschten Kommentar in der Eingangsliste aus.
 - Je länger die Laufschrift, desto länger ein Durchlauf; das Tempo bleibt gleich.
 - Wird **Kommentare holen** mit dem Link eines anderen Streams gedrückt, verschwinden die freigegebenen Kommentare des vorherigen Streams aus der Laufschrift.
@@ -130,7 +130,7 @@ Zeigt eine Zuschauerfrage oder eigenen Text in der unteren Leiste: solange die K
 
 - Im Reiter **YouTube-Kommentare** einen Kommentar wählen und **Auf Fragekarte zeigen** drücken; die Karte geht sofort auf Sendung.
 - Im Reiter **Fragekarte** Name und Frage selbst eingeben und **Anzeigen** drücken.
-- **Nächster freigegebener Kommentar** zeigt nacheinander die Kommentare aus der Laufschrift.
+- **Nächster freigegebener Kommentar** zeigt nacheinander die Kommentare aus der Fragenliste.
 - Nach Ablauf der **Anzeigedauer** schließt sich die Karte selbst (0 = bis **Karte entfernen**). Die Restzeit steht im Reiter.
 
 ## Gäste + Video {#video}
@@ -140,18 +140,18 @@ Ein zweiter Grafikausgang, damit Gäste in kleinen Fenstern sprechen, während e
 - In vMix einen eigenen **Web Browser**-Eingang mit der **vMix-Adresse (Video-Anordnung)** aus dem Reiter anlegen (normale Adresse mit `&video`; das `&dsf` aus v2.0 funktioniert weiter). Width / Height wie beim normalen Eingang.
 - Kameras und Video als Ebenen auf diesen Eingang legen. Die Werte stehen im Reiter **Gäste + Video** des Fensters **Fensterpositionen…**; die Videofläche steht am Ende der Liste. Die Werte der normalen Anordnung im Reiter **Normal** desselben Fensters.
 - Die normale Anordnung und ihre Crops ändern sich nicht.
-- **Umschaltknopf:** unten rechts im Reiter die Adresse von vMix ins Feld **vMix** schreiben (auf demselben Rechner `127.0.0.1:8088`; Port aus vMix → Settings → Web Controller). **Eingänge aus vMix holen** drücken, dann unter **Normale Anordnung** und **Video-Anordnung** die beiden Web-Browser-Eingänge wählen. Das geschieht einmal und wird gespeichert. Danach nimmt **Zur Video-Anordnung ▶** den Eingang der Video-Anordnung in vMix auf Sendung (Cut); der Knopf wird zu **◀ Zurück zur normalen Anordnung** und schaltet beim nächsten Druck zurück. Derselbe Knopf ist im Bereich **Sendung** des Steuerpanels: **Zur Video-Anordnung ▶**, solange die normale Anordnung läuft, rot **◀ Zurück zur normalen Anordnung**, solange die Video-Anordnung läuft. Unten im Panel erscheint der Web-Controller von vMix (Adresse aus dem Feld **vMix**); über dessen Knopf **Shortcuts** lassen sich die vMix-Shortcuts auslösen.
+- **8 feste Ausgänge:** der Knopf **8 feste Ausgänge…** liefert Adressen für 3, 4, 5 und 6 Gäste, jeweils mit und ohne Video (`&k=3`, `&video&k=3` …). Jede als eigenen Web-Browser-Eingang in vMix anlegen; die Gästezahl ist je Ausgang fest. Kamerawerte: **Fensterpositionen…** → **Ausgang**. In der Sendung nur in vMix umschalten. Die Video-Anordnung nimmt jetzt bis zu 6 Gäste; bei "Video links" ist die Gästespalte bündig mit dem Video.
 - Namen, Thema, Laufschrift, Uhr, LIVE und Logo sind in beiden Ausgängen gleich.
 
 ## Fernsteuerung: Handy, Tablet, Stream Deck {#companion}
 
 Im Reiter **Steuerpanel** steht oben **Steuerpanel öffnen**, darunter Port, Befehlsadressen und Companion. Änderungen werden automatisch gespeichert. Der Zugriff von anderen Geräten im Netzwerk ist immer an.
 
-**Steuerpanel** (kein Zusatzgerät nötig): `http://localhost:8090/` im Browser öffnen (Reiter **Steuerpanel** → **Steuerpanel öffnen**). Im Bereich **Bauchbinden** gibt es **Alle zeigen** und **Alle ausblenden**: "Alle zeigen" wird rot, wenn alle auf Sendung sind, "Alle ausblenden" grün, wenn alle aus sind. Bei den anderen Tasten **rot = auf Sendung**, **grün = aus**; Antippen schaltet um. Dazu Tasten für LIVE-Badge, Laufschrift, YouTube-Kommentare, Fragekarte und Vorlagen. Der Status wird jede Sekunde aktualisiert, auch bei Änderungen im Programm.
+**Steuerpanel** (kein Zusatzgerät nötig): `http://localhost:8090/` im Browser öffnen (Reiter **Steuerpanel** → **Steuerpanel öffnen**). Bei den Tasten **rot = auf Sendung**, **grün = aus**; Antippen schaltet um. Es gibt Tasten für LIVE-Badge, oberes Label, Ort, Uhr, Laufschrift, Fragekarte und Vorlagen (Bauchbinden werden im Programm gesteuert). Der Status wird jede Sekunde aktualisiert, auch bei Änderungen im Programm.
 
 Der Bereich **Sendung** hat An / Aus-Tasten für LIVE-Badge, oberes Label, Ort, Uhr und Datum, Laufschrift, YouTube-Kommentare und Fragekarte. Im Bereich **Texte** lassen sich Themen-Label und Thema, Laufschrift und Dauer, Ort, oberes Label und LIVE-Text ändern. Geänderte Felder bekommen einen gelben Rand; **Texte auf Sendung** sendet nur die geänderten Felder. Im Bereich **Fragekarte** werden Frage, Fragesteller, YouTube-Symbol und Anzeigedauer gewählt; **Karte zeigen** / **Karte entfernen**. Gästenamen, Farben, Schriften, Logo und Gästezahl bleiben im Programm.
 
-Der Bereich **YouTube-Kommentare** zeigt eingehende Kommentare (neueste oben): **+ Laufschrift**, **Auf Karte** oder **Ausblenden**. Kommentare in der Laufschrift stehen in einer eigenen Liste: **Bearbeiten**, **Entfernen** oder **Alle entfernen**. Oben im Bereich den Stream-Link einfügen und den Abruf mit **▶ Kommentare holen** / **■ Stoppen** starten oder beenden; dort sind auch **In Laufschrift zeigen** und **Höchstens** (− / +). Der API-Schlüssel ist nicht im Panel; er wird einmal im Programm eingegeben. Auf Handy oder Tablet die Adresse **Steuerpanel** aus dem Fenster **Netzwerkadresse…** öffnen (gleiches Netz, Programm läuft). Nur an die Person geben, die die Sendung steuert.
+Der Bereich **YouTube-Kommentare** zeigt eingehende Kommentare (neueste oben): **+ Fragenliste**, **Auf Karte** oder **Ausblenden**. Kommentare der Fragenliste stehen in einer eigenen Liste: **Bearbeiten**, **Entfernen** oder **Alle entfernen**. Oben im Bereich den Stream-Link einfügen und den Abruf mit **▶ Kommentare holen** / **■ Stoppen** starten oder beenden; dort ist auch **Höchstens** (− / +). Unten im Panel erscheint der Web-Controller von vMix (Adresse aus **vMix-Adresse** im Reiter **Steuerpanel** des Programms); mit **Shortcuts** lassen sich vMix-Shortcuts auslösen. Der API-Schlüssel ist nicht im Panel; er wird einmal im Programm eingegeben. Auf Handy oder Tablet die Adresse **Steuerpanel** aus dem Fenster **Netzwerkadresse…** öffnen (gleiches Netz, Programm läuft). Nur an die Person geben, die die Sendung steuert.
 
 **Stream Deck / Bitfocus Companion** (falls vorhanden):
 
@@ -166,7 +166,6 @@ Der Bereich **YouTube-Kommentare** zeigt eingehende Kommentare (neueste oben): *
 | `kart/goster`, `kart/kaldir` | Text aus dem Reiter Fragekarte zeigen / Karte entfernen. `kart/goster?ad=Anna&metin=Hallo` sendet auch Text |
 | `canli/degistir` (goster, gizle) | LIVE-Badge |
 | `kayan/degistir` (goster, gizle) | Laufschrift |
-| `yorumlar/degistir` (goster, gizle) | YouTube-Kommentare in der Laufschrift |
 | `hazir/1`, `hazir/Sonntagsrunde` | Vorlage (Nummer oder Name) laden und auf Sendung |
 | `gonder` | Auf Sendung (F5) |
 

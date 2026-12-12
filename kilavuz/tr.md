@@ -50,11 +50,14 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 | Gündem etiketi | Alt bantta mavi kutu (örn. GÜNDEM). Boşsa gizlenir. |
 | Gündem başlığı | Alt bantta büyük yazı |
 | Kayan yazı | Alt bantta kayan satır. **Göster** kapalıysa ya da boşsa gizlenir. |
-| Kayan yazı hızı | Bir turun kaç saniye sürdüğü. Küçük sayı = hızlı. |
+| Kayan yazı hızı | Bir turun kaç saniye sürdüğü. Küçük sayı = hızlı. Değiştirince yazı baştan başlamaz, kaldığı yerden yeni hızla sürer. |
 | Üst etiket | Sağ üstteki etiket |
 | CANLI rozeti | Sol üstteki kırmızı noktalı rozet; yazısı değiştirilebilir |
 | Saat ve tarih | Sağ alttaki saat ve tarih (bilgisayarın saati) |
 | Yer bilgisi | Saatin altında, örn. İSTANBUL ya da STÜDYO 2 |
+| Kayan yazıya ekle | **RSS** (adresini yazın; başlıklar 10 dakikada bir okunur) ve **Döviz kurları** (TCMB: USD, EUR, GBP / TL ve EUR/USD paritesi). Okunanlar kayan yazının sonuna eklenir; yeni veri turun sonunda gelir. |
+
+**Ekrandaki yeri:** üst etiket, CANLI rozeti, saat ve yer bilgisinin her biri için sağdaki listeden köşe seçin (sol üst, sağ üst, sol alt, sağ alt; alt köşeler bandın hemen üstündedir). Saat için **Alt bantta**, yer bilgisi için **Saatin altında** kendi yerleridir. Aynı köşedeki rozetler yan yana dizilir.
 
 - **Yayına gönder (F5 ya da Ctrl+Enter):** değişiklikleri vMix'e gönderir.
 - **Her değişiklikte otomatik gönder:** yazmayı bıraktıktan yarım saniye sonra kendiliğinden gönderir. Canlı yayında yazarken ekranda harf harf değişmesini istemiyorsanız kapalı tutun.
@@ -67,7 +70,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 
 - Renk kodunu yazın (örn. `#00A8FF`) ya da renkli kutuya tıklayıp seçin. Hatalı kod kırmızı görünür.
 - Bant ve isim bandı arka planlarının koyu tonu program tarafından kendiliğinden hesaplanır.
-- **Varsayılan renkler** technoscope renklerine döner.
+- **Renk şablonu:** renkleri, yazı tiplerini ve pencere çerçevesini **Kaydet…** ile bir adla saklayın, listeden seçip **Çağır**'a basın. ★ işaretli 6 şablon programla gelir (Mavi = technoscope renkleri, Kırmızı, Yeşil, Mor, Turuncu, Siyah-altın); bunlar silinemez.
 
 **Pencere çerçevesi:** rengi (renk listesinde "Pencere çerçevesi"), kalınlığı (0 = çerçeve yok) ve köşe yuvarlaklığı (0 = köşeli) ayarlanır; köşe vurguları ve parlama açılıp kapatılır. Çerçeve kameranın etrafına çizilir; vMix'te kamera katmanı üstte olsa da görünür, kameraların yeri değişmez.
 
@@ -79,7 +82,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 - Kamera pencerelerinin boyutu değiştiği için seçimi (ya da otomatik modda konuk sayısını 4 ↔ 5) değiştirince program sorar: **Pencere konumlarını şimdi açayım mı?** Açılan pencerede **vMix'e kopyala** ile değerleri alıp vMix'te her kameraya yeniden yapıştırın.
 - **Sonra** derseniz alt satırda turuncu bir uyarı kalır; yayına göndermek onu silmez. Uyarıya tıklayınca Pencere konumları açılır; **vMix'e kopyala**'ya basınca uyarı kalkar. Hazır ayar yükleyince ya da ayarları içe aktarınca da aynı uyarı çıkar.
 
-**Yazı tipleri:** isim ve unvan için ayrı yazı tipi seçilir; **İsim boyutu** ile isim, **Kayan yazı boyutu** ile alt banttaki kayan yazı büyütülüp küçültülür (60–150 %). **Unvan yeri:** ismin altında ya da ismin sağında (aynı satırda, ince bir ayraçla; ikisi sığmazsa unvan "…" ile kısalır). **Unvan boyutu** isimlikteki unvan satırını büyütür ya da küçültür (50–200 %); rengi soldaki renk listesinden değişir. **Gündem boyutu** gündem başlığını ve GÜNDEM etiketini birlikte büyütür ya da küçültür (60–150 %). Gündem ve kayan yazı birlikte alt banda sığmazsa ikisi de orantılı küçülür.
+**Yazı tipleri:** isim ve unvan için ayrı yazı tipi seçilir; **İsim boyutu** ile isim, **Kayan yazı boyutu** ile alt banttaki kayan yazı büyütülüp küçültülür (60–150 %). **Unvan yeri:** ismin altında ya da ismin sağında (aynı satırda, ince bir ayraçla; ikisi sığmazsa unvan "…" ile kısalır). **Unvan boyutu** isimlikteki unvan satırını büyütür ya da küçültür (50–200 %); rengi soldaki renk listesinden değişir. **Gündem yazısı** gündem başlığını, **Gündem etiketi** GÜNDEM etiketini ayrı ayrı büyütür ya da küçültür (60–250 %). Gündem ve kayan yazı birlikte alt banda sığmazsa ikisi de orantılı küçülür.
 
 - Listedeki yazı tipleri internetten (Google Fonts) yüklenir ve Türkçe karakterleri destekler.
 - Bilgisayarda kurulu bir yazı tipinin adını da yazabilirsiniz (örn. Segoe UI, Bahnschrift). O zaman internet gerekmez; yazı tipi vMix'in çalıştığı bilgisayarda kurulu olmalı.
@@ -89,6 +92,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 - **technoscope · yuvarlak** ve **technoscope · yatay banner** şablonun içinde hazırdır.
 - **Kendi logom:** **Dosya seç…** ile PNG, JPG, WEBP, SVG ya da GIF seçin. Şeffaf arka planlı PNG en iyisidir. **Yuvarlak** ya da **Yatay** görünümü seçin (program resmin oranına bakıp tahmin eder).
 - Program logoyu şablon klasörüne `ozel_logo` adıyla kopyalar. Aynı dosyayı değiştirip tekrar gönderirseniz yeni hali görünür.
+- **Ek logo…:** alt banttaki logo yerinde kalır; buna ek olarak kendi logonuzu ekranın istediğiniz yerine koyarsınız. Dosyayı seçin, köşeyi seçin, köşeden uzaklığı ve genişliği piksel olarak yazın (1080p ölçeğinde; 4K'da iki katı). Değişiklik hemen forma işler. Dosya şablon klasörüne `ek_logo` adıyla kopyalanır.
 
 **Ayarları sıfırla…** (Logo ve vMix sekmesi) programı ilk kurulum haline döndürür: konuk isimleri ve listesi, yayın bilgileri, renkler, logo, şablon klasörü, YouTube bağlantısı, API anahtarı, yorumlar ve hazır ayarlar silinir. Önce yedek almak isterseniz [Dışa aktar…](#yedek) kullanın. Dil ve tema korunur. Programı başkasına vermeden ya da ekran kaydından önce kullanın.
 
@@ -98,16 +102,15 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 
 ![YouTube yorumları](../ekran/yorumlar-tr.png)
 
-Canlı yayındaki YouTube yorumlarını programda görür, beğendiklerinizi onaylayıp kayan yazıya eklersiniz. Onaylamadığınız hiçbir yorum ekrana çıkmaz.
+Canlı yayındaki YouTube yorumlarını programda görür, beğendiklerinizi soru listesine ekler ve soru kartında gösterirsiniz. Yorumlar kayan yazıda gösterilmez. Onaylamadığınız hiçbir yorum ekrana çıkmaz.
 
 1. **YouTube yorumları** sekmesinde **Canlı yayın bağlantısı** kutusuna yayının bağlantısını yapıştırın (örn. `https://www.youtube.com/live/…` ya da `https://www.youtube.com/watch?v=…`; YouTube Studio'daki bağlantı da olur).
 2. **YouTube API anahtarı**'nı bir kez girin (aşağıda nasıl alınacağı yazıyor).
 3. **Yorumları al**'a basın. Yorumlar 10 saniyede bir gelir, en yenisi üstte durur.
-4. Bir yorumu seçip **Kayan yazıya ekle**'ye basın (çift tıklama ya da Enter da olur). Yorum hemen yayına gönderilir ve kayan yazının bir sonraki turunda görünür: isim vurgu renginde, yorum isim yazısı renginde.
+4. Bir yorumu seçip **Soru listesine ekle**'ye basın (çift tıklama ya da Enter da olur). Önce **Düzelt ve gönder** penceresi açılır: düzeltilmiş hali hazır gelir, değişen kelimeler sarıdır, elle de düzeltebilirsiniz.
 
-- **Kayan yazıdakiler:** ekrandaki yorumlar. **Düzenle** ile isim ya da metni düzeltin, **Kaldır** ile çıkarın.
-- **En fazla:** kayan yazıda en çok kaç yorum dursun (1–20). Yeni yorum eklenince en eskisi düşer.
-- **Kayan yazıda göster** kapalıysa yorumlar ekrandan kalkar ama listede kalır.
+- **Soru listesi:** eklediğiniz yorumlar. **Düzenle** ile isim ya da metni düzeltin, **Kaldır** ile çıkarın, **Kartta göster** ile seçili soruyu (düzeltip) soru kartına çıkarın.
+- **En fazla:** listede en çok kaç yorum dursun (1–20). Yeni yorum eklenince en eskisi düşer.
 - **Listeden çıkar** (ya da Delete) istemediğiniz yorumu gelen listesinden gizler.
 - Kayan yazı uzadıkça hızı aynı kalsın diye tur süresi kendiliğinden uzar.
 - Başka bir yayının bağlantısıyla **Yorumları al**'a basınca önceki yayından kalan onaylı yorumlar kayan yazıdan kendiliğinden kalkar.
@@ -130,29 +133,29 @@ Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir
 
 - **YouTube yorumları** sekmesinde bir yorumu seçip **Soru kartında göster**'e basın; kart hemen yayına çıkar.
 - **Soru kartı** sekmesinde isim ve soruyu kendiniz de yazabilirsiniz; **Ekranda göster** ile gösterin.
-- **Sıradaki onaylı yorum** kayan yazıya eklediğiniz yorumları sırayla karta getirir.
+- **Sıradaki onaylı yorum** soru listesindeki yorumları sırayla karta getirir.
 - **Ekranda kalma süresi** dolunca kart kendiliğinden kapanır (0 = siz **Kartı kaldır**'a basana kadar kalır). Kalan süre sekmede görünür.
 - Kart ekrandayken diğer değişiklikleri gönderseniz de süre sıfırlanmaz.
 
 ## Konuklar + Video {#video}
 
-Video oynarken konukların küçük pencerelerde konuşması için ikinci bir grafik çıkışı (eski adı DSF, doğal ses fonda). **Konuklar + Video** sekmesinden düzeni seçin: **video üstte, konuklar altta**, **video solda, konuklar sağda** ya da **tam ekran video, konuklar köşede**. Video alanı ve konuk pencereleri 16:9, isimlikler pencerelerin altında. "Video üstte" düzeninde konuk kutuları en fazla 480×270 (3 konukta video 844×475); 4–5 konukta kutular yan yana sığacak kadar küçülür. Bu düzen 1–5 konuk içindir; konuk sayısı 5'ten fazlaysa ilk 5 konuk gösterilir.
+Video oynarken konukların küçük pencerelerde konuşması için ikinci bir grafik çıkışı (eski adı DSF, doğal ses fonda). **Konuklar + Video** sekmesinden düzeni seçin: **video üstte, konuklar altta**, **video solda, konuklar sağda** ya da **tam ekran video, konuklar köşede**. Video alanı ve konuk pencereleri 16:9, isimlikler pencerelerin altında. "Video üstte" düzeninde konuk kutuları en fazla 480×270 (3 konukta video 844×475); 4–5 konukta kutular yan yana sığacak kadar küçülür. Bu düzen 1–6 konuk içindir; konuk sayısı 6'dan fazlaysa ilk 6 konuk gösterilir. "Video solda" düzeninde konuk sütunu videonun üst ve alt kenarıyla hizalıdır.
 
 - vMix'te ayrı bir **Web Browser** girişi açın, URL olarak sekmedeki **vMix adresi (video düzeni)**'ni yapıştırın (normal adresin sonuna `&video` eklenmiş hâli; v2.0'daki `&dsf` de çalışır). Width / Height normal girişle aynı.
 - Kameraları ve videoyu bu girişe katman olarak yerleştirin. Değerler **Pencere konumları…** penceresinin **Konuklar + Video** sekmesinde; listenin sonunda video alanı da var. Normal düzenin değerleri aynı pencerenin **Normal** sekmesinde.
 - Normal düzen ve onun crop'ları değişmez.
-- **Geçiş düğmesi:** sekmenin sağ altında **vMix** kutusuna vMix'in adresini yazın (aynı bilgisayarda `127.0.0.1:8088`; vMix → Settings → Web Controller'daki port). **Girişleri vMix'ten al**'a basın, sonra **Normal düzen** ve **Video düzeni** listelerinden iki Web Browser girişini seçin. Bu bir kere yapılır, kaydedilir. Sonra **Video düzenine geç ▶** düğmesi vMix'te video düzeni girişini programa alır (Cut); düğme **◀ Normal düzene dön** olur ve tekrar basınca normal girişe döner. Aynı düğme kontrol panelinin **Yayın** bölümünde de var: normal düzen yayındayken **Video düzenine geç ▶**, video düzeni yayındayken kırmızı **◀ Normal düzene dön** yazar. Panelin en altında vMix'in kendi web kontrolü de görünür (adres **vMix** kutusundan); **Shortcuts** düğmesiyle vMix'teki kısayollara basabilirsiniz.
+- **8 hazır çıkış:** **8 hazır çıkış…** düğmesi 3, 4, 5 ve 6 konuk için birer konuklu (`&k=3` …) ve birer videolu (`&video&k=3` …) adres verir. Her birini vMix'e ayrı Web Browser girişi olarak ekleyin; konuk sayısı her çıkışta sabittir (3'lüde listedeki ilk 3 konuk). Kameraların değerleri **Pencere konumları…** penceresinde **Çıkış** listesinden seçilir. Yayında konuk sayısı değişince ya da video girip çıkınca sadece vMix'te giriş değiştirirsiniz.
 - İsimler, gündem, kayan yazı, saat, CANLI ve logo iki çıkışta ortaktır.
 
 ## Uzaktan kontrol: telefon, tablet, Stream Deck {#companion}
 
 **Kontrol paneli** sekmesinde en üstte **Kontrol panelini aç** düğmesi, altında port, komut adresleri ve Companion ayarları vardır. Değişiklikler kendiliğinden kaydedilir. Ağdaki diğer cihazlardan erişim her zaman açıktır.
 
-**Kontrol paneli** (ek cihaz gerekmez): tarayıcıda `http://localhost:8090/` adresini açın (**Kontrol paneli** sekmesi → **Kontrol panelini aç**). **İsimlikler** bölümünde **Hepsini göster** ve **Hepsini gizle** tuşları vardır: hepsi ekrandaysa "Hepsini göster" kırmızı, hepsi kapalıysa "Hepsini gizle" yeşil yanar. Diğer tuşlarda **kırmızı = ekranda**, **yeşil = kapalı**; dokununca değişir. CANLI rozeti, kayan yazı, YouTube yorumları, soru kartı ve hazır ayarlar için de tuşlar vardır. Durum her saniye güncellenir; programdan yapılan değişiklikler de panelde görünür.
+**Kontrol paneli** (ek cihaz gerekmez): tarayıcıda `http://localhost:8090/` adresini açın (**Kontrol paneli** sekmesi → **Kontrol panelini aç**). Tuşlarda **kırmızı = ekranda**, **yeşil = kapalı**; dokununca değişir. CANLI rozeti, üst etiket, yer bilgisi, saat, kayan yazı, soru kartı ve hazır ayarlar için tuşlar vardır (isimlikler programdan yönetilir). Durum her saniye güncellenir; programdan yapılan değişiklikler de panelde görünür.
 
 **Yayın** bölümünde CANLI rozeti, üst etiket, yer bilgisi, saat ve tarih, kayan yazı, YouTube yorumları ve soru kartı için aç / kapat tuşları vardır. **Yazılar** bölümünde gündem etiketi ve başlığı, kayan yazı ve süresi, yer bilgisi, üst etiket ve CANLI yazısı değiştirilir. Değiştirdiğiniz alanın kenarı sarı olur; **Yazıları yayına gönder** yalnızca değişen alanları gönderir. **Soru kartı** bölümünde soru, soran, YouTube simgesi ve ekranda kalma süresi seçilir; **Kartı ekranda göster** / **Kartı kaldır**. Konuk isimleri, renk, yazı tipi, logo, konuk sayısı gibi kurulum ayarları sadece programdadır.
 
-**YouTube yorumları** bölümü gelen yorumları gösterir (en yenisi üstte): **+ Kayan yazı**, **Kartta göster** ya da **Gizle**. Kayan yazıdaki yorumlar ayrı listede durur; **Düzenle**, **Çıkar** ya da **Hepsini çıkar**. Bölümün üstünde yayın bağlantısını yapıştırıp **▶ Yorumları al** / **■ Durdur** ile yorum almayı panelden de başlatıp durdurabilirsiniz; **Kayan yazıda göster** tuşu ve **En fazla** (− / +) ayarı da buradadır. API anahtarı panelde yoktur, bir kez programda girilir. Telefonda ya da tablette kullanmak için **Ağ adresi…** penceresindeki **Kontrol paneli** adresini açın (aynı ağda, program açıkken). Bu adresi sadece yayını yöneten kişiye verin.
+**YouTube yorumları** bölümü gelen yorumları gösterir (en yenisi üstte): **+ Soru listesi**, **Kartta göster** ya da **Gizle**. Soru listesindeki yorumlar ayrı listede durur; **Düzenle**, **Çıkar** ya da **Hepsini çıkar**. Bölümün üstünde yayın bağlantısını yapıştırıp **▶ Yorumları al** / **■ Durdur** ile yorum almayı panelden de başlatıp durdurabilirsiniz; **En fazla** (− / +) ayarı da buradadır. Panelin en altında vMix'in kendi web kontrolü görünür (adres programda **Kontrol paneli** sekmesindeki **vMix adresi** kutusundan); **Shortcuts** düğmesiyle vMix'teki kısayollara basabilirsiniz. API anahtarı panelde yoktur, bir kez programda girilir. Telefonda ya da tablette kullanmak için **Ağ adresi…** penceresindeki **Kontrol paneli** adresini açın (aynı ağda, program açıkken). Bu adresi sadece yayını yöneten kişiye verin.
 
 **Stream Deck / Bitfocus Companion** (varsa):
 
@@ -167,7 +170,6 @@ Video oynarken konukların küçük pencerelerde konuşması için ikinci bir gr
 | `kart/goster`, `kart/kaldir` | Soru kartı sekmesindeki metni göster / kartı kaldır. `kart/goster?ad=Ayşe&metin=Merhaba` ile metin de gönderilebilir |
 | `canli/degistir` (goster, gizle) | CANLI rozeti |
 | `kayan/degistir` (goster, gizle) | Kayan yazı |
-| `yorumlar/degistir` (goster, gizle) | Kayan yazıdaki YouTube yorumları |
 | `hazir/1`, `hazir/Pazar sohbeti` | Hazır ayarı (sıra numarası ya da adıyla) yükle ve yayına gönder |
 | `gonder` | Yayına gönder (F5) |
 
