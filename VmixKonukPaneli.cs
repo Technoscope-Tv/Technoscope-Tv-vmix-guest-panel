@@ -2765,8 +2765,8 @@ namespace Technoscope
                 var rs = new Ayar(); Depo.SablonUygula(rs, hsl[1]);
                 var rk = Depo.SablonOlustur(rs, "Benim"); rs.RenkSablonlari.Add(rk);
                 kontrol(hsl.Count == 6 && rs.Renk[0] == "#FF3B4E" && rk.D.ContainsKey("isimFont") && !rk.D.ContainsKey("k0ad") && Depo.Coz(Depo.Satirlar(rs, false)).RenkSablonlari.Count == 1, "Renk şablonları: 6 hazır, kaydet / yükle");
-                var sj = Cikti.AyarlarJs(new Ayar { Sayi = 2, EkLogoGoster = true, CanliKonum = 3, YerKonum = 0, GundemBoyutu = 220, EtiketBoyutu = 180 }, null, null, "ek_logo.png?v=1");
-                kontrol(sj.Contains("\"sabit\": {") && sj.Contains("\"6\": {") && sj.Contains("\"konuklarSabit\": [") && sj.Contains("\"ekLogo\": { \"goster\": true, \"yol\": \"ek_logo.png?v=1\"") && sj.Contains("\"canli\": \"sag-alt\"") && sj.Contains("\"yer\": \"sol-ust\"") && sj.Contains("\"etiketBoyutu\": 180") && sj.Contains("\"gundemBoyutu\": 220"), "v3.0 ayarlar.js: hazır çıkışlar, ek logo, rozetler, gündem boyutları");
+                var v3js = Cikti.AyarlarJs(new Ayar { Sayi = 2, EkLogoGoster = true, CanliKonum = 3, YerKonum = 0, GundemBoyutu = 220, EtiketBoyutu = 180 }, null, null, "ek_logo.png?v=1");
+                kontrol(v3js.Contains("\"sabit\": {") && v3js.Contains("\"6\": {") && v3js.Contains("\"konuklarSabit\": [") && v3js.Contains("\"ekLogo\": { \"goster\": true, \"yol\": \"ek_logo.png?v=1\"") && v3js.Contains("\"canli\": \"sag-alt\"") && v3js.Contains("\"yer\": \"sol-ust\"") && v3js.Contains("\"etiketBoyutu\": 180") && v3js.Contains("\"gundemBoyutu\": 220"), "v3.0 ayarlar.js: hazır çıkışlar, ek logo, rozetler, gündem boyutları");
                 kontrol(Cikti.Sablon().Contains("[?&]k=([3-6])") && Cikti.Sablon().Contains("koseSagAlt") && Cikti.Sablon().Contains("hizDegistir") && Cikti.Sablon().Contains("id=\"ekLogo\""), "v3.0 şablon: hazır çıkış, köşeler, hız, ek logo");
                 Pencere sv3; var sl3 = Dsf.Hesapla(1, 3, out sv3);
                 kontrol(Math.Abs(sl3[0].Y - sv3.Y) < 0.05 && Math.Abs(sl3[2].Y + sl3[2].H + sl3[2].Kg + sl3[2].Kh - (sv3.Y + sv3.H)) < 0.05, "Video solda, 3 konuk: sütun videoyla hizalı");
