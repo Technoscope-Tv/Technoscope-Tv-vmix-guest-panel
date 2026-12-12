@@ -2495,14 +2495,14 @@ namespace Technoscope
                 kontrol(js.Contains("window.VMIX_CONFIG = {") && js.TrimEnd().EndsWith("};"), "ayarlar.js biçimi");
                 kontrol(js.Contains("{ \"isim\": \"Ayşe Demir\", \"unvan\": \"Ses \\\"Mühendisi\\\"\", \"goster\": true },"), "Konuk 1 yazıldı (küçük harf korunur)");
                 kontrol(js.Contains("{ \"isim\": \"MEHMET KAYA\", \"unvan\": \"\", \"goster\": false },"), "Konuk 2 gizli");
-                kontrol(Regex.Matches(js, "\\{ \"isim\": ").Count == 3 && Regex.Matches(js, "\"kh\": ").Count == 6, "3 konuk, 3 pencere (+ 3 video düzeni)");
+                kontrol(Regex.Matches(js.Substring(0, js.IndexOf("\"konuklarSabit\"")), "\\{ \"isim\": ").Count == 3 && Regex.Matches(js.Substring(0, js.IndexOf("\"konuklarSabit\"")), "\"kh\": ").Count == 6, "3 konuk, 3 pencere (+ 3 video düzeni)");
                 kontrol(js.Contains("\"cozunurluk\": \"1080p\"") && js.Contains("\"kayanYaziSure\": 40") && js.Contains("\"logoTipi\": \"banner\""), "Çözünürlük / hız / logo");
                 kontrol(js.Contains("\"yerBilgisi\": \"Bad Kreuznach\", \"yerGoster\": true"), "Yer bilgisi");
                 kontrol(js.Contains("\"cerceve\": { \"kalinlik\": 2, \"radius\": 14, \"kose\": true, \"parlama\": true }") && js.Contains("\"pencere\": \"#00A8FF\""), "Pencere çerçevesi ayarları");
                 kontrol(js.Contains("\"kj\": \"#3B0A2A\"") && js.Contains("\"isimYaziTipi\": \"Montserrat\"") && js.Contains("\"isimBoyutu\": 120"), "Renkler / yazı tipi / boyut");
                 a.Sayi = 9; a.Duzen = "5,4"; a.Oran = 1;
                 js = Cikti.AyarlarJs(a, null);
-                kontrol(Regex.Matches(js, "\\{ \"isim\": ").Count == 9 && Regex.Matches(js, "\"kh\": 66").Count == 9 && !js.Contains(","+"\n  ]"), "9 konuk, 2 sıra");
+                kontrol(Regex.Matches(js.Substring(0, js.IndexOf("\"konuklarSabit\"")), "\\{ \"isim\": ").Count == 9 && Regex.Matches(js.Substring(0, js.IndexOf("\"konuklarSabit\"")), "\"kh\": 66").Count == 9 && !js.Contains(","+"\n  ]"), "9 konuk, 2 sıra");
                 a.Sayi = 3; a.Duzen = "3"; a.Oran = 0;
                 a.Logo = 2;
                 kontrol(Cikti.AyarlarJs(a, null).Contains("\"logoTipi\": \"yuvarlak\""), "Kendi logo dosyası yoksa yuvarlak logoya döner");
@@ -2596,7 +2596,7 @@ namespace Technoscope
                 kontrol(ky == "isimlik/2/gizle" && kq.Count == 0 && KontrolSunucu.Komutlar().Length >= 10, "Kontrol komutları");
                 kontrol(Cikti.Sablon().Contains("id=\"soruKart\"") && Cikti.Sablon().Contains("--ticker-scale"), "Şablonda soru kartı ve kayan yazı boyutu");
                 string sb0 = Cikti.Sablon();
-                int bant = sb0.IndexOf("<div class=\"bottom-bar\">"), kartYer = sb0.IndexOf("id=\"soruKart\"");
+                int bant = sb0.IndexOf("<div class=\"bottom-bar\""), kartYer = sb0.IndexOf("id=\"soruKart\"");
                 kontrol(bant > 0 && kartYer > bant && sb0.Contains("kart-acik") && sb0.Contains("--topic-scale") && sb0.Contains("kj-card.icerde"), "Şablon: soru kartı alt bantta, gündem boyutu, isimlik içeride");
                 kontrol(Cikti.AyarlarJs(new Ayar { GundemBoyutu = 140 }, null).Contains("\"gundemBoyutu\": 140"), "Gündem boyutu şablona gider");
                 kontrol(Cikti.AyarlarJs(new Ayar { UnvanBoyutu = 150 }, null).Contains("\"unvanBoyutu\": 150") && Cikti.Sablon().Contains("--title-scale"), "Unvan boyutu şablona gider");
