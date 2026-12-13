@@ -254,7 +254,7 @@
 
   .kj-name {
     font-family: var(--font-name);
-    font-size: calc(var(--kh) * 0.31 * var(--name-scale));
+    font-size: calc(var(--kh) * 0.31 * var(--name-scale) * var(--oto, 1) * var(--fitn, 1));
     font-weight: 700;
     letter-spacing: 0.8px;
     color: var(--name-color);
@@ -268,7 +268,7 @@
   .kj-title {
     margin-top: calc(var(--kh) * 0.045);
     font-family: var(--font-title);
-    font-size: calc(var(--kh) * 0.18 * var(--title-scale));
+    font-size: calc(var(--kh) * 0.18 * var(--title-scale) * var(--oto, 1) * var(--fitt, 1));
     font-weight: 600;
     letter-spacing: 0.5px;
     color: var(--title-color);
@@ -720,6 +720,7 @@
     var anahtar = JSON.stringify(p) + "|" + fb + "|" + fr + "|" + icerde + "|" + (dsf ? JSON.stringify(dsf.video) + dsf.duzen : "");
     if (anahtar !== sonYerlesim) {
       sonYerlesim = anahtar;
+      yerSurum++;
       // DSF: video alanının çerçevesi (tam ekran düzende çerçeve yok)
       var v = dsf && dsf.duzen !== "tam" ? dsf.video : null;
       if (v && !videoCerceve) {
@@ -735,15 +736,18 @@
         s.kj.style.display = r ? "" : "none";
         if (!r) continue;
         var kh = r.kh || 88, kg = r.kg == null ? 10 : r.kg;
+        // v3.3: isim / unvan boyutu pencere genişliğine göre (geniş pencerede %100, dar pencerede en az %75; sığmazsa ayrıca küçülür);
+        // programdaki isim / unvan boyutu bunun üstüne oran olarak uygulanır
+        var oto = Math.max(0.75, Math.min(1, r.w / (kh * 6.7))).toFixed(3);
         s.kj.classList.toggle("icerde", icerde);
         if (icerde) {
           // Çerçeve kamerayı ve isimliği birlikte sarar; isimlik kameranın hemen altında, çerçevenin içinde
           s.cerceve.style.cssText = "left:" + (r.x - fb) + "px;top:" + (r.y - fb) + "px;width:" + (r.w + 2 * fb) + "px;height:" + (r.h + kh + 2 * fb) + "px;";
-          s.kj.style.cssText = "left:" + r.x + "px;top:" + (r.y + r.h) + "px;width:" + r.w + "px;height:" + kh + "px;--kh:" + kh + "px;--kj-r:" + Math.max(0, fr - fb) + "px;";
+          s.kj.style.cssText = "left:" + r.x + "px;top:" + (r.y + r.h) + "px;width:" + r.w + "px;height:" + kh + "px;--kh:" + kh + "px;--kj-r:" + Math.max(0, fr - fb) + "px;--oto:" + oto + ";";
         } else {
           // Çerçeve pencerenin dışına çizilir: içi tam pencere (kamera alanı), kenar kalınlığı dışarıda
           s.cerceve.style.cssText = "left:" + (r.x - fb) + "px;top:" + (r.y - fb) + "px;width:" + (r.w + 2 * fb) + "px;height:" + (r.h + 2 * fb) + "px;";
-          s.kj.style.cssText = "left:" + (r.x - fb) + "px;top:" + (r.y + r.h + fb + kg) + "px;width:" + (r.w + 2 * fb) + "px;height:" + kh + "px;--kh:" + kh + "px;";
+          s.kj.style.cssText = "left:" + (r.x - fb) + "px;top:" + (r.y + r.h + fb + kg) + "px;width:" + (r.w + 2 * fb) + "px;height:" + kh + "px;--kh:" + kh + "px;--oto:" + oto + ";";
         }
       }
     }
@@ -754,6 +758,23 @@
       sl.kj.classList.toggle("bos", !k.unvan);
       sl.kj.classList.toggle("unvan-sag", cfg.unvanYeri === "sag");
       sl.kj.classList.toggle("hidden", k.goster === false || !(k.isim || k.unvan));
+      var fa = sl.isim.textContent + "|" + sl.unvan.textContent + "|" + yerSurum + "|" + sl.kj.className.replace(" hidden", "") + "|" + (cfg.isimBoyutu || 100) + "|" + (cfg.unvanBoyutu || 100) + "|" + (cfg.isimYaziTipi || "") + "|" + (cfg.unvanYaziTipi || "") + "|" + fontSurum;
+      if (sl.sigdi !== fa) { sl.sigdi = fa; kjSigdir(sl); }
+    }
+  }
+
+  // v3.3: isim ya da unvan isimliğe sığmazsa o yazı küçülür (en az yarısına kadar)
+  var fontSurum = 0, yerSurum = 0;
+  if (document.fonts) document.fonts.addEventListener("loadingdone", function () { fontSurum++; if (sonCfg) yerlestir(sonCfg); });
+  function kjSigdir(sl) {
+    var kj = sl.kj, n = sl.isim, t = sl.unvan, fn = 1, ft = 1;
+    kj.style.setProperty("--fitn", 1); kj.style.setProperty("--fitt", 1);
+    if (kj.style.display === "none") return;
+    while (fn > 0.5 && n.scrollWidth > n.clientWidth + 1) { fn -= 0.05; kj.style.setProperty("--fitn", fn.toFixed(2)); }
+    while (ft > 0.5 && t.scrollWidth > t.clientWidth + 1) { ft -= 0.05; kj.style.setProperty("--fitt", ft.toFixed(2)); }
+    while ((fn > 0.5 || ft > 0.5) && kj.scrollHeight > kj.clientHeight + 1) {
+      fn = Math.max(0.5, fn - 0.05); ft = Math.max(0.5, ft - 0.05);
+      kj.style.setProperty("--fitn", fn.toFixed(2)); kj.style.setProperty("--fitt", ft.toFixed(2));
     }
   }
 
