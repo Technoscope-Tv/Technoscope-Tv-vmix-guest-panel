@@ -109,7 +109,7 @@ See the YouTube comments of your live stream in the program, approve the ones yo
 
 - **Question list:** the comments you added. **Edit** fixes the name or text, **Remove** takes it off, **Show on card** (corrects and) puts the selected one on the question card.
 - **At most:** how many comments stay in the list (1–20). When a new one is added the oldest drops out.
-- The ticker can also show **RSS** headlines and **exchange rates** (CBRT: USD, EUR, GBP / TRY and EUR/USD): Broadcast details → **Add to ticker**. Changing the ticker speed no longer restarts it. **Position on screen** (same tab) moves the top label, LIVE badge, clock and location to the top left or top right corner. **Extra logo…** (Appearance → Logo and background) places your own logo anywhere; the bar logo stays.
+- The ticker can also show **RSS** headlines and **exchange rates** (CBRT: USD, EUR, GBP / TRY and EUR/USD): Broadcast details → **Add to ticker**. Changing the ticker speed no longer restarts it. **Position on screen** (same tab) moves the top label, LIVE badge and location to the top left or top right corner; the clock and date always sit in the bottom bar, on the right. **Extra logo…** (Appearance → Logo and background) places your own logo anywhere; the bar logo stays.
 - **Remove from list** (or Delete) hides an unwanted comment from the incoming list.
 - The longer the ticker, the longer a pass, so the speed stays the same.
 - Pressing **Get comments** with a different stream's link removes the approved comments of the previous stream from the ticker.

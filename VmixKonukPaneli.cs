@@ -726,7 +726,8 @@ namespace Technoscope
             a.CanliKonum = sayi("canliKonum", 0, 0, 3); a.UstKonum = sayi("ustKonum", 1, 0, 3); a.SaatKonum = sayi("saatKonum", 4, 0, 4); a.YerKonum = sayi("yerKonum", 4, 0, 4);
             // v3.1: alt köşeler (bant üstü) kalktı; eski ayardaki alt köşe aynı taraftaki üst köşeye geçer
             Func<int, int> ustKose = v => v == 2 || v == 3 ? v - 2 : v;
-            a.CanliKonum = ustKose(a.CanliKonum); a.UstKonum = ustKose(a.UstKonum); a.SaatKonum = ustKose(a.SaatKonum); a.YerKonum = ustKose(a.YerKonum);
+            a.CanliKonum = ustKose(a.CanliKonum); a.UstKonum = ustKose(a.UstKonum); a.YerKonum = ustKose(a.YerKonum);
+            a.SaatKonum = 4;   // v3.3: saat her zaman alt bantta
             a.KaynakRss = ev("kaynakRss", false); a.RssAdres = al("rssAdres", "").Trim(); a.KaynakDoviz = ev("kaynakDoviz", false);
             a.DsfDuzen = sayi("dsfDuzen", 0, 0, 2); a.BosYer = sayi("bosYer", 0, 0, 4);
             for (int i = 0; i < 3; i++) a.VideoBicim[i] = sayi("videoBicim" + (i + 4), Dsf.VarsayilanBicim[i], 0, 2);
@@ -3530,6 +3531,7 @@ namespace Technoscope
             cmbUstYer = konum(172, null);
             cmbCanliYer = konum(208, null);
             cmbSaatYer = konum(244, Dil.T("Alt bantta (sağda)", "In the bottom bar (right)", "In der Leiste (rechts)"));
+            cmbSaatYer.Visible = false;   // v3.3: saat ve tarih her zaman alt bantta, sağda
             cmbYerYer = konum(280, Dil.T("Saatin altında", "Under the clock", "Unter der Uhr"));
 
             // Kayan yazıya dış kaynak
@@ -5356,7 +5358,7 @@ namespace Technoscope
             A.UstEtiket = txtUst.Text.Trim(); A.UstGoster = chkUst.Checked; A.CanliEtiketi = txtCanli.Text.Trim(); A.CanliGoster = chkCanli.Checked;
             A.SaatGoster = chkSaat.Checked; A.Yer = txtYer.Text.Trim(); A.YerGoster = chkYer.Checked;
             Func<ComboBox, int> kd = c => c.SelectedIndex == 2 ? 4 : Math.Max(0, c.SelectedIndex);
-            A.UstKonum = kd(cmbUstYer); A.CanliKonum = kd(cmbCanliYer); A.SaatKonum = kd(cmbSaatYer); A.YerKonum = kd(cmbYerYer);
+            A.UstKonum = kd(cmbUstYer); A.CanliKonum = kd(cmbCanliYer); A.SaatKonum = 4; A.YerKonum = kd(cmbYerYer);
             A.KaynakRss = chkRss.Checked; A.RssAdres = txtRss.Text.Trim(); A.KaynakDoviz = chkDoviz.Checked;
             for (int i = 0; i < txtRenk.Length; i++) A.Renk[i] = Cikti.Hex(txtRenk[i].Text, A.Renk[i]);
             A.IsimFont = cmbIsimFont.Text.Trim(); A.UnvanFont = cmbUnvanFont.Text.Trim(); A.IsimBoyutu = (int)nudBoyut.Value; A.UnvanBoyutu = (int)nudUnvanBoyut.Value; A.UnvanYeri = Math.Max(0, cmbUnvanYeri.SelectedIndex);

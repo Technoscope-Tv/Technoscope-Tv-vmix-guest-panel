@@ -109,7 +109,7 @@ Die YouTube-Kommentare des Livestreams im Programm sehen, passende freigeben und
 
 - **Fragenliste:** die hinzugefügten Kommentare. **Bearbeiten** korrigiert Name oder Text, **Entfernen** nimmt ihn heraus, **Auf Karte zeigen** bringt den gewählten (korrigiert) auf die Fragekarte.
 - **Höchstens:** wie viele Kommentare in der Liste bleiben (1–20). Kommt ein neuer hinzu, fällt der älteste weg.
-- Die Laufschrift kann auch **RSS**-Schlagzeilen und **Wechselkurse** (TCMB: USD, EUR, GBP / TRY und EUR/USD) zeigen: Sendungsangaben → **Zur Laufschrift**. Tempoänderung startet die Laufschrift nicht mehr neu. **Position im Bild** (gleicher Reiter) setzt oberes Label, LIVE-Badge, Uhr und Ort in die Ecke oben links oder oben rechts. **Zusatzlogo…** (Aussehen → Logo und Hintergrund) platziert ein eigenes Logo frei; das Leistenlogo bleibt.
+- Die Laufschrift kann auch **RSS**-Schlagzeilen und **Wechselkurse** (TCMB: USD, EUR, GBP / TRY und EUR/USD) zeigen: Sendungsangaben → **Zur Laufschrift**. Tempoänderung startet die Laufschrift nicht mehr neu. **Position im Bild** (gleicher Reiter) setzt oberes Label, LIVE-Badge und Ort in die Ecke oben links oder oben rechts; Uhr und Datum stehen immer rechts in der unteren Leiste. **Zusatzlogo…** (Aussehen → Logo und Hintergrund) platziert ein eigenes Logo frei; das Leistenlogo bleibt.
 - **Aus Liste entfernen** (oder Entf) blendet einen unerwünschten Kommentar in der Eingangsliste aus.
 - Je länger die Laufschrift, desto länger ein Durchlauf; das Tempo bleibt gleich.
 - Wird **Kommentare holen** mit dem Link eines anderen Streams gedrückt, verschwinden die freigegebenen Kommentare des vorherigen Streams aus der Laufschrift.

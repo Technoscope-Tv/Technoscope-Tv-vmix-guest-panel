@@ -57,7 +57,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 | Yer bilgisi | Saatin altında, örn. İSTANBUL ya da STÜDYO 2 |
 | Kayan yazıya ekle | **RSS** (adresini yazın; başlıklar 10 dakikada bir okunur) ve **Döviz kurları** (TCMB: USD, EUR, GBP / TL ve EUR/USD paritesi). Okunanlar kayan yazının sonuna eklenir; yeni veri turun sonunda gelir. |
 
-**Ekrandaki yeri:** üst etiket, CANLI rozeti, saat ve yer bilgisinin her biri için sağdaki listeden köşe seçin (sol üst ya da sağ üst). Saat için **Alt bantta**, yer bilgisi için **Saatin altında** kendi yerleridir. Aynı köşedeki rozetler yan yana dizilir.
+**Ekrandaki yeri:** üst etiket, CANLI rozeti ve yer bilgisinin her biri için sağdaki listeden köşe seçin (sol üst ya da sağ üst). Yer bilgisi için **Saatin altında** kendi yeridir. Saat ve tarih her zaman alt bantta, sağdadır. Aynı köşedeki rozetler yan yana dizilir.
 
 - **Yayına gönder (F5 ya da Ctrl+Enter):** değişiklikleri vMix'e gönderir.
 - **Her değişiklikte otomatik gönder:** yazmayı bıraktıktan yarım saniye sonra kendiliğinden gönderir. Canlı yayında yazarken ekranda harf harf değişmesini istemiyorsanız kapalı tutun.
