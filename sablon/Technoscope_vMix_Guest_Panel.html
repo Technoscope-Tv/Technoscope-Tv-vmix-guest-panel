@@ -978,6 +978,7 @@
       var b = document.getElementById("bosKutu"), an = acik ? (kart.ad || "") + "|" + kart.metin + "|" + !!kart.youtube : "";
       if (b.dataset.soru !== an) {
         b.dataset.soru = an; b.innerHTML = "";
+        b.classList.toggle("acik", acik);
         if (acik) {
           var bs = document.createElement("div"); bs.className = "bos-baslik";
           if (kart.youtube) bs.innerHTML = document.getElementById("soruYt").outerHTML.replace(' id="soruYt"', "").replace(/style="[^"]*"/, "");
@@ -985,11 +986,17 @@
           if (kart.ad) { var ad = document.createElement("span"); ad.className = "bos-ad"; ad.textContent = kart.ad; bs.appendChild(ad); }
           var m = document.createElement("div"); m.className = "bos-metin"; m.textContent = kart.metin;
           b.appendChild(bs); b.appendChild(m);
-          for (var px = 26; px >= 14; px -= 2) { m.style.fontSize = px + "px"; if (b.scrollHeight <= b.clientHeight + 1) break; }
+          bosSigdir(b, m);
         }
       }
       b.classList.toggle("acik", acik);
     }
+  }
+
+  // Kutudaki yazı sığana kadar küçülür (26 → 14 px); başlık ve iç boşluk düşülür
+  function bosSigdir(b, m) {
+    var bs = b.querySelector(".bos-baslik"), yer = b.clientHeight - 32 - (bs ? bs.offsetHeight + 8 : 0);
+    for (var px = 26; px >= 14; px -= 1) { m.style.fontSize = px + "px"; if (m.scrollHeight <= yer + 1) break; }
   }
 
   // v3.1: videolu çıkışta boş kalan yer (5 konuk): soru kartı, döviz, RSS başlıkları, logo ya da boş
@@ -1021,10 +1028,11 @@
         });
       } else {
         var m = document.createElement("div"); m.className = "bos-metin"; b.appendChild(m);
+        b.classList.add("acik");
         var goster = function () {
           m.style.transition = "none"; m.style.opacity = 0;
           m.textContent = satirlar[rssSira++ % satirlar.length];
-          for (var px = 26; px >= 14; px -= 2) { m.style.fontSize = px + "px"; if (b.scrollHeight <= b.clientHeight + 1) break; }
+          bosSigdir(b, m);
           requestAnimationFrame(function () { m.style.transition = "opacity .5s ease"; m.style.opacity = 1; });
         };
         goster(); rssZaman = setInterval(goster, 8000);

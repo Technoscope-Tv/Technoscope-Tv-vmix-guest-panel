@@ -13,7 +13,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 ## Quick start {#hizli}
 
 1. Download the zip, unzip it, double-click the exe. No installation needed.
-2. In **Logo and vMix**, press **…** and choose a folder for the template (e.g. `D:\vMix\Technoscope`). The program installs the template there.
+2. On the **vMix** tab, press **…** and choose a folder for the template (e.g. `D:\vMix\Technoscope`). The program installs the template there.
 3. Press **Copy vMix address**.
 4. In vMix open **Add Input → Web Browser**. Paste the address into **URL**, set **Width 3840**, **Height 2160** (1920 × 1080 in a 1080p project) and press **OK**.
 5. On the **Guests** tab choose the number of guests and the layout, type the names and press **Send to air** (F5).
@@ -86,13 +86,15 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 
 ## Logo {#logo}
 
+Logo and background settings are on the **Appearance** tab, in the section opened with the **Logo and background** button at the top right.
+
 - **technoscope · round** and **technoscope · wide banner** are built into the template.
 - **My own logo:** choose a PNG, JPG, WEBP, SVG or GIF with **Choose file…**. A PNG with transparent background works best. Pick **Round** or **Wide** (the program guesses from the image proportions).
 - The program copies the logo into the template folder as `ozel_logo`. If you change the same file and send again, the new version appears.
 
-**Reset settings…** (Logo and vMix tab) returns the program to its first-run state: guest names and list, broadcast details, colours, logo, template folder, YouTube link, API key, comments and presets are cleared. To keep a backup first, use [Export…](#yedek). Language and theme are kept. Use it before handing the program to someone else or before a screen recording.
+**Reset settings…** (vMix tab) returns the program to its first-run state: guest names and list, broadcast details, colours, logo, template folder, YouTube link, API key, comments and presets are cleared. To keep a backup first, use [Export…](#yedek). Language and theme are kept. Use it before handing the program to someone else or before a screen recording.
 
-**Background** (right side of the Logo and vMix tab): the graphic's background can be **transparent** (default; vMix shows the inputs below), a **solid colour**, a **two-colour gradient** or an **image**. Click the colour box or type a colour code; clicking a swatch below sets colour 1 (**Shift + click**: gradient colour 2). The image is copied to the template folder as `arka_plan` and covers the screen. Cameras sit above the graphic in vMix, so the background doesn't affect them, and no separate background input is needed. The background is part of presets; exports embed the image.
+**Background** (Appearance tab → **Logo and background**): the graphic's background can be **transparent** (default; vMix shows the inputs below), a **solid colour**, a **two-colour gradient** or an **image**. Click the colour box or type a colour code; clicking a swatch below sets colour 1 (**Shift + click**: gradient colour 2). The image is copied to the template folder as `arka_plan` and covers the screen. Cameras sit above the graphic in vMix, so the background doesn't affect them, and no separate background input is needed. The background is part of presets; exports embed the image.
 
 ## YouTube comments {#yorumlar}
 
@@ -107,7 +109,7 @@ See the YouTube comments of your live stream in the program, approve the ones yo
 
 - **Question list:** the comments you added. **Edit** fixes the name or text, **Remove** takes it off, **Show on card** (corrects and) puts the selected one on the question card.
 - **At most:** how many comments stay in the list (1–20). When a new one is added the oldest drops out.
-- The ticker can also show **RSS** headlines and **exchange rates** (CBRT: USD, EUR, GBP / TRY and EUR/USD): Broadcast details → **Add to ticker**. Changing the ticker speed no longer restarts it. **Position on screen** (same tab) moves the top label, LIVE badge, clock and location to any corner. **Extra logo…** (Logo and vMix) places your own logo anywhere; the bar logo stays.
+- The ticker can also show **RSS** headlines and **exchange rates** (CBRT: USD, EUR, GBP / TRY and EUR/USD): Broadcast details → **Add to ticker**. Changing the ticker speed no longer restarts it. **Position on screen** (same tab) moves the top label, LIVE badge, clock and location to the top left or top right corner. **Extra logo…** (Appearance → Logo and background) places your own logo anywhere; the bar logo stays.
 - **Remove from list** (or Delete) hides an unwanted comment from the incoming list.
 - The longer the ticker, the longer a pass, so the speed stays the same.
 - Pressing **Get comments** with a different stream's link removes the approved comments of the previous stream from the ticker.
@@ -135,7 +137,9 @@ Shows a viewer question or your own text in the bottom bar: while the card is on
 
 ## Guests + Video {#video}
 
-A second graphic output for guests talking in small windows while a video plays (formerly DSF). Pick the layout on the **Guests + Video** tab: **video on top, guests below**, **video left, guests right** or **full-screen video, guests in the corner**. The video area and guest windows are 16:9, name straps below the windows. In "video on top" the guest boxes are at most 480×270 (with 3 guests the video is 844×475); with 4–5 guests the boxes shrink to fit side by side. This layout is for 1–5 guests; with more, the first 5 are shown.
+A second graphic output for guests talking in small windows while a video plays (formerly DSF). The layout follows the number of guests: **1–3 guests** video on the left, guests in one column on the right; **4 guests** video in the middle, 2 guests on each side; **5 guests** 3 on the left, 2 on the right; **6 guests** 3 on each side. The guest columns line up with the top and bottom edge of the video; video and windows are 16:9, name straps below the windows. This output is for 1–6 guests; with more, the first 6 are shown.
+
+**Empty slot (5 guests):** choose what fills the free place in the right column under **Empty slot**: **Question card** (the question then shows in this box instead of the bottom bar), **Exchange rates**, **RSS headlines** (next headline every 8 seconds; RSS address on the Broadcast details tab), **Logo** or **Empty**.
 
 - In vMix add a separate **Web Browser** input with the tab's **vMix address (video layout)** as URL (the normal address with `&video` added; the v2.0 `&dsf` still works). Width / Height as the normal input.
 - Place the cameras and the video on this input as layers. The values are on the **Guests + Video** tab of the **Window positions…** window; the video area is at the end of the list. The normal layout's values are on the **Normal** tab of the same window.
@@ -205,7 +209,7 @@ For shows that repeat every week, save all broadcast settings under a name and l
 
 ## Export / import settings {#yedek}
 
-On the **Logo and vMix** tab, next to **Reset settings…**. For a backup or to move your settings to another computer.
+On the **vMix** tab, next to **Reset settings…**. For a backup or to move your settings to another computer.
 
 - **Export…** writes all settings, the guest list, presets and your own logos into one `.vgp` file. Logos are embedded in the file; no need to copy them separately.
 - The YouTube API key is personal and is not written by default. Tick **Include the YouTube API key** in the dialog if you want it. Leave it out if you give the file to someone else.

@@ -13,7 +13,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 ## Schnellstart {#hizli}
 
 1. Zip herunterladen, entpacken, exe doppelklicken. Keine Installation nötig.
-2. Unter **Logo und vMix** auf **…** klicken und einen Ordner für die Vorlage wählen (z. B. `D:\vMix\Technoscope`). Das Programm installiert die Vorlage dort.
+2. Im Reiter **vMix** auf **…** klicken und einen Ordner für die Vorlage wählen (z. B. `D:\vMix\Technoscope`). Das Programm installiert die Vorlage dort.
 3. **vMix-Adresse kopieren** drücken.
 4. In vMix **Add Input → Web Browser** öffnen. Adresse in **URL** einfügen, **Width 3840**, **Height 2160** eintragen (im 1080p-Projekt 1920 × 1080), **OK**.
 5. Im Reiter **Gäste** Anzahl und Anordnung wählen, Namen eintragen und **Auf Sendung** (F5) drücken.
@@ -86,13 +86,15 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 
 ## Logo {#logo}
 
+Logo und Hintergrund stehen im Reiter **Aussehen**, im Bereich hinter der Schaltfläche **Logo und Hintergrund** oben rechts.
+
 - **technoscope · rund** und **technoscope · breites Banner** sind in der Vorlage enthalten.
 - **Eigenes Logo:** mit **Datei wählen…** eine PNG, JPG, WEBP, SVG oder GIF wählen. Eine PNG mit transparentem Hintergrund ist am besten. **Rund** oder **Breit** wählen (das Programm schätzt anhand des Seitenverhältnisses).
 - Das Programm kopiert das Logo als `ozel_logo` in den Vorlagenordner. Wird dieselbe Datei geändert und erneut gesendet, erscheint die neue Version.
 
-**Einstellungen zurücksetzen…** (Reiter Logo und vMix) setzt das Programm auf den Erststart zurück: Gästenamen und -liste, Sendungsangaben, Farben, Logo, Vorlagenordner, YouTube-Link, API-Schlüssel, Kommentare und Vorlagen werden gelöscht. Vorher sichern mit [Exportieren…](#yedek). Sprache und Thema bleiben. Vor der Weitergabe des Programms oder vor einer Bildschirmaufnahme verwenden.
+**Einstellungen zurücksetzen…** (Reiter vMix) setzt das Programm auf den Erststart zurück: Gästenamen und -liste, Sendungsangaben, Farben, Logo, Vorlagenordner, YouTube-Link, API-Schlüssel, Kommentare und Vorlagen werden gelöscht. Vorher sichern mit [Exportieren…](#yedek). Sprache und Thema bleiben. Vor der Weitergabe des Programms oder vor einer Bildschirmaufnahme verwenden.
 
-**Hintergrund** (rechts im Reiter Logo und vMix): **transparent** (Standard; vMix zeigt die Eingänge darunter), **einfarbig**, **zweifarbiger Verlauf** oder **Bild**. Farbfeld anklicken oder Farbcode eingeben; ein Klick auf eine Farbe darunter setzt Farbe 1 (**Umschalt + Klick**: Verlaufsfarbe 2). Das Bild wird als `arka_plan` in den Vorlagenordner kopiert und füllt den Bildschirm. Kameras liegen in vMix über der Grafik und sind nicht betroffen; ein eigener Hintergrund-Eingang ist nicht nötig. Der Hintergrund gehört zu den Vorlagen; beim Export wird das Bild eingebettet.
+**Hintergrund** (Reiter Aussehen → **Logo und Hintergrund**): **transparent** (Standard; vMix zeigt die Eingänge darunter), **einfarbig**, **zweifarbiger Verlauf** oder **Bild**. Farbfeld anklicken oder Farbcode eingeben; ein Klick auf eine Farbe darunter setzt Farbe 1 (**Umschalt + Klick**: Verlaufsfarbe 2). Das Bild wird als `arka_plan` in den Vorlagenordner kopiert und füllt den Bildschirm. Kameras liegen in vMix über der Grafik und sind nicht betroffen; ein eigener Hintergrund-Eingang ist nicht nötig. Der Hintergrund gehört zu den Vorlagen; beim Export wird das Bild eingebettet.
 
 ## YouTube-Kommentare {#yorumlar}
 
@@ -107,7 +109,7 @@ Die YouTube-Kommentare des Livestreams im Programm sehen, passende freigeben und
 
 - **Fragenliste:** die hinzugefügten Kommentare. **Bearbeiten** korrigiert Name oder Text, **Entfernen** nimmt ihn heraus, **Auf Karte zeigen** bringt den gewählten (korrigiert) auf die Fragekarte.
 - **Höchstens:** wie viele Kommentare in der Liste bleiben (1–20). Kommt ein neuer hinzu, fällt der älteste weg.
-- Die Laufschrift kann auch **RSS**-Schlagzeilen und **Wechselkurse** (TCMB: USD, EUR, GBP / TRY und EUR/USD) zeigen: Sendungsangaben → **Zur Laufschrift**. Tempoänderung startet die Laufschrift nicht mehr neu. **Position im Bild** (gleicher Reiter) setzt oberes Label, LIVE-Badge, Uhr und Ort in jede Ecke. **Zusatzlogo…** (Logo und vMix) platziert ein eigenes Logo frei; das Leistenlogo bleibt.
+- Die Laufschrift kann auch **RSS**-Schlagzeilen und **Wechselkurse** (TCMB: USD, EUR, GBP / TRY und EUR/USD) zeigen: Sendungsangaben → **Zur Laufschrift**. Tempoänderung startet die Laufschrift nicht mehr neu. **Position im Bild** (gleicher Reiter) setzt oberes Label, LIVE-Badge, Uhr und Ort in die Ecke oben links oder oben rechts. **Zusatzlogo…** (Aussehen → Logo und Hintergrund) platziert ein eigenes Logo frei; das Leistenlogo bleibt.
 - **Aus Liste entfernen** (oder Entf) blendet einen unerwünschten Kommentar in der Eingangsliste aus.
 - Je länger die Laufschrift, desto länger ein Durchlauf; das Tempo bleibt gleich.
 - Wird **Kommentare holen** mit dem Link eines anderen Streams gedrückt, verschwinden die freigegebenen Kommentare des vorherigen Streams aus der Laufschrift.
@@ -135,7 +137,9 @@ Zeigt eine Zuschauerfrage oder eigenen Text in der unteren Leiste: solange die K
 
 ## Gäste + Video {#video}
 
-Ein zweiter Grafikausgang, damit Gäste in kleinen Fenstern sprechen, während ein Video läuft (früher DSF). Anordnung im Reiter **Gäste + Video** wählen: **Video oben, Gäste unten**, **Video links, Gäste rechts** oder **Vollbild-Video, Gäste in der Ecke**. Videofläche und Gastfenster sind 16:9, Bauchbinden unter den Fenstern. Bei "Video oben" sind die Gastfenster höchstens 480×270 (bei 3 Gästen ist das Video 844×475); bei 4–5 Gästen werden sie so klein, dass sie nebeneinander passen. Diese Anordnung ist für 1–5 Gäste; bei mehr werden die ersten 5 gezeigt.
+Ein zweiter Grafikausgang, damit Gäste in kleinen Fenstern sprechen, während ein Video läuft (früher DSF). Die Anordnung richtet sich nach der Gästezahl: **1–3 Gäste** Video links, Gäste rechts in einer Spalte; **4 Gäste** Video in der Mitte, je 2 Gäste links und rechts; **5 Gäste** 3 links, 2 rechts; **6 Gäste** je 3 auf jeder Seite. Die Gästespalten schließen oben und unten bündig mit dem Video ab; Video und Fenster sind 16:9, Bauchbinden unter den Fenstern. Dieser Ausgang ist für 1–6 Gäste; bei mehr werden die ersten 6 gezeigt.
+
+**Freier Platz (5 Gäste):** unter **Freier Platz** wählen, was rechts im freien Platz erscheint: **Fragekarte** (die Frage erscheint dann hier statt in der unteren Leiste), **Wechselkurse**, **RSS-Schlagzeilen** (alle 8 Sekunden die nächste; RSS-Adresse unter Sendungsangaben), **Logo** oder **Leer**.
 
 - In vMix einen eigenen **Web Browser**-Eingang mit der **vMix-Adresse (Video-Anordnung)** aus dem Reiter anlegen (normale Adresse mit `&video`; das `&dsf` aus v2.0 funktioniert weiter). Width / Height wie beim normalen Eingang.
 - Kameras und Video als Ebenen auf diesen Eingang legen. Die Werte stehen im Reiter **Gäste + Video** des Fensters **Fensterpositionen…**; die Videofläche steht am Ende der Liste. Die Werte der normalen Anordnung im Reiter **Normal** desselben Fensters.
@@ -205,7 +209,7 @@ Für wöchentlich wiederkehrende Sendungen alle Sendungseinstellungen unter eine
 
 ## Einstellungen exportieren / importieren {#yedek}
 
-Im Reiter **Logo und vMix**, neben **Einstellungen zurücksetzen…**. Zur Sicherung oder um die Einstellungen auf einen anderen Rechner zu bringen.
+Im Reiter **vMix**, neben **Einstellungen zurücksetzen…**. Zur Sicherung oder um die Einstellungen auf einen anderen Rechner zu bringen.
 
 - **Exportieren…** schreibt alle Einstellungen, die Gästeliste, Vorlagen und eigene Logos in eine `.vgp`-Datei. Die Logos sind in die Datei eingebettet; kein separates Kopieren nötig.
 - Der YouTube-API-Schlüssel ist persönlich und wird standardmäßig nicht geschrieben. Bei Bedarf im Dialog **YouTube-API-Schlüssel einschließen** ankreuzen. Nicht einschließen, wenn Sie die Datei weitergeben.

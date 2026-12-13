@@ -324,10 +324,10 @@ namespace Technoscope
 
         public static List<Pencere> Hesapla(Ayar a, out Pencere video) { return Hesapla(Sayi(a), out video); }
 
-        public static List<Pencere> Hesapla(int n, out Pencere video) { Pencere bos; return Hesapla(n, out video, out bos); }
+        public static List<Pencere> Hesapla(int n, out Pencere video) { Pencere? bos; return Hesapla(n, out video, out bos); }
 
         // bos: tek sayıda (5 konuk) sağ sütunda kalan yer (konuk penceresi + isimlik yüksekliğinde); yoksa null
-        public static List<Pencere> Hesapla(int n, out Pencere video, out Pencere bos)
+        public static List<Pencere> Hesapla(int n, out Pencere video, out Pencere? bos)
         {
             n = Math.Max(1, Math.Min(EnFazla, n));
             var l = new List<Pencere>();
@@ -884,9 +884,9 @@ namespace Technoscope
                 sb.Append("    { \"x\": ").Append(D(p[i].X)).Append(", \"y\": ").Append(D(p[i].Y)).Append(", \"w\": ").Append(D(p[i].W)).Append(", \"h\": ").Append(D(p[i].H))
                   .Append(", \"kh\": ").Append(p[i].Kh).Append(", \"kg\": ").Append(p[i].Kg).Append(" }").Append(i < p.Count - 1 ? "," : "").Append("\n");
             sb.Append("  ],\n");
-            Pencere dv, dbos;
+            Pencere dv; Pencere? dbos;
             var dp = Dsf.Hesapla(Dsf.Sayi(a), out dv, out dbos);
-            Func<Pencere, string> kutu = w => w == null ? "null" : "{ \"x\": " + D(w.X) + ", \"y\": " + D(w.Y) + ", \"w\": " + D(w.W) + ", \"h\": " + D(w.H) + " }";
+            Func<Pencere?, string> kutu = w => w == null ? "null" : "{ \"x\": " + D(w.Value.X) + ", \"y\": " + D(w.Value.Y) + ", \"w\": " + D(w.Value.W) + ", \"h\": " + D(w.Value.H) + " }";
             sb.Append("  \"dsf\": { \"duzen\": ").Append(Js(Dsf.Kod(Dsf.Sayi(a)))).Append(", \"bos\": ").Append(kutu(dbos)).Append(", \"video\": { \"x\": ").Append(D(dv.X)).Append(", \"y\": ").Append(D(dv.Y))
               .Append(", \"w\": ").Append(D(dv.W)).Append(", \"h\": ").Append(D(dv.H)).Append(" }, \"pencereler\": [\n");
             for (int i = 0; i < dp.Count; i++)
@@ -901,7 +901,7 @@ namespace Technoscope
             sb.Append("],\n  \"sabit\": {");
             for (int i = 0; i < Yerlesim.SabitSayilar.Length; i++)
             {
-                int n = Yerlesim.SabitSayilar[i]; Pencere sv, sbos;
+                int n = Yerlesim.SabitSayilar[i]; Pencere sv; Pencere? sbos;
                 var sd = Dsf.Hesapla(n, out sv, out sbos);
                 sb.Append(i > 0 ? "," : "").Append("\n    \"").Append(n).Append("\": { \"icerde\": ").Append(B(Yerlesim.Icerde(a.IsimlikYeri, n))).Append(", \"pencereler\": ").Append(pl(Yerlesim.Sabit(a, n)))
                   .Append(", \"video\": { \"duzen\": ").Append(Js(Dsf.Kod(n))).Append(", \"bos\": ").Append(kutu(sbos)).Append(", \"video\": { \"x\": ").Append(D(sv.X)).Append(", \"y\": ").Append(D(sv.Y)).Append(", \"w\": ").Append(D(sv.W)).Append(", \"h\": ").Append(D(sv.H)).Append(" }, \"pencereler\": ").Append(pl(sd)).Append(" } }");
@@ -2476,9 +2476,9 @@ namespace Technoscope
                 for (int dz = 0; dz < 1; dz++)
                     for (int dn = 1; dn <= Dsf.EnFazla; dn++)
                     {
-                        Pencere dv, db; var dl = Dsf.Hesapla(dn, out dv, out db);
-                        if ((db != null) != (dn == 5)) { dsfOk = false; dsfHata = dn + " boş yer"; }
-                        if (db != null) { var rb = new RectangleF((float)db.X, (float)db.Y, (float)db.W, (float)db.H); rb.Inflate(-1, -1); if (dl.Any(w => rb.IntersectsWith(new RectangleF((float)w.X, (float)w.Y, (float)w.W, (float)(w.H + w.Kg + w.Kh)))) || rb.IntersectsWith(new RectangleF((float)dv.X, (float)dv.Y, (float)dv.W, (float)dv.H))) { dsfOk = false; dsfHata = dn + " boş yer çakışıyor"; } }
+                        Pencere dv; Pencere? dbp; var dl = Dsf.Hesapla(dn, out dv, out dbp);
+                        if ((dbp != null) != (dn == 5)) { dsfOk = false; dsfHata = dn + " boş yer"; }
+                        if (dbp != null) { var db = dbp.Value; var rb = new RectangleF((float)db.X, (float)db.Y, (float)db.W, (float)db.H); rb.Inflate(-1, -1); if (dl.Any(w => rb.IntersectsWith(new RectangleF((float)w.X, (float)w.Y, (float)w.W, (float)(w.H + w.Kg + w.Kh)))) || rb.IntersectsWith(new RectangleF((float)dv.X, (float)dv.Y, (float)dv.W, (float)dv.H))) { dsfOk = false; dsfHata = dn + " boş yer çakışıyor"; } }
                         if (dl.Count != dn || Math.Abs(dv.W / dv.H - 16.0 / 9) > 0.01) { dsfOk = false; dsfHata = dz + "/" + dn + " sayı/video"; }
                         var kutular = dl.Select(w => new RectangleF((float)w.X, (float)w.Y, (float)w.W, (float)(w.H + w.Kg + w.Kh))).ToList();
                         foreach (var w in dl)
@@ -2497,11 +2497,11 @@ namespace Technoscope
                 bool ortaOk = true;
                 foreach (int on in new[] { 4, 5, 6 })
                 {
-                    Pencere ov, ob; var ol = Dsf.Hesapla(on, out ov, out ob);
+                    Pencere ov; Pencere? ob; var ol = Dsf.Hesapla(on, out ov, out ob);
                     int sol = ol.Count(w => w.X + w.W <= ov.X + 0.01), sag = ol.Count(w => w.X >= ov.X + ov.W - 0.01), sira = on == 4 ? 2 : 3;
                     var son = ol[sira - 1];
                     if (sol != sira || sag != on - sira || Math.Abs(ol[0].Y - ov.Y) > 0.05 || Math.Abs(son.Y + son.H + son.Kg + son.Kh - (ov.Y + ov.H)) > 0.05) ortaOk = false;
-                    if (on == 5 && (ob == null || Math.Abs(ob.Y + ob.H - (ov.Y + ov.H)) > 0.05 || ob.X < ov.X + ov.W)) ortaOk = false;
+                    if (on == 5 && (ob == null || Math.Abs(ob.Value.Y + ob.Value.H - (ov.Y + ov.H)) > 0.05 || ob.Value.X < ov.X + ov.W)) ortaOk = false;
                 }
                 var bj = Cikti.AyarlarJs(new Ayar { Sayi = 5, BosYer = 1 }, null);
                 kontrol(ortaOk && bj.Contains("\"bosYer\": { \"tur\": \"doviz\"") && bj.Contains("\"duzen\": \"orta\", \"bos\": { \"x\"") && Cikti.Sablon().Contains("id=\"bosKutu\""), "Video ortada: 2+2, 3+2+boş yer, 3+3; boş yer içeriği");
@@ -2941,9 +2941,10 @@ namespace Technoscope
         // Kaynaklar: kayan yazı için seçilenler + videolu çıkışın boş yeri döviz / RSS ise onlar
         void KaynakAyarla() { Kaynak.Ayarla(A.KaynakRss || A.BosYer == 2, A.RssAdres, A.KaynakDoviz || A.BosYer == 1); }
         // Önizlemede boş yer kutusu
-        void BosCiz(Graphics g, float k, Pencere b)
+        void BosCiz(Graphics g, float k, Pencere? bp)
         {
-            if (b == null) return;
+            if (bp == null) return;
+            var b = bp.Value;
             using (var f = new SolidBrush(Color.FromArgb(60, 70, 40))) g.FillRectangle(f, (float)b.X * k, (float)b.Y * k, (float)b.W * k, (float)b.H * k);
             using (var pn = new Pen(Color.FromArgb(230, 180, 60), 1f) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash }) g.DrawRectangle(pn, (float)b.X * k, (float)b.Y * k, (float)b.W * k, (float)b.H * k);
             using (var yz = new SolidBrush(Color.White)) using (var ft = new Font("Segoe UI", 7.5f))
@@ -4221,7 +4222,7 @@ namespace Technoscope
                 var g = e.Graphics; g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
                 float k = dsfOnizleme.ClientSize.Width / 1920f;
                 g.Clear(Color.FromArgb(46, 52, 62));
-                Pencere v, bos;
+                Pencere v; Pencere? bos;
                 var pl = Dsf.Hesapla(Dsf.Sayi(A), out v, out bos);
                 BosCiz(g, k, bos);
                 using (var vb = new SolidBrush(Color.FromArgb(70, 90, 120))) g.FillRectangle(vb, (float)v.X * k, (float)v.Y * k, (float)v.W * k, (float)v.H * k);
@@ -4663,7 +4664,7 @@ namespace Technoscope
                 var g = e.Graphics; g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
                 float k = onizleme.ClientSize.Width / 1920f;
                 g.Clear(Color.FromArgb(46, 52, 62));
-                Pencere v = new Pencere(), bos = null;
+                Pencere v = new Pencere(); Pencere? bos = null;
                 var pl = vid() ? Dsf.Hesapla(sayi(), out v, out bos) : Yerlesim.Sabit(A, sayi());
                 BosCiz(g, k, bos);
                 if (vid())

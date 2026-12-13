@@ -13,7 +13,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 ## Hızlı başlangıç {#hizli}
 
 1. Zip'i indirin, açın, exe'ye çift tıklayın. Kurulum gerekmez.
-2. **Logo ve vMix** bölümünde **…** düğmesine basıp şablon için bir klasör seçin (örn. `D:\vMix\Technoscope`). Program şablonu oraya kurar.
+2. **vMix** sekmesinde **…** düğmesine basıp şablon için bir klasör seçin (örn. `D:\vMix\Technoscope`). Program şablonu oraya kurar.
 3. **vMix adresini kopyala**'ya basın.
 4. vMix'te **Add Input → Web Browser** açın. Adresi **URL** kutusuna yapıştırın, **Width 3840**, **Height 2160** yazın (1080p projede 1920 × 1080), **OK**'e basın.
 5. **Konuklar** sekmesinde konuk sayısını ve yerleşimi seçin, isimleri yazın, **Yayına gönder**'e (F5) basın.
@@ -57,7 +57,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 | Yer bilgisi | Saatin altında, örn. İSTANBUL ya da STÜDYO 2 |
 | Kayan yazıya ekle | **RSS** (adresini yazın; başlıklar 10 dakikada bir okunur) ve **Döviz kurları** (TCMB: USD, EUR, GBP / TL ve EUR/USD paritesi). Okunanlar kayan yazının sonuna eklenir; yeni veri turun sonunda gelir. |
 
-**Ekrandaki yeri:** üst etiket, CANLI rozeti, saat ve yer bilgisinin her biri için sağdaki listeden köşe seçin (sol üst, sağ üst, sol alt, sağ alt; alt köşeler bandın hemen üstündedir). Saat için **Alt bantta**, yer bilgisi için **Saatin altında** kendi yerleridir. Aynı köşedeki rozetler yan yana dizilir.
+**Ekrandaki yeri:** üst etiket, CANLI rozeti, saat ve yer bilgisinin her biri için sağdaki listeden köşe seçin (sol üst ya da sağ üst). Saat için **Alt bantta**, yer bilgisi için **Saatin altında** kendi yerleridir. Aynı köşedeki rozetler yan yana dizilir.
 
 - **Yayına gönder (F5 ya da Ctrl+Enter):** değişiklikleri vMix'e gönderir.
 - **Her değişiklikte otomatik gönder:** yazmayı bıraktıktan yarım saniye sonra kendiliğinden gönderir. Canlı yayında yazarken ekranda harf harf değişmesini istemiyorsanız kapalı tutun.
@@ -89,14 +89,16 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 
 ## Logo {#logo}
 
+Logo ve arka plan ayarları **Görünüm** sekmesinde, sağ üstteki **Logo ve arka plan** düğmesiyle açılan bölümdedir.
+
 - **technoscope · yuvarlak** ve **technoscope · yatay banner** şablonun içinde hazırdır.
 - **Kendi logom:** **Dosya seç…** ile PNG, JPG, WEBP, SVG ya da GIF seçin. Şeffaf arka planlı PNG en iyisidir. **Yuvarlak** ya da **Yatay** görünümü seçin (program resmin oranına bakıp tahmin eder).
 - Program logoyu şablon klasörüne `ozel_logo` adıyla kopyalar. Aynı dosyayı değiştirip tekrar gönderirseniz yeni hali görünür.
 - **Ek logo…:** alt banttaki logo yerinde kalır; buna ek olarak kendi logonuzu ekranın istediğiniz yerine koyarsınız. Dosyayı seçin, köşeyi seçin, köşeden uzaklığı ve genişliği piksel olarak yazın (1080p ölçeğinde; 4K'da iki katı). Değişiklik hemen forma işler. Dosya şablon klasörüne `ek_logo` adıyla kopyalanır.
 
-**Ayarları sıfırla…** (Logo ve vMix sekmesi) programı ilk kurulum haline döndürür: konuk isimleri ve listesi, yayın bilgileri, renkler, logo, şablon klasörü, YouTube bağlantısı, API anahtarı, yorumlar ve hazır ayarlar silinir. Önce yedek almak isterseniz [Dışa aktar…](#yedek) kullanın. Dil ve tema korunur. Programı başkasına vermeden ya da ekran kaydından önce kullanın.
+**Ayarları sıfırla…** (vMix sekmesi) programı ilk kurulum haline döndürür: konuk isimleri ve listesi, yayın bilgileri, renkler, logo, şablon klasörü, YouTube bağlantısı, API anahtarı, yorumlar ve hazır ayarlar silinir. Önce yedek almak isterseniz [Dışa aktar…](#yedek) kullanın. Dil ve tema korunur. Programı başkasına vermeden ya da ekran kaydından önce kullanın.
 
-**Arka plan** (Logo ve vMix sekmesinin sağında): grafiğin arkası **şeffaf** (varsayılan; vMix'te altındaki girişler görünür), **düz renk**, **iki renkli geçiş** ya da **resim** olabilir. Renk kutusuna tıklayıp seçin ya da renk kodu yazın; alttaki hazır renklere tıklayınca 1. renk olur (**Shift + tık**: geçişin 2. rengi). Resim şablon klasörüne `arka_plan` adıyla kopyalanır ve ekranı kaplayacak şekilde yerleşir. Kameralar vMix'te grafiğin üstünde durduğu için arka plan onları etkilemez; vMix'te ayrı bir arka plan girişine gerek kalmaz. Arka plan hazır ayarlara girer; dışa aktarırken resim de dosyaya gömülür.
+**Arka plan** (Görünüm sekmesi → **Logo ve arka plan**): grafiğin arkası **şeffaf** (varsayılan; vMix'te altındaki girişler görünür), **düz renk**, **iki renkli geçiş** ya da **resim** olabilir. Renk kutusuna tıklayıp seçin ya da renk kodu yazın; alttaki hazır renklere tıklayınca 1. renk olur (**Shift + tık**: geçişin 2. rengi). Resim şablon klasörüne `arka_plan` adıyla kopyalanır ve ekranı kaplayacak şekilde yerleşir. Kameralar vMix'te grafiğin üstünde durduğu için arka plan onları etkilemez; vMix'te ayrı bir arka plan girişine gerek kalmaz. Arka plan hazır ayarlara girer; dışa aktarırken resim de dosyaya gömülür.
 
 ## YouTube yorumları {#yorumlar}
 
@@ -139,12 +141,14 @@ Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir
 
 ## Çıkışlar (Konuklar + Video) {#video}
 
-Video oynarken konukların küçük pencerelerde konuşması için ikinci bir grafik çıkışı (eski adı DSF, doğal ses fonda). **Konuklar + Video** sekmesinden düzeni seçin: **video üstte, konuklar altta**, **video solda, konuklar sağda** ya da **tam ekran video, konuklar köşede**. Video alanı ve konuk pencereleri 16:9, isimlikler pencerelerin altında. "Video üstte" düzeninde konuk kutuları en fazla 480×270 (3 konukta video 844×475); 4–5 konukta kutular yan yana sığacak kadar küçülür. Bu düzen 1–6 konuk içindir; konuk sayısı 6'dan fazlaysa ilk 6 konuk gösterilir. "Video solda" düzeninde konuk sütunu videonun üst ve alt kenarıyla hizalıdır.
+Video oynarken konukların küçük pencerelerde konuşması için ikinci bir grafik çıkışı (eski adı DSF, doğal ses fonda). Düzen konuk sayısına göre kendiliğinden belirlenir: **1–3 konukta** video solda, konuklar sağda tek sütun; **4 konukta** video ortada, solda 2 sağda 2 konuk; **5 konukta** solda 3, sağda 2 konuk; **6 konukta** iki yanda 3'er konuk. Konuk sütunları videonun üst ve alt kenarıyla hizalıdır; video alanı ve pencereler 16:9, isimlikler pencerelerin altında. Bu çıkış 1–6 konuk içindir; konuk sayısı 6'dan fazlaysa ilk 6 konuk gösterilir.
+
+**Boş yer (5 konuk):** sağ sütunda kalan yerde ne görüneceğini **Boş yerde** listesinden seçin: **Soru kartı** (soru kartını açınca soru alt bant yerine bu kutuda görünür), **Döviz kurları**, **RSS başlıkları** (8 saniyede bir sıradaki başlık; RSS adresi Yayın bilgileri sekmesinde), **Logo** ya da **Boş**.
 
 - vMix'te ayrı bir **Web Browser** girişi açın, URL olarak sekmedeki **vMix adresi (video düzeni)**'ni yapıştırın (normal adresin sonuna `&video` eklenmiş hâli; v2.0'daki `&dsf` de çalışır). Width / Height normal girişle aynı.
 - Kameraları ve videoyu bu girişe katman olarak yerleştirin. Değerler **Pencere konumları…** penceresinin **Konuklar + Video** sekmesinde; listenin sonunda video alanı da var. Normal düzenin değerleri aynı pencerenin **Normal** sekmesinde.
 - Normal düzen ve onun crop'ları değişmez.
-- **Hazır çıkışlar:** sekmenin üstündeki küçük sekmeler: **Ana video** ve 3, 4, 5, 6 konuk için birer konuklu (`&k=3` …) ve birer videolu (`&video&k=3` …) çıkış. Her birinde önizleme, yerleşim seçimi, vMix adresi ve ağ adresi (Kopyala) ve **Kamera konumları…** vardır. Her çıkışı vMix'e ayrı Web Browser girişi olarak ekleyin; konuk sayısı her çıkışta sabittir (3'lüde listedeki ilk 3 konuk). Yayında konuk sayısı değişince ya da video girip çıkınca sadece vMix'te giriş değiştirirsiniz.
+- **Hazır çıkışlar:** sekmenin üstündeki küçük sekmeler: **Ana video** ve 3, 4, 5, 6 konuk için birer konuklu (`&k=3` …) ve birer videolu (`&video&k=3` …) çıkış. Her birinde önizleme, yerleşim seçimi (videolu 5 konukta boş yer seçimi), vMix adresi ve ağ adresi (Kopyala) ve **Kamera konumları…** vardır. Her çıkışı vMix'e ayrı Web Browser girişi olarak ekleyin; konuk sayısı her çıkışta sabittir (3'lüde listedeki ilk 3 konuk). Yayında konuk sayısı değişince ya da video girip çıkınca sadece vMix'te giriş değiştirirsiniz.
 - İsimler, gündem, kayan yazı, saat, CANLI ve logo iki çıkışta ortaktır.
 
 ## Uzaktan kontrol: telefon, tablet, Stream Deck {#companion}
@@ -194,7 +198,7 @@ Video oynarken konukların küçük pencerelerde konuşması için ikinci bir gr
 
 Pencerenin altında bağlantı durumu yazar; Companion'da olmayan değişkenler de orada listelenir. Companion kapalıysa program sessizce devam eder.
 
-**Grafiği ağdaki başka bilgisayarda açmak** (örn. vMix başka bilgisayardaysa ya da tablette izlemek için): en kolayı Logo ve vMix sekmesinde **Ağ adresi…** düğmesi. Program gerekirse ağdan erişimi açar (önce sorar) ve iki adresi gösterir: **vMix için** ve **Tarayıcıda bakmak için**, her birinin yanında **Kopyala** düğmesiyle; e-postaya ya da mesaja yapıştırıp paylaşabilirsiniz. Elle: **Kontrol paneli** sekmesinde listenin en üstünde `http://<bu bilgisayarın IP'si>:8090/grafik/?vmix` adresi durur; aynı adres Logo ve vMix sekmesinin altında da yazar. Bu adresi diğer bilgisayardaki vMix'te **Web Browser** girişinin URL'sine yapıştırın (Width / Height çözünürlükle aynı). Grafik dosya paylaşımı gerekmeden, bu programdan güncellenir. Tarayıcıda sadece bakmak için adresin sonundaki `?vmix`'i silin. Windows güvenlik duvarı ilk seferde izin isteyebilir; **Özel ağ** için izin verin. Program kapalıyken bu adres çalışmaz.
+**Grafiği ağdaki başka bilgisayarda açmak** (örn. vMix başka bilgisayardaysa ya da tablette izlemek için): en kolayı vMix sekmesinde **Ağ adresi…** düğmesi. Program gerekirse ağdan erişimi açar (önce sorar) ve iki adresi gösterir: **vMix için** ve **Tarayıcıda bakmak için**, her birinin yanında **Kopyala** düğmesiyle; e-postaya ya da mesaja yapıştırıp paylaşabilirsiniz. Elle: **Kontrol paneli** sekmesinde listenin en üstünde `http://<bu bilgisayarın IP'si>:8090/grafik/?vmix` adresi durur; aynı adres Logo ve vMix sekmesinin altında da yazar. Bu adresi diğer bilgisayardaki vMix'te **Web Browser** girişinin URL'sine yapıştırın (Width / Height çözünürlükle aynı). Grafik dosya paylaşımı gerekmeden, bu programdan güncellenir. Tarayıcıda sadece bakmak için adresin sonundaki `?vmix`'i silin. Windows güvenlik duvarı ilk seferde izin isteyebilir; **Özel ağ** için izin verin. Program kapalıyken bu adres çalışmaz.
 
 ## Hazır yayın ayarları {#hazir}
 
@@ -209,7 +213,7 @@ Her hafta tekrarlanan yayınlar için bütün yayın ayarlarını bir adla sakla
 
 ## Ayarları dışa / içe aktar {#yedek}
 
-**Logo ve vMix** sekmesinde, **Ayarları sıfırla…** yanında. Yedek almak ya da ayarları başka bir bilgisayara taşımak için.
+**vMix** sekmesinde, **Ayarları sıfırla…** yanında. Yedek almak ya da ayarları başka bir bilgisayara taşımak için.
 
 - **Dışa aktar…** bütün ayarları, konuk listesini, hazır ayarları ve kendi logolarınızı tek bir `.vgp` dosyasına yazar. Logolar dosyanın içine gömülür; başka bilgisayarda ayrıca kopyalamanız gerekmez.
 - YouTube API anahtarı kişiseldir ve varsayılan olarak dosyaya yazılmaz. İsterseniz açılan pencerede **YouTube API anahtarını da ekle** kutusunu işaretleyin. Dosyayı başkasına verecekseniz eklemeyin.
