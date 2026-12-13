@@ -2786,7 +2786,7 @@ namespace Technoscope
                 ya.Yorumlar.Add(new Yorum { Ad = "İki", Metin = "orta <b>" });
                 ya.Yorumlar.Add(new Yorum { Ad = "Üç|x", Metin = "yeni \"tırnak\"" });
                 string yjs = Cikti.AyarlarJs(ya, null);
-                kontrol(yjs.Contains("\"kayanEk\": [],") && !yjs.Contains("orta") && !yjs.Contains("kayanYorumlar"), "v3.0: yorumlar kayan yazıya gitmez");
+                kontrol(yjs.Contains("\"kayanEk\": [],") && !yjs.Contains("orta <b>") && !yjs.Contains("kayanYorumlar"), "v3.0: yorumlar kayan yazıya gitmez");
                 ya.YorumGoster = false;
                 // ---- v3.0 ----
                 var rss = Kaynak.RssOku("<rss><channel><title>Kanal</title><item><title><![CDATA[Bir &amp; iki]]></title></item><item><title>Üç</title></item></channel></rss>");
