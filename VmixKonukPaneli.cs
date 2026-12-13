@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.9.0.0")]
+[assembly: AssemblyVersion("3.10.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -249,6 +249,7 @@ namespace Technoscope
         public bool KartGoster, KartYoutube;
         public string KartAd = "", KartMetin = "";
         public long KartBitis;        // Unix ms; 0 = süresiz
+        public int SoruBoyutu = 100;  // v3.10: soru kartı yazı boyutu (%60–200); sığmazsa küçülür
         public int KartSure = 15;     // sn; 0 = kaldırana kadar
         // Stream Deck / Companion kontrol adresi
         public int DsfDuzen;                 // v3.1'den beri kullanılmıyor (videolu çıkışın tek düzeni var); eski dosyalar için okunur
@@ -596,7 +597,7 @@ namespace Technoscope
             for (int i = 0; i < Ayar.RenkAnahtar.Length; i++) n("renk_" + Ayar.RenkAnahtar[i], a.Renk[i]);
             for (int i = 0; i < Ayar.EnFazla; i++) n("k" + i + "kamera", a.Kamera[i]);
             n("cerceveKalinlik", a.CerceveKalinlik); n("cerceveRadius", a.CerceveRadius); n("kose", a.KoseVurgu ? 1 : 0); n("parlama", a.Parlama ? 1 : 0);
-            n("isimFont", a.IsimFont); n("unvanFont", a.UnvanFont); n("isimBoyutu", a.IsimBoyutu); n("unvanBoyutu", a.UnvanBoyutu); n("unvanYeri", a.UnvanYeri); n("arkaPlan", a.ArkaPlan); n("arkaRenk1", a.ArkaRenk1); n("arkaRenk2", a.ArkaRenk2); n("arkaResim", a.ArkaResim); n("kayanBoyutu", a.KayanBoyutu); n("kayanGoster", a.KayanGoster ? 1 : 0); n("kartSure", a.KartSure);
+            n("isimFont", a.IsimFont); n("unvanFont", a.UnvanFont); n("isimBoyutu", a.IsimBoyutu); n("unvanBoyutu", a.UnvanBoyutu); n("unvanYeri", a.UnvanYeri); n("arkaPlan", a.ArkaPlan); n("arkaRenk1", a.ArkaRenk1); n("arkaRenk2", a.ArkaRenk2); n("arkaResim", a.ArkaResim); n("kayanBoyutu", a.KayanBoyutu); n("kayanGoster", a.KayanGoster ? 1 : 0); n("kartSure", a.KartSure); n("soruBoyutu", a.SoruBoyutu);
             n("isimlikYeri", a.IsimlikYeri); n("gundemBoyutu", a.GundemBoyutu); n("etiketBoyutu", a.EtiketBoyutu);
             for (int i = 0; i < 4; i++) { n("sabitDuzen" + (i + 3), a.SabitDuzen[i]); n("sabitVideo" + (i + 3), a.SabitVideo[i]); }
             n("canliKonum", a.CanliKonum); n("ustKonum", a.UstKonum); n("saatKonum", a.SaatKonum); n("yerKonum", a.YerKonum);
@@ -773,7 +774,7 @@ namespace Technoscope
             a.KoseVurgu = ev("kose", true); a.Parlama = ev("parlama", true);
             a.IsimFont = al("isimFont", "Chakra Petch").Trim(); a.UnvanFont = al("unvanFont", "Inter").Trim(); a.IsimBoyutu = sayi("isimBoyutu", 100, 50, 200); a.UnvanBoyutu = sayi("unvanBoyutu", 100, 50, 200); a.UnvanYeri = sayi("unvanYeri", 0, 0, 1);
             a.ArkaPlan = sayi("arkaPlan", 0, 0, 3); a.ArkaRenk1 = Cikti.Hex(al("arkaRenk1", ""), "#0B1424"); a.ArkaRenk2 = Cikti.Hex(al("arkaRenk2", ""), "#1E4A8A"); a.ArkaResim = al("arkaResim", "");
-            a.KayanBoyutu = sayi("kayanBoyutu", 100, 60, 150); a.KayanGoster = ev("kayanGoster", true); a.KartSure = sayi("kartSure", 15, 0, 600);
+            a.KayanBoyutu = sayi("kayanBoyutu", 100, 60, 150); a.KayanGoster = ev("kayanGoster", true); a.KartSure = sayi("kartSure", 15, 0, 600); a.SoruBoyutu = sayi("soruBoyutu", 100, 60, 200);
             a.IsimlikYeri = sayi("isimlikYeri", 0, 0, 2); a.GundemBoyutu = sayi("gundemBoyutu", 100, 60, 250); a.EtiketBoyutu = sayi("etiketBoyutu", a.GundemBoyutu, 60, 250);
             for (int i = 0; i < 4; i++) { a.SabitDuzen[i] = sayi("sabitDuzen" + (i + 3), 0, 0, 2); a.SabitVideo[i] = sayi("sabitVideo" + (i + 3), 0, 0, 2); }
             a.CanliKonum = sayi("canliKonum", 0, 0, 3); a.UstKonum = sayi("ustKonum", 1, 0, 3); a.SaatKonum = sayi("saatKonum", 4, 0, 4); a.YerKonum = sayi("yerKonum", 4, 0, 4);
@@ -1016,7 +1017,7 @@ namespace Technoscope
             sb.Append(" },\n");
             sb.Append("  \"cerceve\": { \"kalinlik\": ").Append(a.CerceveKalinlik).Append(", \"radius\": ").Append(a.CerceveRadius)
               .Append(", \"kose\": ").Append(B(a.KoseVurgu)).Append(", \"parlama\": ").Append(B(a.Parlama)).Append(" },\n");
-            sb.Append("  \"isimYaziTipi\": ").Append(Js(a.IsimFont)).Append(", \"unvanYaziTipi\": ").Append(Js(a.UnvanFont)).Append(", \"isimBoyutu\": ").Append(a.IsimBoyutu).Append(", \"unvanBoyutu\": ").Append(a.UnvanBoyutu).Append(", \"unvanYeri\": ").Append(Js(a.UnvanYeri == 1 ? "sag" : "alt")).Append(",\n");
+            sb.Append("  \"isimYaziTipi\": ").Append(Js(a.IsimFont)).Append(", \"unvanYaziTipi\": ").Append(Js(a.UnvanFont)).Append(", \"isimBoyutu\": ").Append(a.IsimBoyutu).Append(", \"unvanBoyutu\": ").Append(a.UnvanBoyutu).Append(", \"soruBoyutu\": ").Append(a.SoruBoyutu).Append(", \"unvanYeri\": ").Append(Js(a.UnvanYeri == 1 ? "sag" : "alt")).Append(",\n");
             sb.Append("  \"sablonSurum\": ").Append(Js(SablonSurum)).Append(",\n");
             sb.Append("  \"arkaPlan\": { \"tur\": ").Append(Js(a.ArkaPlan == 1 ? "renk" : a.ArkaPlan == 2 ? "gecis" : a.ArkaPlan == 3 && arkaResimAdresi != null ? "resim" : "seffaf"))
               .Append(", \"renk1\": ").Append(Js(a.ArkaRenk1)).Append(", \"renk2\": ").Append(Js(a.ArkaRenk2)).Append(", \"resim\": ").Append(Js(arkaResimAdresi ?? "")).Append(" },\n");
@@ -2697,7 +2698,7 @@ namespace Technoscope
 
                 kontrol(Cikti.Sablon().Contains("id=\"boyutUyari\"") && Cikti.Sablon().Contains("function boyutKontrol"), "Şablon yanlış giriş boyutunu uyarır");
                 // ---- Soru kartı, kayan yazı boyutu, kontrol adresi ----
-                var ka = new Ayar { KayanBoyutu = 130, KayanGoster = false, KartGoster = true, KartAd = "Zeynep", KartMetin = "Soru \"x\"", KartYoutube = true, KartBitis = 1234567890123, KontrolPort = 9100, KontrolAg = true, KontrolAcik = false, KartSure = 0 };
+                var ka = new Ayar { KayanBoyutu = 130, KayanGoster = false, KartGoster = true, KartAd = "Zeynep", KartMetin = "Soru \"x\"", KartYoutube = true, KartBitis = 1234567890123, KontrolPort = 9100, KontrolAg = true, KontrolAcik = false, KartSure = 0, SoruBoyutu = 170 };
                 string kjs = Cikti.AyarlarJs(ka, null);
                 kontrol(kjs.Contains("\"kayanGoster\": false, \"kayanBoyutu\": 130,") && kjs.Contains("\"soruKarti\": { \"goster\": true, \"ad\": \"Zeynep\", \"metin\": \"Soru \\\"x\\\"\", \"youtube\": true, \"bitis\": 1234567890123 },"), "Soru kartı ve kayan yazı ayarları şablona gider");
                 ka.KartMetin = "";
@@ -2706,7 +2707,7 @@ namespace Technoscope
                 var kb = Depo.Yukle(ayarDosya);
                 kontrol(new Ayar().KontrolPort == 8090 && Depo.Coz(new[] { "N|kontrolPort|8099" }).KontrolPort == 8090 && Depo.Coz(new[] { "N|kontrolPort|8099" }).PortTasindi
                     && Depo.Coz(new[] { "N|kontrolPort|8088" }).KontrolPort == 8090 && !Depo.Coz(new[] { "N|kontrolPort|9100" }).PortTasindi, "Kontrol portu: 8099 / 8088 (vMix) 8090'a taşınır");
-                kontrol(kb.KayanBoyutu == 130 && !kb.KayanGoster && kb.KontrolPort == 9100 && kb.KontrolAg && !kb.KontrolAcik && kb.KartSure == 0 && !kb.KartGoster, "Ayar kaydet / yükle: kart, kayan yazı, kontrol");
+                kontrol(kb.KayanBoyutu == 130 && !kb.KayanGoster && kb.KontrolPort == 9100 && kb.KontrolAg && !kb.KontrolAcik && kb.KartSure == 0 && kb.SoruBoyutu == 170 && !kb.KartGoster && Cikti.AyarlarJs(kb, null).Contains("\"soruBoyutu\": 170"), "Ayar kaydet / yükle: kart, kayan yazı, kontrol");
                 string ky; Dictionary<string, string> kq;
                 KontrolSunucu.AdresAyir("/Kart/Goster?ad=Ay%C5%9Fe&metin=Merhaba+d%C3%BCnya&youtube", out ky, out kq);
                 kontrol(ky == "kart/goster" && kq["ad"] == "Ayşe" && kq["metin"] == "Merhaba dünya" && kq.ContainsKey("youtube"), "Kontrol adresi çözümlenir");
@@ -3048,7 +3049,7 @@ namespace Technoscope
         System.Windows.Forms.Timer gecikme, yorumSaati;
         TextBox txtYtAdres, txtYtAnahtar, txtKartAd, txtKartMetin;
         CheckBox chkKartYt, chkKayan;
-        NumericUpDown nudKartSure, nudKayanBoyut;
+        NumericUpDown nudKartSure, nudKayanBoyut, nudSoruBoyut;
         Label lblKart, lblKontrol;
         int kartSira;
         internal static AnaForm Etkin;
@@ -3837,6 +3838,12 @@ namespace Technoscope
             nudKartSure = new NumericUpDown { Location = new Point(190, 236), Size = new Size(70, 26), Minimum = 0, Maximum = 600, Value = 15 };
             p.Controls.Add(Gri(Dil.T("saniye  (0 = ben kaldırana kadar)", "seconds  (0 = until I remove it)", "Sekunden  (0 = bis ich sie entferne)"), 268, 240));
             nudKartSure.ValueChanged += (o, e) => { if (!yukleniyor) { A.KartSure = (int)nudKartSure.Value; Kaydet(); } };
+            // v3.10: soru kartı yazı boyutu; kart ya da boş yer kutusuna sığmazsa yazı sığacak kadar küçülür
+            p.Controls.Add(new Label { Text = Dil.T("Yazı boyutu", "Text size", "Textgröße"), Location = new Point(540, 240), AutoSize = true });
+            nudSoruBoyut = new NumericUpDown { Location = new Point(650, 236), Size = new Size(70, 26), Minimum = 60, Maximum = 200, Increment = 10, Value = 100 };
+            p.Controls.Add(Gri("%", 726, 240));
+            ipucu.SetToolTip(nudSoruBoyut, Dil.T("Soru kartının yazı boyutu (alt bant ve videolu çıkıştaki boş yer). Yazı sığmazsa sığacak kadar küçülür.", "Question card text size (bottom bar and the empty slot of the video output). Text that doesn't fit shrinks until it fits.", "Textgröße der Fragekarte (untere Leiste und freier Platz im Video-Ausgang). Passt der Text nicht, wird er so weit verkleinert, bis er passt."));
+            nudSoruBoyut.ValueChanged += (o, e) => { if (!yukleniyor) { A.SoruBoyutu = (int)nudSoruBoyut.Value; Degisti(); } };
 
             var btnGoster = new Button { Text = Dil.T("▣  Ekranda göster", "▣  Show on screen", "▣  Anzeigen"), Location = new Point(190, 280), Size = new Size(200, 34), FlatStyle = FlatStyle.Flat, BackColor = Mavi, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 10f), Tag = "sabit", Cursor = Cursors.Hand };
             btnGoster.FlatAppearance.BorderSize = 0;
@@ -3849,7 +3856,7 @@ namespace Technoscope
             p.Controls.Add(Gri(Dil.T("\"Sıradaki onaylı yorum\", YouTube sekmesinde kayan yazıya eklediğiniz yorumları sırayla karta getirir. YouTube sekmesindeki \"Soru kartında göster\" düğmesi seçili yorumu doğrudan gösterir. Kart değişikliği hemen yayına gider.",
                                      "\"Next approved comment\" cycles through the comments you added to the ticker. \"Show on question card\" on the YouTube tab shows the selected comment directly. Card changes go to air immediately.",
                                      "\"Nächster freigegebener Kommentar\" zeigt nacheinander die Kommentare aus der Laufschrift. \"Auf Fragekarte zeigen\" im YouTube-Reiter zeigt den gewählten Kommentar direkt. Kartenänderungen gehen sofort auf Sendung."), 190, 360, 740, 60));
-            p.Controls.AddRange(new Control[] { txtKartAd, txtKartMetin, chkKartYt, nudKartSure, btnGoster, btnKaldir, btnSonraki, lblKart });
+            p.Controls.AddRange(new Control[] { txtKartAd, txtKartMetin, chkKartYt, nudKartSure, btnGoster, btnKaldir, btnSonraki, lblKart, nudSoruBoyut });
             KartDurumu();
         }
 
@@ -5462,7 +5469,7 @@ namespace Technoscope
             nudKalinlik.Value = A.CerceveKalinlik; nudRadius.Value = A.CerceveRadius; chkKose.Checked = A.KoseVurgu; chkParlama.Checked = A.Parlama;
             cmbLogo.SelectedIndex = A.Logo; cmbSekil.SelectedIndex = A.OzelSekil; cmbCoz.SelectedIndex = A.Cozunurluk;
             chkOto.Checked = A.Otomatik;
-            nudKayanBoyut.Value = Math.Max(60, Math.Min(150, A.KayanBoyutu)); chkKayan.Checked = A.KayanGoster; nudKartSure.Value = Math.Max(0, Math.Min(600, A.KartSure));
+            nudKayanBoyut.Value = Math.Max(60, Math.Min(150, A.KayanBoyutu)); chkKayan.Checked = A.KayanGoster; nudKartSure.Value = Math.Max(0, Math.Min(600, A.KartSure)); nudSoruBoyut.Value = Math.Max(60, Math.Min(200, A.SoruBoyutu));
             nudGundemBoyut.Value = Math.Max(60, Math.Min(250, A.GundemBoyutu)); nudEtiketBoyut.Value = Math.Max(60, Math.Min(250, A.EtiketBoyutu)); cmbIsimlik.SelectedIndex = Math.Max(0, Math.Min(2, A.IsimlikYeri));
             sonIcerde = A.Icerde;
             HazirlariYenile(null);

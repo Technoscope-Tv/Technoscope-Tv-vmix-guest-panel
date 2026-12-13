@@ -128,7 +128,7 @@ Die YouTube-Kommentare des Livestreams im Programm sehen, passende freigeben und
 
 ![Fragekarte](../ekran/kart-de.png)
 
-Zeigt eine Zuschauerfrage oder eigenen Text in der unteren Leiste: solange die Karte an ist, ersetzt sie Thema und Laufschrift; Logo und Uhr bleiben. Die Karte ragt nicht in den Kamerabereich und liegt daher in vMix nicht unter den Kameras. Die Frage steht auf höchstens zwei Zeilen; lange Fragen werden automatisch kleiner. Der Name erscheint in der Akzentfarbe, die Frage in der Farbe der Namensschrift. YouTube-Kommentare tragen das YouTube-Symbol, eigene Texte das Label **FRAGE**.
+Zeigt eine Zuschauerfrage oder eigenen Text in der unteren Leiste: solange die Karte an ist, ersetzt sie Thema und Laufschrift; Logo und Uhr bleiben. Die Karte ragt nicht in den Kamerabereich und liegt daher in vMix nicht unter den Kameras. Die Frage steht auf höchstens zwei Zeilen; lange Fragen werden automatisch kleiner. **Textgröße** (60–200 %) bestimmt die Größe des Kartentextes, in der unteren Leiste und im freien Platz des Video-Ausgangs; passt der Text nicht, wird er so weit verkleinert, bis er passt. Der Name erscheint in der Akzentfarbe, die Frage in der Farbe der Namensschrift. YouTube-Kommentare tragen das YouTube-Symbol, eigene Texte das Label **FRAGE**.
 
 - Im Reiter **YouTube-Kommentare** einen Kommentar wählen und **Auf Fragekarte zeigen** drücken; die Karte geht sofort auf Sendung.
 - Im Reiter **Fragekarte** Name und Frage selbst eingeben und **Anzeigen** drücken.

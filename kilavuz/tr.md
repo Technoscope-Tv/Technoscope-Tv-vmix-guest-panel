@@ -131,7 +131,7 @@ Canlı yayındaki YouTube yorumlarını programda görür, beğendiklerinizi sor
 
 ![Soru kartı](../ekran/kart-tr.png)
 
-Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir: kart açıkken gündem başlığı ile kayan yazının yerini kaplar, logo ve saat yerinde kalır. Kart kamera alanına çıkmadığı için vMix'te kameraların altında kalmaz. Soru en fazla iki satır görünür; uzun sorularda yazı kendiliğinden küçülür. Kartta isim vurgu renginde, soru isim yazısı renginde yazılır. YouTube yorumlarında YouTube simgesi, elle yazılanlarda **SORU** etiketi görünür.
+Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir: kart açıkken gündem başlığı ile kayan yazının yerini kaplar, logo ve saat yerinde kalır. Kart kamera alanına çıkmadığı için vMix'te kameraların altında kalmaz. Soru en fazla iki satır görünür; uzun sorularda yazı kendiliğinden küçülür. **Yazı boyutu** (60–200 %) kartın yazı boyutunu belirler; alt bantta ve videolu çıkışın boş yerinde geçerlidir. Sığmayan yazı sığacak kadar küçülür. Kartta isim vurgu renginde, soru isim yazısı renginde yazılır. YouTube yorumlarında YouTube simgesi, elle yazılanlarda **SORU** etiketi görünür.
 
 - **YouTube yorumları** sekmesinde bir yorumu seçip **Soru kartında göster**'e basın; kart hemen yayına çıkar.
 - **Soru kartı** sekmesinde isim ve soruyu kendiniz de yazabilirsiniz; **Ekranda göster** ile gösterin.

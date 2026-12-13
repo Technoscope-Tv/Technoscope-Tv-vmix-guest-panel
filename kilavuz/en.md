@@ -128,7 +128,7 @@ See the YouTube comments of your live stream in the program, approve the ones yo
 
 ![Question card](../ekran/kart-en.png)
 
-Shows a viewer question or your own text in the bottom bar: while the card is on, it takes the place of the topic and the ticker; logo and clock stay. The card never enters the camera area, so it is not hidden under the cameras in vMix. The question shows on up to two lines; long questions get a smaller font automatically. The name appears in the accent colour, the question in the name text colour. YouTube comments carry the YouTube icon, your own texts a **QUESTION** label.
+Shows a viewer question or your own text in the bottom bar: while the card is on, it takes the place of the topic and the ticker; logo and clock stay. The card never enters the camera area, so it is not hidden under the cameras in vMix. The question shows on up to two lines; long questions get a smaller font automatically. **Text size** (60–200 %) sets the size of the card text, at the bottom bar and in the empty slot of the video output; text that doesn't fit shrinks until it fits. The name appears in the accent colour, the question in the name text colour. YouTube comments carry the YouTube icon, your own texts a **QUESTION** label.
 
 - On the **YouTube comments** tab select a comment and press **Show on question card**; the card goes to air at once.
 - On the **Question card** tab you can type a name and question yourself and press **Show on screen**.
