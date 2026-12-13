@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.8.0.0")]
+[assembly: AssemblyVersion("3.9.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -2040,7 +2040,7 @@ namespace Technoscope
         public static volatile string Durum = "";
         public static volatile bool Bagli;
 
-        public static readonly string[] Adlar = { "isimlik1", "isimlik2", "isimlik3", "isimlik4", "isimlik5", "isimlik6", "canli", "kayan", "yorumlar", "kart" };
+        public static readonly string[] Adlar = { "isimlik1", "isimlik2", "isimlik3", "isimlik4", "isimlik5", "isimlik6", "canli", "kayan", "yorumlar", "kart", "ust", "yer", "saat" };
 
         // 1 = ekranda / açık, 0 = kapalı
         public static Dictionary<string, string> Degerler(Ayar a, bool kartAcik)
@@ -2051,6 +2051,9 @@ namespace Technoscope
             d["kayan"] = a.KayanGoster ? "1" : "0";
             d["yorumlar"] = a.YorumGoster ? "1" : "0";
             d["kart"] = kartAcik ? "1" : "0";
+            d["ust"] = a.UstGoster ? "1" : "0";
+            d["yer"] = a.YerGoster ? "1" : "0";
+            d["saat"] = a.SaatGoster ? "1" : "0";
             return d;
         }
 
@@ -2808,7 +2811,7 @@ namespace Technoscope
                     sahteIs.Start();
                     ca.CompanionAdres = "http://127.0.0.1:" + sp;
                     CompanionDurum.Bildir(ca, false);
-                    for (int i = 0; i < 60 && (gelen.Count < 13 || CompanionDurum.Durum == ""); i++) Thread.Sleep(100);
+                    for (int i = 0; i < 60 && (gelen.Count < 14 || CompanionDurum.Durum == ""); i++) Thread.Sleep(100);
                     Thread.Sleep(200);
                     string[] g; lock (gelen) g = gelen.ToArray();
                     kontrol(g.Contains("POST /api/custom-variable/isimlik2/value?value=0 HTTP/1.1") && g.Contains("POST /api/custom-variable/isimlik1/value?value=1 HTTP/1.1")
@@ -4195,7 +4198,7 @@ namespace Technoscope
         void KompDurumYaz()
         {
             if (lblComp == null) return;
-            lblComp.Text = (CompanionDurum.Durum != "" ? "● " + CompanionDurum.Durum + "\n" : "") + Dil.T("Değişkenler: isimlik1 … isimlik6, canli, kayan, yorumlar, kart (1 = açık, 0 = kapalı). Ayrıntı: kılavuz → Stream Deck tuş renkleri.", "Variables: isimlik1 … isimlik6, canli, kayan, yorumlar, kart (1 = on, 0 = off). Details: manual → Stream Deck button colours.", "Variablen: isimlik1 … isimlik6, canli, kayan, yorumlar, kart (1 = an, 0 = aus). Details: Handbuch → Stream-Deck-Tastenfarben.");
+            lblComp.Text = (CompanionDurum.Durum != "" ? "● " + CompanionDurum.Durum + "\n" : "") + Dil.T("Değişkenler: isimlik1 … isimlik6, canli, kayan, yorumlar, kart, ust, yer, saat (1 = açık, 0 = kapalı). Ayrıntı: kılavuz → Stream Deck tuş renkleri.", "Variables: isimlik1 … isimlik6, canli, kayan, yorumlar, kart, ust, yer, saat (1 = on, 0 = off). Details: manual → Stream Deck button colours.", "Variablen: isimlik1 … isimlik6, canli, kayan, yorumlar, kart, ust, yer, saat (1 = an, 0 = aus). Details: Handbuch → Stream-Deck-Tastenfarben.");
         }
 
         // vMix'te programdaki giriş (anahtar); geçiş düğmesi ve kontrol paneli bunu gösterir

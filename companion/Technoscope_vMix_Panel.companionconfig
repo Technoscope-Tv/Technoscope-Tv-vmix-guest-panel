@@ -1,0 +1,952 @@
+{
+ "version": 10,
+ "type": "full",
+ "companionBuild": "Technoscope vMix Panel",
+ "pages": {
+  "1": {
+   "name": "vMix Panel",
+   "controls": {
+    "0": {
+     "0": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false
+      },
+      "style": {
+       "text": "CANLI",
+       "textExpression": false,
+       "size": "auto",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 2071893,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0009",
+        "definitionId": "variable_value",
+        "connectionId": "internal",
+        "options": {
+         "variable": "custom:canli",
+         "op": "eq",
+         "value": "1"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 14036282,
+         "color": 16777215
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "ts0008",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
+           "options": {
+            "url": "canli/degistir",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "1": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false
+      },
+      "style": {
+       "text": "ÜST\nYAZI",
+       "textExpression": false,
+       "size": "auto",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 2071893,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0011",
+        "definitionId": "variable_value",
+        "connectionId": "internal",
+        "options": {
+         "variable": "custom:ust",
+         "op": "eq",
+         "value": "1"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 14036282,
+         "color": 16777215
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "ts0010",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
+           "options": {
+            "url": "ust/degistir",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "2": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false
+      },
+      "style": {
+       "text": "YER",
+       "textExpression": false,
+       "size": "auto",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 2071893,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0013",
+        "definitionId": "variable_value",
+        "connectionId": "internal",
+        "options": {
+         "variable": "custom:yer",
+         "op": "eq",
+         "value": "1"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 14036282,
+         "color": 16777215
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "ts0012",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
+           "options": {
+            "url": "yer/degistir",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "3": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false
+      },
+      "style": {
+       "text": "SAAT",
+       "textExpression": false,
+       "size": "auto",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 2071893,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0015",
+        "definitionId": "variable_value",
+        "connectionId": "internal",
+        "options": {
+         "variable": "custom:saat",
+         "op": "eq",
+         "value": "1"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 14036282,
+         "color": 16777215
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "ts0014",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
+           "options": {
+            "url": "saat/degistir",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     }
+    },
+    "1": {
+     "0": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false
+      },
+      "style": {
+       "text": "KAYAN\nYAZI",
+       "textExpression": false,
+       "size": "auto",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 2071893,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0017",
+        "definitionId": "variable_value",
+        "connectionId": "internal",
+        "options": {
+         "variable": "custom:kayan",
+         "op": "eq",
+         "value": "1"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 14036282,
+         "color": 16777215
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "ts0016",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
+           "options": {
+            "url": "kayan/degistir",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "1": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false
+      },
+      "style": {
+       "text": "YORUM-\nLAR",
+       "textExpression": false,
+       "size": "auto",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 2071893,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0019",
+        "definitionId": "variable_value",
+        "connectionId": "internal",
+        "options": {
+         "variable": "custom:yorumlar",
+         "op": "eq",
+         "value": "1"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 14036282,
+         "color": 16777215
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "ts0018",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
+           "options": {
+            "url": "yorumlar/degistir",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "2": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false
+      },
+      "style": {
+       "text": "SORU\nKARTI",
+       "textExpression": false,
+       "size": "auto",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 2071893,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0024",
+        "definitionId": "variable_value",
+        "connectionId": "internal",
+        "options": {
+         "variable": "custom:kart",
+         "op": "eq",
+         "value": "1"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 14036282,
+         "color": 16777215
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "ts0023",
+           "definitionId": "logic_if",
+           "connectionId": "internal",
+           "options": {},
+           "children": {
+            "condition": [
+             {
+              "type": "feedback",
+              "id": "ts0020",
+              "definitionId": "variable_value",
+              "connectionId": "internal",
+              "options": {
+               "variable": "custom:kart",
+               "op": "eq",
+               "value": "1"
+              },
+              "isInverted": false
+             }
+            ],
+            "actions": [
+             {
+              "type": "action",
+              "id": "ts0021",
+              "definitionId": "get",
+              "connectionId": "tsvmixpanel",
+              "options": {
+               "url": "kart/kaldir",
+               "header": "",
+               "jsonResultDataVariable": "",
+               "result_stringify": true,
+               "statusCodeVariable": ""
+              },
+              "upgradeIndex": 3
+             }
+            ],
+            "else_actions": [
+             {
+              "type": "action",
+              "id": "ts0022",
+              "definitionId": "get",
+              "connectionId": "tsvmixpanel",
+              "options": {
+               "url": "kart/goster",
+               "header": "",
+               "jsonResultDataVariable": "",
+               "result_stringify": true,
+               "statusCodeVariable": ""
+              },
+              "upgradeIndex": 3
+             }
+            ]
+           }
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "3": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false
+      },
+      "style": {
+       "text": "İSİM-\nLİKLER",
+       "textExpression": false,
+       "size": "auto",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 2071893,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0001",
+        "definitionId": "logic_operator",
+        "connectionId": "internal",
+        "options": {
+         "operation": "or"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 14036282,
+         "color": 16777215
+        },
+        "children": {
+         "default": [
+          {
+           "type": "feedback",
+           "id": "ts0002",
+           "definitionId": "variable_value",
+           "connectionId": "internal",
+           "options": {
+            "variable": "custom:isimlik1",
+            "op": "eq",
+            "value": "1"
+           },
+           "isInverted": false
+          },
+          {
+           "type": "feedback",
+           "id": "ts0003",
+           "definitionId": "variable_value",
+           "connectionId": "internal",
+           "options": {
+            "variable": "custom:isimlik2",
+            "op": "eq",
+            "value": "1"
+           },
+           "isInverted": false
+          },
+          {
+           "type": "feedback",
+           "id": "ts0004",
+           "definitionId": "variable_value",
+           "connectionId": "internal",
+           "options": {
+            "variable": "custom:isimlik3",
+            "op": "eq",
+            "value": "1"
+           },
+           "isInverted": false
+          },
+          {
+           "type": "feedback",
+           "id": "ts0005",
+           "definitionId": "variable_value",
+           "connectionId": "internal",
+           "options": {
+            "variable": "custom:isimlik4",
+            "op": "eq",
+            "value": "1"
+           },
+           "isInverted": false
+          },
+          {
+           "type": "feedback",
+           "id": "ts0006",
+           "definitionId": "variable_value",
+           "connectionId": "internal",
+           "options": {
+            "variable": "custom:isimlik5",
+            "op": "eq",
+            "value": "1"
+           },
+           "isInverted": false
+          },
+          {
+           "type": "feedback",
+           "id": "ts0007",
+           "definitionId": "variable_value",
+           "connectionId": "internal",
+           "options": {
+            "variable": "custom:isimlik6",
+            "op": "eq",
+            "value": "1"
+           },
+           "isInverted": false
+          }
+         ]
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "ts0033",
+           "definitionId": "logic_if",
+           "connectionId": "internal",
+           "options": {},
+           "children": {
+            "condition": [
+             {
+              "type": "feedback",
+              "id": "ts0025",
+              "definitionId": "variable_value",
+              "connectionId": "internal",
+              "options": {
+               "variable": "custom:isimlik1",
+               "op": "eq",
+               "value": "0"
+              },
+              "isInverted": false
+             },
+             {
+              "type": "feedback",
+              "id": "ts0026",
+              "definitionId": "variable_value",
+              "connectionId": "internal",
+              "options": {
+               "variable": "custom:isimlik2",
+               "op": "eq",
+               "value": "0"
+              },
+              "isInverted": false
+             },
+             {
+              "type": "feedback",
+              "id": "ts0027",
+              "definitionId": "variable_value",
+              "connectionId": "internal",
+              "options": {
+               "variable": "custom:isimlik3",
+               "op": "eq",
+               "value": "0"
+              },
+              "isInverted": false
+             },
+             {
+              "type": "feedback",
+              "id": "ts0028",
+              "definitionId": "variable_value",
+              "connectionId": "internal",
+              "options": {
+               "variable": "custom:isimlik4",
+               "op": "eq",
+               "value": "0"
+              },
+              "isInverted": false
+             },
+             {
+              "type": "feedback",
+              "id": "ts0029",
+              "definitionId": "variable_value",
+              "connectionId": "internal",
+              "options": {
+               "variable": "custom:isimlik5",
+               "op": "eq",
+               "value": "0"
+              },
+              "isInverted": false
+             },
+             {
+              "type": "feedback",
+              "id": "ts0030",
+              "definitionId": "variable_value",
+              "connectionId": "internal",
+              "options": {
+               "variable": "custom:isimlik6",
+               "op": "eq",
+               "value": "0"
+              },
+              "isInverted": false
+             }
+            ],
+            "actions": [
+             {
+              "type": "action",
+              "id": "ts0031",
+              "definitionId": "get",
+              "connectionId": "tsvmixpanel",
+              "options": {
+               "url": "isimlik/hepsi/goster",
+               "header": "",
+               "jsonResultDataVariable": "",
+               "result_stringify": true,
+               "statusCodeVariable": ""
+              },
+              "upgradeIndex": 3
+             }
+            ],
+            "else_actions": [
+             {
+              "type": "action",
+              "id": "ts0032",
+              "definitionId": "get",
+              "connectionId": "tsvmixpanel",
+              "options": {
+               "url": "isimlik/hepsi/gizle",
+               "header": "",
+               "jsonResultDataVariable": "",
+               "result_stringify": true,
+               "statusCodeVariable": ""
+              },
+              "upgradeIndex": 3
+             }
+            ]
+           }
+          }
+         ],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     }
+    },
+    "2": {
+     "0": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false
+      },
+      "style": {
+       "text": "HAZIR AYAR\n$(custom:secim)",
+       "textExpression": false,
+       "size": "auto",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 726052,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     }
+    },
+    "3": {
+     "0": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": true
+      },
+      "style": {
+       "text": "HAZIR AYAR",
+       "textExpression": false,
+       "size": "auto",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 726052,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "ts0034",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
+           "options": {
+            "url": "hazir/$(custom:secim)",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
+          }
+         ],
+         "up": [],
+         "rotate_left": [
+          {
+           "type": "action",
+           "id": "ts0035",
+           "definitionId": "custom_variable_set_expression",
+           "connectionId": "internal",
+           "options": {
+            "name": "secim",
+            "expression": "$(custom:secim) > 1 ? $(custom:secim) - 1 : 1"
+           }
+          }
+         ],
+         "rotate_right": [
+          {
+           "type": "action",
+           "id": "ts0036",
+           "definitionId": "custom_variable_set_expression",
+           "connectionId": "internal",
+           "options": {
+            "name": "secim",
+            "expression": "$(custom:secim) + 1"
+           }
+          }
+         ]
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     }
+    }
+   },
+   "gridSize": {
+    "minColumn": 0,
+    "maxColumn": 7,
+    "minRow": 0,
+    "maxRow": 3
+   }
+  }
+ },
+ "triggers": {},
+ "custom_variables": {
+  "isimlik1": {
+   "description": "vMix Panel durumu (1 = açık, 0 = kapalı)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 0
+  },
+  "isimlik2": {
+   "description": "vMix Panel durumu (1 = açık, 0 = kapalı)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 1
+  },
+  "isimlik3": {
+   "description": "vMix Panel durumu (1 = açık, 0 = kapalı)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 2
+  },
+  "isimlik4": {
+   "description": "vMix Panel durumu (1 = açık, 0 = kapalı)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 3
+  },
+  "isimlik5": {
+   "description": "vMix Panel durumu (1 = açık, 0 = kapalı)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 4
+  },
+  "isimlik6": {
+   "description": "vMix Panel durumu (1 = açık, 0 = kapalı)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 5
+  },
+  "canli": {
+   "description": "vMix Panel durumu (1 = açık, 0 = kapalı)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 6
+  },
+  "kayan": {
+   "description": "vMix Panel durumu (1 = açık, 0 = kapalı)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 7
+  },
+  "yorumlar": {
+   "description": "vMix Panel durumu (1 = açık, 0 = kapalı)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 8
+  },
+  "kart": {
+   "description": "vMix Panel durumu (1 = açık, 0 = kapalı)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 9
+  },
+  "ust": {
+   "description": "vMix Panel durumu (1 = açık, 0 = kapalı)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 10
+  },
+  "yer": {
+   "description": "vMix Panel durumu (1 = açık, 0 = kapalı)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 11
+  },
+  "saat": {
+   "description": "vMix Panel durumu (1 = açık, 0 = kapalı)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 12
+  },
+  "secim": {
+   "description": "Döner düğmede seçili hazır ayarın sırası",
+   "defaultValue": "1",
+   "persistCurrentValue": true,
+   "sortOrder": 13
+  }
+ },
+ "instances": {
+  "tsvmixpanel": {
+   "moduleId": "generic-http",
+   "label": "vMixPanel",
+   "isFirstInit": false,
+   "lastUpgradeIndex": 3,
+   "enabled": true,
+   "sortOrder": 0,
+   "updatePolicy": "stable",
+   "config": {
+    "prefix": "http://localhost:8090/",
+    "proxyAddress": "",
+    "authType": "none",
+    "rejectUnauthorized": true,
+    "insecureHTTPParser": false
+   }
+  }
+ }
+}

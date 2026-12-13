@@ -161,6 +161,16 @@ Video oynarken konukların küçük pencerelerde konuşması için ikinci bir gr
 
 **YouTube yorumları** bölümü gelen yorumları gösterir (en yenisi üstte): **+ Soru listesi**, **Kartta göster** ya da **Gizle**. Soru listesindeki yorumlar ayrı listede durur; **Düzenle**, **Çıkar** ya da **Hepsini çıkar**. Bölümün üstünde yayın bağlantısını yapıştırıp **▶ Yorumları al** / **■ Durdur** ile yorum almayı panelden de başlatıp durdurabilirsiniz; **En fazla** (− / +) ayarı da buradadır. Panelin en altında vMix'in kendi web kontrolü görünür (adres programda **Kontrol paneli** sekmesindeki **vMix adresi** kutusundan); **Shortcuts** düğmesiyle vMix'teki kısayollara basabilirsiniz. API anahtarı panelde yoktur, bir kez programda girilir. Telefonda ya da tablette kullanmak için **Ağ adresi…** penceresindeki **Kontrol paneli** adresini açın (aynı ağda, program açıkken). Bu adresi sadece yayını yöneten kişiye verin.
 
+**Stream Deck+ için hazır ayar dosyası:** program zip'inde `Technoscope_vMix_Panel.companionconfig` dosyası gelir (depoda `companion/` klasöründe). Bitfocus Companion 4.x / 5.x için hazırlandı.
+
+1. Bitfocus Companion'ı kurun ve açın (ücretsiz). Stream Deck uygulaması kapalı olmalı, Stream Deck'i aynı anda tek program kullanabilir.
+2. Companion'da **Import / Export → Import** ile dosyayı seçin ve **Full import** deyin. Bu, Companion'daki tuşların, bağlantıların ve değişkenlerin yerine geçer; Companion'ı yeni kurduysanız sorun yok. Generic HTTP modülü Companion'da yoksa **Modules** bölümünden yükleyin.
+3. Programda **Kontrol paneli** sekmesinde **Durumu Companion'a bildir** kutusunu işaretleyin.
+
+Tuşlar: üst sıra **CANLI**, **ÜST YAZI**, **YER**, **SAAT**; alt sıra **KAYAN YAZI**, **YORUMLAR** (kayan yazıdaki YouTube yorumları), **SORU KARTI**, **İSİMLİKLER**. Açık olan tuş kırmızı, kapalı olan yeşil yanar; basınca açılır / kapanır. **İSİMLİKLER** hepsi kapalıyken hepsini gösterir, en az biri açıksa hepsini gizler.
+
+Soldaki ilk döner düğme hazır ayarları seçer: çevirince dokunmatik şeritte sıra numarası değişir (**HAZIR AYAR 3** gibi), düğmeye basınca o sıradaki hazır ayar yüklenir ve yayına gider. Sıra, **Konuklar** sekmesindeki hazır ayar listesindeki sıradır. Diğer üç döner düğme boştur. Program başka bir bilgisayardaysa Companion'da **Connections → vMixPanel** bağlantısında `localhost` yerine o bilgisayarın IP adresini yazın.
+
 **Stream Deck / Bitfocus Companion** (varsa):
 
 1. Companion'da **Generic HTTP** bağlantısı ekleyin, temel adres olarak `http://localhost:8090/` yazın.
@@ -190,6 +200,9 @@ Video oynarken konukların küçük pencerelerde konuşması için ikinci bir gr
 | `kayan` | Kayan yazı |
 | `yorumlar` | Kayan yazıdaki YouTube yorumları |
 | `kart` | Soru kartı ekranda mı |
+| `ust` | Üst etiket |
+| `yer` | Yer bilgisi |
+| `saat` | Saat |
 
 1. Companion'da **Variables → Custom Variables** bölümünde bu adlarla değişkenleri bir kez oluşturun (başlangıç değeri 0).
 2. Tuşun arka planını kapalı rengine (örn. yeşil) ayarlayın.

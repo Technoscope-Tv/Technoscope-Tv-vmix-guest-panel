@@ -157,6 +157,16 @@ The **Show** section has on / off buttons for the LIVE badge, top label, locatio
 
 The **YouTube comments** section lists incoming comments (newest first): **+ Question list**, **Show on card** or **Hide**. Comments in the question list have their own list: **Edit**, **Remove** or **Remove all**. At the top of the section you can paste the stream link and start or stop fetching with **▶ Get comments** / **■ Stop**; the **At most** (− / +) setting is there too. At the bottom of the panel vMix's own web controller appears (address from **vMix address** on the program's **Control panel** tab); use its **Shortcuts** button for vMix shortcuts. The API key is not in the panel; enter it once in the program. On a phone or tablet open the **Control panel** address from the **Network address…** window (same network, program running). Give it only to the person running the show.
 
+**Ready-made file for Stream Deck+:** the program zip contains `Technoscope_vMix_Panel.companionconfig` (in the repository under `companion/`). Made for Bitfocus Companion 4.x / 5.x.
+
+1. Install and start Bitfocus Companion (free). Close the Stream Deck app: only one program can use the Stream Deck at a time.
+2. In Companion choose **Import / Export → Import**, pick the file and choose **Full import**. This replaces the buttons, connections and variables in Companion, which is fine on a fresh install. If the Generic HTTP module is missing, install it under **Modules**.
+3. In the program, tick **Report status to Companion** on the **Control panel** tab.
+
+Buttons: top row **CANLI** (LIVE), **ÜST YAZI** (top label), **YER** (location), **SAAT** (clock); bottom row **KAYAN YAZI** (ticker), **YORUMLAR** (YouTube comments in the ticker), **SORU KARTI** (question card), **İSİMLİKLER** (name straps). A button is red while on and green while off; pressing it toggles. **İSİMLİKLER** shows all straps when all are off and hides all when at least one is on.
+
+The first dial on the left picks a preset: turning it changes the number on the touch strip (e.g. **HAZIR AYAR 3**), pressing it loads that preset and sends it to air. The number is the position in the preset list on the **Guests** tab. The other three dials are unused. If the program runs on another computer, replace `localhost` with that computer's IP address in Companion under **Connections → vMixPanel**.
+
 **Stream Deck / Bitfocus Companion** (if you have one):
 
 1. In Companion add a **Generic HTTP** connection with `http://localhost:8090/` as base URL.
@@ -186,6 +196,9 @@ The **YouTube comments** section lists incoming comments (newest first): **+ Que
 | `kayan` | Ticker |
 | `yorumlar` | YouTube comments in the ticker |
 | `kart` | Whether the question card is on air |
+| `ust` | Top label |
+| `yer` | Location |
+| `saat` | Clock |
 
 1. In Companion create these variables once under **Variables → Custom Variables** (start value 0).
 2. Set the button background to the "off" colour (e.g. green).

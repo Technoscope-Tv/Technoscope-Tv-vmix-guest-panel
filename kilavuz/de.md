@@ -157,6 +157,16 @@ Der Bereich **Sendung** hat An / Aus-Tasten für LIVE-Badge, oberes Label, Ort, 
 
 Der Bereich **YouTube-Kommentare** zeigt eingehende Kommentare (neueste oben): **+ Fragenliste**, **Auf Karte** oder **Ausblenden**. Kommentare der Fragenliste stehen in einer eigenen Liste: **Bearbeiten**, **Entfernen** oder **Alle entfernen**. Oben im Bereich den Stream-Link einfügen und den Abruf mit **▶ Kommentare holen** / **■ Stoppen** starten oder beenden; dort ist auch **Höchstens** (− / +). Unten im Panel erscheint der Web-Controller von vMix (Adresse aus **vMix-Adresse** im Reiter **Steuerpanel** des Programms); mit **Shortcuts** lassen sich vMix-Shortcuts auslösen. Der API-Schlüssel ist nicht im Panel; er wird einmal im Programm eingegeben. Auf Handy oder Tablet die Adresse **Steuerpanel** aus dem Fenster **Netzwerkadresse…** öffnen (gleiches Netz, Programm läuft). Nur an die Person geben, die die Sendung steuert.
 
+**Fertige Datei für Stream Deck+:** im Programm-Zip liegt `Technoscope_vMix_Panel.companionconfig` (im Repository unter `companion/`). Für Bitfocus Companion 4.x / 5.x.
+
+1. Bitfocus Companion installieren und starten (kostenlos). Die Stream-Deck-App schließen: das Stream Deck kann nur ein Programm gleichzeitig nutzen.
+2. In Companion **Import / Export → Import** wählen, die Datei auswählen und **Full import** wählen. Das ersetzt Tasten, Verbindungen und Variablen in Companion, bei einer neuen Installation kein Problem. Fehlt das Modul Generic HTTP, unter **Modules** installieren.
+3. Im Programm auf dem Reiter **Steuerpanel** **Status an Companion melden** anhaken.
+
+Tasten: obere Reihe **CANLI** (LIVE), **ÜST YAZI** (obere Zeile), **YER** (Ort), **SAAT** (Uhr); untere Reihe **KAYAN YAZI** (Laufschrift), **YORUMLAR** (YouTube-Kommentare in der Laufschrift), **SORU KARTI** (Fragekarte), **İSİMLİKLER** (Bauchbinden). Eingeschaltet leuchtet die Taste rot, ausgeschaltet grün; Drücken schaltet um. **İSİMLİKLER** zeigt alle Bauchbinden, wenn alle aus sind, und blendet alle aus, wenn mindestens eine an ist.
+
+Der erste Drehregler links wählt eine Vorlage: Drehen ändert die Nummer auf dem Touch-Streifen (z. B. **HAZIR AYAR 3**), Drücken lädt diese Vorlage und sendet sie. Die Nummer ist die Position in der Vorlagenliste auf dem Reiter **Gäste**. Die anderen drei Drehregler sind frei. Läuft das Programm auf einem anderen Rechner, in Companion unter **Connections → vMixPanel** `localhost` durch dessen IP-Adresse ersetzen.
+
 **Stream Deck / Bitfocus Companion** (falls vorhanden):
 
 1. In Companion eine **Generic HTTP**-Verbindung mit `http://localhost:8090/` als Basis-URL anlegen.
@@ -186,6 +196,9 @@ Der Bereich **YouTube-Kommentare** zeigt eingehende Kommentare (neueste oben): *
 | `kayan` | Laufschrift |
 | `yorumlar` | YouTube-Kommentare in der Laufschrift |
 | `kart` | Ob die Fragekarte auf Sendung ist |
+| `ust` | Obere Zeile |
+| `yer` | Ort |
+| `saat` | Uhr |
 
 1. In Companion diese Variablen einmal unter **Variables → Custom Variables** anlegen (Startwert 0).
 2. Tastenhintergrund auf die "Aus"-Farbe setzen (z. B. grün).
