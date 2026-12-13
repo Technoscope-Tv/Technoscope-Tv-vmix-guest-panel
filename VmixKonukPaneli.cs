@@ -3556,17 +3556,18 @@ namespace Technoscope
             var bolumler = new List<Button>();
             Action<int> bolumSec = k =>
             {
-                for (int j = 0; j < bolumler.Count; j++) { bool sc = j == k; bolumler[j].BackColor = sc ? Mavi : Color.FromArgb(214, 221, 230); bolumler[j].ForeColor = sc ? Color.White : Color.FromArgb(40, 50, 65); }
+                for (int j = 0; j < bolumler.Count; j++) { bool sc = j % 2 == k; bolumler[j].BackColor = sc ? Mavi : Color.FromArgb(214, 221, 230); bolumler[j].ForeColor = sc ? Color.White : Color.FromArgb(40, 50, 65); }
                 renkP.Visible = k == 0; logoP.Visible = k == 1;
             };
             string[] bAd = { Dil.T("Renkler ve yazı", "Colours and text", "Farben und Schrift"), Dil.T("Logo ve arka plan", "Logo and background", "Logo und Hintergrund") };
-            for (int j = 0; j < 2; j++)
+            // Düğmeler iki bölümün de içinde (üst üste binen panellerde görünür kalsınlar)
+            for (int j = 0; j < 4; j++)
             {
-                int k = j;
-                var b = new Button { Text = bAd[j], Location = new Point(636 + j * 160, 2), Size = new Size(156, 28), FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI Semibold", 8.5f), Tag = "sabit", Cursor = Cursors.Hand, TabStop = false };
+                int k = j % 2;
+                var b = new Button { Text = bAd[k], Location = new Point(636 + k * 160, 2), Size = new Size(156, 28), FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI Semibold", 8.5f), Tag = "sabit", Cursor = Cursors.Hand, TabStop = false };
                 b.FlatAppearance.BorderSize = 0;
                 b.Click += (o, e) => bolumSec(k);
-                bolumler.Add(b); dis.Controls.Add(b); b.BringToFront();
+                bolumler.Add(b); (j < 2 ? renkP : logoP).Controls.Add(b);
             }
             bolumSec(0);
             gorunumBolumSec = bolumSec;
