@@ -518,7 +518,7 @@
   }
   .bos-kutu.acik { display: flex; }
   .bos-kutu.logo { align-items: center; border-left-width: 1px; }
-  .bos-baslik { display: flex; align-items: center; gap: 10px; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 17px; letter-spacing: 1.5px; color: rgb(var(--accent-rgb)); }
+  .bos-baslik { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 17px; letter-spacing: 1.5px; color: rgb(var(--accent-rgb)); }
   .bos-baslik svg { width: 30px; height: 21px; flex-shrink: 0; }
   .bos-ad { color: var(--text-muted); font-family: 'Inter', sans-serif; letter-spacing: 0.3px; font-weight: 600; }
   .bos-metin { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 24px; line-height: 1.25; overflow: hidden; }
@@ -1004,10 +1004,10 @@
   function bosKutuKur(cfg) {
     var b = document.getElementById("bosKutu"), by = cfg.bosYer || {};
     bosTur = bosAlan ? by.tur || "soru" : "";
-    if (bosAlan) b.style.cssText = "left:" + bosAlan.x + "px;top:" + bosAlan.y + "px;width:" + bosAlan.w + "px;height:" + bosAlan.h + "px;";
+    if (bosAlan) b.style.cssText = "left:" + bosAlan.x + "px;top:" + bosAlan.y + "px;width:" + bosAlan.w + "px;height:" + bosAlan.h + "px;" + (bosAlan.w < 240 ? "padding:12px 10px;" : "");
     b.classList.toggle("logo", bosTur === "logo");
     var satirlar = Array.isArray(by.satirlar) ? by.satirlar : [];
-    var an = bosTur + "|" + (by.baslik || "") + "|" + satirlar.join("\n") + "|" + document.getElementById("brandLogoImg").src;
+    var an = bosTur + "|" + JSON.stringify(bosAlan) + "|" + (by.baslik || "") + "|" + satirlar.join("\n") + "|" + document.getElementById("brandLogoImg").src;
     if (bosTur === "soru") {
       if (bosAnahtar !== "soru") { if (rssZaman) { clearInterval(rssZaman); rssZaman = null; } b.innerHTML = ""; b.dataset.soru = "-"; b.classList.remove("acik"); }
       bosAnahtar = "soru"; kartDenetle(); return;
@@ -1026,6 +1026,15 @@
           var a = document.createElement("span"); a.textContent = i > 0 ? x.slice(0, i) : x; var v = document.createElement("b"); v.textContent = i > 0 ? x.slice(i + 1) : "";
           r.appendChild(a); r.appendChild(v); b.appendChild(r);
         });
+        // Dar kutuda (tam boy video) satırlar sığana kadar küçülür
+        b.classList.add("acik");
+        var rs = b.querySelectorAll(".bos-satir");
+        for (var px = 22; px >= 12; px--) {
+          for (var q = 0; q < rs.length; q++) rs[q].style.fontSize = px + "px";
+          var sigdi = b.scrollHeight <= b.clientHeight + 1;
+          for (q = 0; q < rs.length && sigdi; q++) if (rs[q].scrollWidth > rs[q].clientWidth + 1) sigdi = false;
+          if (sigdi) break;
+        }
       } else {
         var m = document.createElement("div"); m.className = "bos-metin"; b.appendChild(m);
         b.classList.add("acik");
