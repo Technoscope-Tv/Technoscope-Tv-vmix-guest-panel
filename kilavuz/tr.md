@@ -6,7 +6,7 @@ Windows 10 / 11 · by Kamil Özgen · Technoscope
 
 ## Ne işe yarar? {#ne}
 
-1 ile 9 arası konuklu canlı yayınlar için hazır bir vMix grafiği ve onu yöneten küçük bir program. Grafikte konuk sayısı kadar kamera çerçevesi, her konuğun isim ve unvan bandı, alt bantta logo, gündem başlığı, kayan yazı, saat, tarih ve yer bilgisi, üstte CANLI rozeti ve bir etiket var.
+1 ile 6 arası konuklu canlı yayınlar için hazır bir vMix grafiği ve onu yöneten küçük bir program. Grafikte konuk sayısı kadar kamera çerçevesi, her konuğun isim ve unvan bandı, alt bantta logo, gündem başlığı, kayan yazı, saat, tarih ve yer bilgisi, üstte CANLI rozeti ve bir etiket var.
 
 Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları programdan girersiniz; **Yayına gönder** deyince vMix'teki grafik yaklaşık 1 saniyede değişir. vMix'te Reload'a basmanız gerekmez, grafik titremez.
 
@@ -30,10 +30,10 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 
 ## Konuklar {#konuklar}
 
-- **Konuk sayısı** 1 ile 9 arasıdır. Sayıyı değiştirince pencereler kendiliğinden yerleşir.
+- **Konuk sayısı** 1 ile 6 arasıdır. Sayıyı değiştirince pencereler kendiliğinden yerleşir.
 - **Hazır ayar:** sık yaptığınız yayınları (konuklar, başlık, kayan yazı, renkler, logo, düzen) bir adla saklayıp listeden tek tuşla geri yükleyin. Ayrıntı: [Hazır yayın ayarları](#hazir).
 - **Yerleşim:** aynı sayı için farklı düzenler (örn. 5 konuk: tek sıra, 3 + 2 ya da 2 + 3). Sağdaki küçük resim seçimi gösterir.
-- **Çerçeveler:** tek sırada (1–5 konuk) ekranı tam doldurur; 2 sıralı düzenlerde her zaman 16:9, kamera görüntüsüyle aynı oranda, vMix'te kırpma gerekmez. Seçilebilen yerleşimler: 1–4 konuk tek sıra; 5: tek sıra, 3 + 2 ya da 2 + 3; 6: 3 + 3; 7: 4 + 3 ya da 3 + 4; 8: 4 + 4; 9: 5 + 4 ya da 4 + 5.
+- **Çerçeveler:** tek sırada (1–5 konuk) ekranı tam doldurur; 2 sıralı düzenlerde her zaman 16:9, kamera görüntüsüyle aynı oranda, vMix'te kırpma gerekmez. Seçilebilen yerleşimler: 1–4 konuk tek sıra; 5: tek sıra, 3 + 2 ya da 2 + 3; 6: 3 + 3.
 - **Pencere konumları…** her konuğun kamera çözünürlüğünü seçmenizi ister ve vMix'e yazılacak değerleri verir: grafik girişinin **Layers** sekmesinde katmanı seçip **Move**'a X, Y, Width, Height; **Position** sekmesinde **Cropping**'i açıp Crop X1, Y1, X2, Y2. **En kolayı: vMix'e kopyala.** Konuğun satırındaki mavi düğmeye basın, sonra vMix'te grafik girişinin **Position** sekmesinde üstteki listeden o kameranın katmanını seçip **Paste**'e basın; zoom, kaydırma ve kırpma tek seferde gelir. Bu düğme 16:9 kameralarda çalışır (1920×1080, 3840×2160, 1280×720). 4096×2160 gibi 16:9 olmayan bir kamerayı vMix'te 3840×2160'a ayarlayın ya da sayıları tek tek girin. Her sayı ayrı bir düğmedir: tıklayınca sadece o sayı kopyalanır, vMix'te ilgili kutuya yapıştırırsınız (Ctrl+V). Kamera pencereye tam oturur, taşan kısım kenarlardan eşit kırpılır. Sayılar Windows'un ondalık işaretiyle (virgül) yazılır.
 - Satırlar soldan sağa, yukarıdan aşağıya pencerelere karşılık gelir.
 - **İsim** ve **unvan** ekranda yazdığınız gibi görünür (büyük ya da küçük harf). **Unvan** isteğe bağlıdır.
@@ -141,7 +141,7 @@ Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir
 
 ## Çıkışlar (Konuklar + Video) {#video}
 
-Video oynarken konukların küçük pencerelerde konuşması için ikinci bir grafik çıkışı (eski adı DSF, doğal ses fonda). Düzen konuk sayısına göre kendiliğinden belirlenir: **1–3 konukta** video solda, konuklar sağda tek sütun; **4 konukta** video ortada, solda 2 sağda 2 konuk; **5 konukta** solda 3, sağda 2 konuk; **6 konukta** iki yanda 3'er konuk. Konuk sütunları videonun üst ve alt kenarıyla hizalıdır; isimlikler pencerelerin altında. Video 16:9; konuk pencereleri 16:9 değildir, kameralar yanlardan kırpılır. 1–3 konukta video tam boydur. 4, 5 ve 6 konukta **Pencereler** listesinden biçim seçilir: **4:3**, **kare** ya da **tam boy video** (video en büyük, pencereler dar). Varsayılan 4 konukta kare, 5 ve 6 konukta 4:3. Seçim konuk sayısına göre saklanır ve hazır çıkışlarla ortaktır. Bu çıkış 1–6 konuk içindir; konuk sayısı 6'dan fazlaysa ilk 6 konuk gösterilir.
+Video oynarken konukların küçük pencerelerde konuşması için ikinci bir grafik çıkışı (eski adı DSF, doğal ses fonda). Düzen konuk sayısına göre kendiliğinden belirlenir: **1–3 konukta** video solda, konuklar sağda tek sütun; **4 konukta** video ortada, solda 2 sağda 2 konuk; **5 konukta** solda 3, sağda 2 konuk; **6 konukta** iki yanda 3'er konuk. Konuk sütunları videonun üst ve alt kenarıyla hizalıdır; isimlikler pencerelerin altında. Video 16:9; konuk pencereleri 16:9 değildir, kameralar yanlardan kırpılır. 1–3 konukta video tam boydur. 4, 5 ve 6 konukta **Pencereler** listesinden biçim seçilir: **4:3**, **kare** ya da **tam boy video** (video en büyük, pencereler dar). Varsayılan 4 konukta kare, 5 ve 6 konukta 4:3. Seçim konuk sayısına göre saklanır ve hazır çıkışlarla ortaktır.
 
 **Boş yer (5 konuk):** sağ sütunda kalan yerde ne görüneceğini **Boş yerde** listesinden seçin: **Soru kartı** (soru kartını açınca soru alt bant yerine bu kutuda görünür), **Döviz kurları**, **RSS başlıkları** (8 saniyede bir sıradaki başlık; RSS adresi Yayın bilgileri sekmesinde), **Logo** ya da **Boş**.
 
@@ -168,7 +168,7 @@ Video oynarken konukların küçük pencerelerde konuşması için ikinci bir gr
 
 | Komut | Ne yapar |
 |---|---|
-| `isimlik/1/gizle`, `isimlik/1/goster`, `isimlik/1/degistir` | 1. konuğun isimliği (1–9) |
+| `isimlik/1/gizle`, `isimlik/1/goster`, `isimlik/1/degistir` | 1. konuğun isimliği (1–6) |
 | `isimlik/hepsi/gizle`, `isimlik/hepsi/goster` | Bütün isimlikler |
 | `kart/sonraki` | Sıradaki onaylı yorumu soru kartında göster |
 | `kart/goster`, `kart/kaldir` | Soru kartı sekmesindeki metni göster / kartı kaldır. `kart/goster?ad=Ayşe&metin=Merhaba` ile metin de gönderilebilir |

@@ -6,7 +6,7 @@ Windows 10 / 11 · by Kamil Özgen · Technoscope
 
 ## Wofür ist es? {#ne}
 
-Eine fertige vMix-Grafik für Live-Sendungen mit 1 bis 9 Gästen und ein kleines Programm, das sie steuert. Die Grafik hat einen Kamerarahmen pro Gast, eine Namens- und Funktionsbauchbinde pro Gast, unten eine Leiste mit Logo, Thema, Laufschrift, Uhr, Datum und Ort sowie oben ein LIVE-Badge und ein Label.
+Eine fertige vMix-Grafik für Live-Sendungen mit 1 bis 6 Gästen und ein kleines Programm, das sie steuert. Die Grafik hat einen Kamerarahmen pro Gast, eine Namens- und Funktionsbauchbinde pro Gast, unten eine Leiste mit Logo, Thema, Laufschrift, Uhr, Datum und Ort sowie oben ein LIVE-Badge und ein Label.
 
 Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte werden im Programm eingegeben; nach **Auf Sendung** ändert sich die Grafik in vMix in etwa 1 Sekunde. Kein Reload in vMix, kein Flackern.
 
@@ -30,10 +30,10 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 
 ## Gäste {#konuklar}
 
-- **Gäste:** 1 bis 9. Beim Ändern der Zahl ordnen sich die Fenster automatisch an.
+- **Gäste:** 1 bis 6. Beim Ändern der Zahl ordnen sich die Fenster automatisch an.
 - **Vorlage:** wiederkehrende Sendungen (Gäste, Thema, Laufschrift, Farben, Logo, Anordnung) unter einem Namen speichern und mit einem Klick wieder laden. Details: [Vorlagen](#hazir).
 - **Anordnung:** verschiedene Varianten für dieselbe Zahl (z. B. 5 Gäste: eine Reihe, 3 + 2 oder 2 + 3). Das kleine Bild rechts zeigt die Auswahl.
-- **Rahmen:** in einer Reihe (1–5 Gäste) füllen sie den Bildschirm; in zweireihigen Anordnungen immer 16:9 wie das Kamerabild, kein Beschneiden in vMix nötig. Anordnungen: 1–4 Gäste eine Reihe; 5: eine Reihe, 3 + 2 oder 2 + 3; 6: 3 + 3; 7: 4 + 3 oder 3 + 4; 8: 4 + 4; 9: 5 + 4 oder 4 + 5.
+- **Rahmen:** in einer Reihe (1–5 Gäste) füllen sie den Bildschirm; in zweireihigen Anordnungen immer 16:9 wie das Kamerabild, kein Beschneiden in vMix nötig. Anordnungen: 1–4 Gäste eine Reihe; 5: eine Reihe, 3 + 2 oder 2 + 3; 6: 3 + 3.
 - **Fensterpositionen…** fragt nach der Auflösung jeder Gastkamera und liefert die Werte für vMix: im Reiter **Layers** des Grafik-Eingangs die Ebene wählen und bei **Move** X, Y, Width, Height eintragen; im Reiter **Position** **Cropping** aktivieren und Crop X1, Y1, X2, Y2 eintragen. **Am einfachsten: Für vMix kopieren.** Die blaue Schaltfläche in der Zeile des Gastes drücken, dann in vMix im Reiter **Position** des Grafik-Eingangs oben die Ebene dieser Kamera wählen und **Paste** drücken; Zoom, Verschiebung und Beschnitt kommen in einem Schritt. Das funktioniert bei 16:9-Kameras (1920×1080, 3840×2160, 1280×720). Eine Kamera mit 4096×2160 in vMix auf 3840×2160 stellen oder die Zahlen einzeln eingeben. Jede Zahl ist eine Schaltfläche: ein Klick kopiert nur diese Zahl, die Sie in vMix ins passende Feld einfügen (Strg+V). Die Kamera passt genau ins Fenster; der Überstand wird an den Rändern gleichmäßig beschnitten.
 - Die Zeilen entsprechen den Fenstern von links nach rechts, oben nach unten.
 - **Name** und **Funktion** erscheinen genau wie eingegeben (Groß- oder Kleinschreibung). **Funktion** ist optional.
@@ -137,7 +137,7 @@ Zeigt eine Zuschauerfrage oder eigenen Text in der unteren Leiste: solange die K
 
 ## Gäste + Video {#video}
 
-Ein zweiter Grafikausgang, damit Gäste in kleinen Fenstern sprechen, während ein Video läuft (früher DSF). Die Anordnung richtet sich nach der Gästezahl: **1–3 Gäste** Video links, Gäste rechts in einer Spalte; **4 Gäste** Video in der Mitte, je 2 Gäste links und rechts; **5 Gäste** 3 links, 2 rechts; **6 Gäste** je 3 auf jeder Seite. Die Gästespalten schließen oben und unten bündig mit dem Video ab; Bauchbinden unter den Fenstern. Das Video ist 16:9, die Gastfenster nicht: die Kameras werden seitlich beschnitten. Bei 1–3 Gästen hat das Video volle Höhe. Bei 4, 5 und 6 Gästen unter **Fenster** das Format wählen: **4:3**, **quadratisch** oder **Video volle Höhe** (größtes Video, schmale Fenster). Standard: quadratisch bei 4 Gästen, 4:3 bei 5 und 6. Die Wahl gilt je Gästezahl und auch für die fertigen Ausgänge. Dieser Ausgang ist für 1–6 Gäste; bei mehr werden die ersten 6 gezeigt.
+Ein zweiter Grafikausgang, damit Gäste in kleinen Fenstern sprechen, während ein Video läuft (früher DSF). Die Anordnung richtet sich nach der Gästezahl: **1–3 Gäste** Video links, Gäste rechts in einer Spalte; **4 Gäste** Video in der Mitte, je 2 Gäste links und rechts; **5 Gäste** 3 links, 2 rechts; **6 Gäste** je 3 auf jeder Seite. Die Gästespalten schließen oben und unten bündig mit dem Video ab; Bauchbinden unter den Fenstern. Das Video ist 16:9, die Gastfenster nicht: die Kameras werden seitlich beschnitten. Bei 1–3 Gästen hat das Video volle Höhe. Bei 4, 5 und 6 Gästen unter **Fenster** das Format wählen: **4:3**, **quadratisch** oder **Video volle Höhe** (größtes Video, schmale Fenster). Standard: quadratisch bei 4 Gästen, 4:3 bei 5 und 6. Die Wahl gilt je Gästezahl und auch für die fertigen Ausgänge.
 
 **Freier Platz (5 Gäste):** unter **Freier Platz** wählen, was rechts im freien Platz erscheint: **Fragekarte** (die Frage erscheint dann hier statt in der unteren Leiste), **Wechselkurse**, **RSS-Schlagzeilen** (alle 8 Sekunden die nächste; RSS-Adresse unter Sendungsangaben), **Logo** oder **Leer**.
 
@@ -164,7 +164,7 @@ Der Bereich **YouTube-Kommentare** zeigt eingehende Kommentare (neueste oben): *
 
 | Befehl | Funktion |
 |---|---|
-| `isimlik/1/gizle`, `isimlik/1/goster`, `isimlik/1/degistir` | Bauchbinde Gast 1 (1–9): aus, ein, umschalten |
+| `isimlik/1/gizle`, `isimlik/1/goster`, `isimlik/1/degistir` | Bauchbinde Gast 1 (1–6): aus, ein, umschalten |
 | `isimlik/hepsi/gizle`, `isimlik/hepsi/goster` | Alle Bauchbinden |
 | `kart/sonraki` | Nächster freigegebener Kommentar auf der Fragekarte |
 | `kart/goster`, `kart/kaldir` | Text aus dem Reiter Fragekarte zeigen / Karte entfernen. `kart/goster?ad=Anna&metin=Hallo` sendet auch Text |

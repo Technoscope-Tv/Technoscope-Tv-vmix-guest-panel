@@ -6,7 +6,7 @@ Windows 10 / 11 · by Kamil Özgen · Technoscope
 
 ## What does it do? {#ne}
 
-A ready-made vMix graphic for live shows with 1 to 9 guests, plus a small program that controls it. The graphic has one camera frame per guest, a name and title strap for each guest, a bottom bar with logo, topic, ticker, clock, date and location, and a LIVE badge and a label at the top.
+A ready-made vMix graphic for live shows with 1 to 6 guests, plus a small program that controls it. The graphic has one camera frame per guest, a name and title strap for each guest, a bottom bar with logo, topic, ticker, clock, date and location, and a LIVE badge and a label at the top.
 
 The graphic is added to vMix as a **Web Browser** input. You type everything in the program; after **Send to air** the graphic in vMix changes in about 1 second. No Reload in vMix, no flicker.
 
@@ -30,10 +30,10 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 
 ## Guests {#konuklar}
 
-- **Guests:** 1 to 9. Changing the number arranges the windows automatically.
+- **Guests:** 1 to 6. Changing the number arranges the windows automatically.
 - **Preset:** save recurring shows (guests, topic, ticker, colours, logo, layout) under a name and load them again with one click. Details: [Presets](#hazir).
 - **Layout:** different arrangements for the same number (e.g. 5 guests: one row, 3 + 2 or 2 + 3). The small picture on the right shows the choice.
-- **Frames:** in one row (1–5 guests) they fill the screen; in two-row layouts they are always 16:9, matching the camera picture, so no cropping in vMix. Available layouts: 1–4 guests one row; 5: one row, 3 + 2 or 2 + 3; 6: 3 + 3; 7: 4 + 3 or 3 + 4; 8: 4 + 4; 9: 5 + 4 or 4 + 5.
+- **Frames:** in one row (1–5 guests) they fill the screen; in two-row layouts they are always 16:9, matching the camera picture, so no cropping in vMix. Available layouts: 1–4 guests one row; 5: one row, 3 + 2 or 2 + 3; 6: 3 + 3.
 - **Window positions…** asks for each guest's camera resolution and gives the values to enter in vMix: on the graphic input's **Layers** tab select the layer and enter X, Y, Width, Height under **Move**; on the **Position** tab enable **Cropping** and enter Crop X1, Y1, X2, Y2. **Easiest: Copy for vMix.** Press the blue button in the guest's row, then in vMix on the graphic input's **Position** tab pick that camera's layer in the list at the top and press **Paste**; zoom, pan and crop arrive in one go. This works for 16:9 cameras (1920×1080, 3840×2160, 1280×720). Set a non-16:9 camera such as 4096×2160 to 3840×2160 in vMix, or enter the numbers one by one. Each number is a button: clicking it copies just that number, which you paste into the matching box in vMix (Ctrl+V). The camera fits the window exactly; the overflow is cropped equally from the edges.
 - The rows match the windows left to right, top to bottom.
 - **Name** and **title** appear exactly as typed (upper or lower case). **Title** is optional.
@@ -137,7 +137,7 @@ Shows a viewer question or your own text in the bottom bar: while the card is on
 
 ## Guests + Video {#video}
 
-A second graphic output for guests talking in small windows while a video plays (formerly DSF). The layout follows the number of guests: **1–3 guests** video on the left, guests in one column on the right; **4 guests** video in the middle, 2 guests on each side; **5 guests** 3 on the left, 2 on the right; **6 guests** 3 on each side. The guest columns line up with the top and bottom edge of the video; name straps below the windows. The video is 16:9; guest windows are not, the cameras are cropped at the sides. With 1–3 guests the video is full height. With 4, 5 and 6 guests pick the format under **Windows**: **4:3**, **square** or **full-height video** (largest video, narrow windows). Default: square for 4 guests, 4:3 for 5 and 6. The choice is kept per guest count and shared with the preset outputs. This output is for 1–6 guests; with more, the first 6 are shown.
+A second graphic output for guests talking in small windows while a video plays (formerly DSF). The layout follows the number of guests: **1–3 guests** video on the left, guests in one column on the right; **4 guests** video in the middle, 2 guests on each side; **5 guests** 3 on the left, 2 on the right; **6 guests** 3 on each side. The guest columns line up with the top and bottom edge of the video; name straps below the windows. The video is 16:9; guest windows are not, the cameras are cropped at the sides. With 1–3 guests the video is full height. With 4, 5 and 6 guests pick the format under **Windows**: **4:3**, **square** or **full-height video** (largest video, narrow windows). Default: square for 4 guests, 4:3 for 5 and 6. The choice is kept per guest count and shared with the preset outputs.
 
 **Empty slot (5 guests):** choose what fills the free place in the right column under **Empty slot**: **Question card** (the question then shows in this box instead of the bottom bar), **Exchange rates**, **RSS headlines** (next headline every 8 seconds; RSS address on the Broadcast details tab), **Logo** or **Empty**.
 
@@ -164,7 +164,7 @@ The **YouTube comments** section lists incoming comments (newest first): **+ Que
 
 | Command | What it does |
 |---|---|
-| `isimlik/1/gizle`, `isimlik/1/goster`, `isimlik/1/degistir` | Guest 1 strap (1–9): hide, show, toggle |
+| `isimlik/1/gizle`, `isimlik/1/goster`, `isimlik/1/degistir` | Guest 1 strap (1–6): hide, show, toggle |
 | `isimlik/hepsi/gizle`, `isimlik/hepsi/goster` | All straps |
 | `kart/sonraki` | Next approved comment on the question card |
 | `kart/goster`, `kart/kaldir` | Show the Question card tab text / remove the card. `kart/goster?ad=Anna&metin=Hello` sends text too |

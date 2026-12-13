@@ -1,6 +1,6 @@
 // Technoscope vMix Panel
 // by Kamil Özgen · Technoscope — MIT License
-// 1–9 konuklu vMix yayın grafiği (Web Browser girişi) için kontrol programı (Windows, .NET Framework 4.x)
+// 1–6 konuklu vMix yayın grafiği (Web Browser girişi) için kontrol programı (Windows, .NET Framework 4.x)
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -21,8 +21,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Technoscope vMix Panel")]
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
-[assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.6.0.0")]
+[assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
+[assembly: AssemblyVersion("3.7.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -213,7 +213,7 @@ namespace Technoscope
 
     class Ayar
     {
-        public const int EnFazla = 9;
+        public const int EnFazla = 6;
         public static readonly string[] RenkAnahtar = { "vurgu", "cerceve", "bant", "kj", "kjSerit", "isim", "unvan", "kayan", "canli", "pencere" };
         public static readonly string[] RenkVarsayilan = { "#00F0FF", "#00A8FF", "#0B1A34", "#0C1C36", "#00F0FF", "#FFFFFF", "#00F0FF", "#9EC5E8", "#FF2A4B", "#00A8FF" };
 
@@ -497,9 +497,6 @@ namespace Technoscope
             {
                 case 5: return new List<int[]> { new[] { 5 }, new[] { 3, 2 }, new[] { 2, 3 } };
                 case 6: return new List<int[]> { new[] { 3, 3 } };
-                case 7: return new List<int[]> { new[] { 4, 3 }, new[] { 3, 4 } };
-                case 8: return new List<int[]> { new[] { 4, 4 } };
-                case 9: return new List<int[]> { new[] { 5, 4 }, new[] { 4, 5 } };
                 default: return new List<int[]> { new[] { n } };
             }
         }
@@ -2003,7 +2000,7 @@ namespace Technoscope
         {
             return new[]
             {
-                new[] { "isimlik/1/gizle", Dil.T("1. konuğun isimliğini gizle (1–9; goster, gizle, degistir)", "Hide guest 1 strap (1–9; goster, gizle, degistir)", "Bauchbinde Gast 1 ausblenden (1–9; goster, gizle, degistir)") },
+                new[] { "isimlik/1/gizle", Dil.T("1. konuğun isimliğini gizle (1–6; goster, gizle, degistir)", "Hide guest 1 strap (1–6; goster, gizle, degistir)", "Bauchbinde Gast 1 ausblenden (1–6; goster, gizle, degistir)") },
                 new[] { "isimlik/1/goster", Dil.T("1. konuğun isimliğini göster", "Show guest 1 strap", "Bauchbinde Gast 1 zeigen") },
                 new[] { "isimlik/hepsi/gizle", Dil.T("Bütün isimlikleri gizle", "Hide all straps", "Alle Bauchbinden ausblenden") },
                 new[] { "isimlik/hepsi/goster", Dil.T("Bütün isimlikleri göster", "Show all straps", "Alle Bauchbinden zeigen") },
@@ -2526,13 +2523,13 @@ namespace Technoscope
                                     if (A1.IntersectsWith(A2)) { yer = false; yerHata = n + ":" + Yerlesim.Metin(s) + " üst üste"; }
                                 }
                         }
-                kontrol(yer && Yerlesim.Secenekler(9).Count >= 2, "Yerleşimler 1–9 konuk" + (yer ? "" : " (" + yerHata + ")"));
+                kontrol(yer && Yerlesim.Secenekler(5).Count >= 2 && Yerlesim.Secenekler(9).Count == 1 && Ayar.EnFazla == 6, "Yerleşimler 1–6 konuk" + (yer ? "" : " (" + yerHata + ")"));
                 kontrol(Yerlesim.Metin(Yerlesim.Gecerli("4,4", 5)) == "5" && Yerlesim.Metin(Yerlesim.Gecerli("2,3", 5)) == "2,3", "Uymayan yerleşim düzeltilir");
                 // ---- İsimlik yeri ----
                 kontrol(!Yerlesim.Icerde(0, 9) && Yerlesim.Icerde(1, 1) && !Yerlesim.Icerde(2, 4) && Yerlesim.Icerde(2, 5), "İsimlik yeri: otomatik 5+ konukta içeride");
                 var alt3 = Yerlesim.Hesapla(new[] { 3 }, 0, false)[0]; var ic3 = Yerlesim.Hesapla(new[] { 3 }, 0, true)[0];
                 kontrol(Math.Abs(ic3.Y + ic3.H + ic3.Kh - (alt3.Y + alt3.H + alt3.Kg + alt3.Kh)) < 0.02 && ic3.H > alt3.H && ic3.Kg == 0 && Math.Abs(alt3.W - 589.33) < 0.02 && Math.Abs(alt3.H - 727) < 0.02, "1–3 konuk alanı doldurur; içeride kamera isimliğin üstünde biter");
-                bool hep169 = true, sec = Yerlesim.Secenekler(3).Count == 1 && Yerlesim.Secenekler(4).Count == 1 && Yerlesim.Secenekler(6).Count == 1 && Yerlesim.Secenekler(9).All(x => x.Length == 2);
+                bool hep169 = true, sec = Yerlesim.Secenekler(3).Count == 1 && Yerlesim.Secenekler(4).Count == 1 && Yerlesim.Secenekler(6).Count == 1 && Yerlesim.Secenekler(6).All(x => x.Length == 2);
                 for (int n = 1; n <= Ayar.EnFazla; n++) foreach (var sx in Yerlesim.Secenekler(n).Where(x => x.Length > 1)) foreach (var w in Yerlesim.Hesapla(sx, 0, false)) if (Math.Abs(w.W / w.H - 16.0 / 9) > 0.01) hep169 = false;
                 kontrol(hep169 && sec && Yerlesim.Metin(Yerlesim.Gecerli("2,1", 3)) == "3" && Yerlesim.Metin(Yerlesim.Gecerli("2,2", 4)) == "4" && Math.Abs(Yerlesim.Hesapla(new[] { 5 }, 1, false)[0].H - 727) < 0.02 && Yerlesim.Metin(Yerlesim.Gecerli("2,2,2", 6)) == "3,3", "Bütün pencereler 16:9, yayvan düzenler yok");
                 var ic169 = Yerlesim.Hesapla(new[] { 3, 2 }, 1, true);
@@ -3114,7 +3111,7 @@ namespace Technoscope
             };
             SosyalEkle(header, 870);
             header.Controls.Add(new Label { Text = "vMix Panel", Location = new Point(126, 22), AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 20f), BackColor = Koyu });
-            header.Controls.Add(new Label { Text = Dil.T("1–9 konuklu vMix yayın grafiği · isimler, gündem, kayan yazı, saat, logo", "vMix broadcast graphics for 1–9 guests · names, topic, ticker, clock, logo", "vMix-Sendegrafik für 1–9 Gäste · Namen, Thema, Laufschrift, Uhr, Logo"), Location = new Point(129, 64), AutoSize = true, ForeColor = AcikMavi, Font = new Font("Segoe UI", 10.5f), BackColor = Koyu });
+            header.Controls.Add(new Label { Text = Dil.T("1–6 konuklu vMix yayın grafiği · isimler, gündem, kayan yazı, saat, logo", "vMix broadcast graphics for 1–6 guests · names, topic, ticker, clock, logo", "vMix-Sendegrafik für 1–6 Gäste · Namen, Thema, Laufschrift, Uhr, Logo"), Location = new Point(129, 64), AutoSize = true, ForeColor = AcikMavi, Font = new Font("Segoe UI", 10.5f), BackColor = Koyu });
             var lblBy = new Label { Text = "by Kamil Özgen  ·  Technoscope  ·  v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2), Location = new Point(129, 86), AutoSize = true, ForeColor = Color.FromArgb(120, 140, 170), Font = new Font("Segoe UI", 9f), BackColor = Koyu };
             header.Controls.Add(lblBy);
             Guncelleme.Bagla(this, lblBy, null, Baslik, "");

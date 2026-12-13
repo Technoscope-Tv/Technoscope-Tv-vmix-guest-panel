@@ -1,6 +1,6 @@
 # Technoscope vMix Panel
 
-**1–9 konuklu vMix yayın grafiği ve kontrol programı** · *vMix broadcast graphics for 1–9 guests with a control panel* · *vMix-Sendegrafik für 1–9 Gäste mit Steuerprogramm*
+**1–6 konuklu vMix yayın grafiği ve kontrol programı** · *vMix broadcast graphics for 1–6 guests with a control panel* · *vMix-Sendegrafik für 1–6 Gäste mit Steuerprogramm*
 
 by **Kamil Özgen · Technoscope**
 
@@ -17,7 +17,7 @@ by **Kamil Özgen · Technoscope**
 1 ile 9 arası konuklu canlı yayınlar için hazır bir vMix grafiği ve onu yöneten küçük bir Windows programı. Grafik vMix'e **Web Browser** girişi olarak eklenir; bütün yazılar programdan girilir ve **Yayına gönder** deyince grafik yaklaşık 1 saniyede değişir. vMix'te Reload gerekmez.
 
 ### Özellikler
-- **1–9 konuk:** konuk sayısını seçin, şeffaf kamera çerçeveleri kendiliğinden yerleşir; farklı yerleşimler (örn. 3 + 2); tek sırada (1–5 konuk) çerçeveler ekranı doldurur, 2 sırada 16:9.
+- **1–6 konuk:** konuk sayısını seçin, şeffaf kamera çerçeveleri kendiliğinden yerleşir; farklı yerleşimler (örn. 3 + 2); tek sırada (1–5 konuk) çerçeveler ekranı doldurur, 2 sırada 16:9.
 - Her konuk için isim / unvan bandı; kontrol panelinden tek tek açılıp kapatılır.
 - **Pencere konumları:** kameraları vMix'te yerleştirmek için her pencerenin piksel konumu.
 - **Renkler ve yazı tipleri:** 9 ayrı renk (renk kodu ya da seçici), isim ve unvan için ayrı yazı tipi, isim boyutu.
@@ -51,7 +51,7 @@ Kurulum gerekmez. Windows 10 ve 11'de çalışır. Program imzasız olduğu içi
 A ready-made vMix graphic for live shows with 1 to 9 guests and a small Windows program that controls it. The graphic is added to vMix as a **Web Browser** input; everything is typed in the program, and after **Send to air** the graphic changes in about 1 second. No Reload in vMix.
 
 ### Features
-- **1–9 guests:** pick the number, the transparent camera frames arrange themselves; several layouts (e.g. 3 + 2); frames fill the screen in one row (1–5 guests), 16:9 in two rows
+- **1–6 guests:** pick the number, the transparent camera frames arrange themselves; several layouts (e.g. 3 + 2); frames fill the screen in one row (1–5 guests), 16:9 in two rows
 - Name / title strap per guest, each can be shown or hidden
 - **Window positions** in pixels for placing the cameras in vMix
 - **Colours and fonts:** 9 separate colours (colour code or picker), separate fonts for name and title, name size
@@ -79,7 +79,7 @@ Download the zip from [**Releases**](https://github.com/Technoscope-Tv/Technosco
 Eine fertige vMix-Grafik für Live-Sendungen mit 1 bis 9 Gästen und ein kleines Windows-Programm zur Steuerung. Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt; alle Texte werden im Programm eingegeben, nach **Auf Sendung** ändert sich die Grafik in etwa 1 Sekunde. Kein Reload in vMix.
 
 ### Funktionen
-- **1–9 Gäste:** Anzahl wählen, die transparenten Kamerarahmen ordnen sich selbst an; mehrere Anordnungen (z. B. 3 + 2); Rahmen füllen in einer Reihe (1–5 Gäste) den Bildschirm, in zwei Reihen 16:9
+- **1–6 Gäste:** Anzahl wählen, die transparenten Kamerarahmen ordnen sich selbst an; mehrere Anordnungen (z. B. 3 + 2); Rahmen füllen in einer Reihe (1–5 Gäste) den Bildschirm, in zwei Reihen 16:9
 - Namens- / Funktionsbauchbinde pro Gast, einzeln ein- und ausblendbar
 - **Gäste + Video:** Video mit Gästen in kleinen 16:9-Fenstern; drei Anordnungen, eigener zweiter Ausgang für vMix und Umschalten in vMix per Knopf.
 - **Fensterpositionen** in Pixeln zum Platzieren der Kameras in vMix
