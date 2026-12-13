@@ -1,4 +1,4 @@
-// Technoscope vMix Guest Panel
+// Technoscope vMix Panel
 // by Kamil Özgen · Technoscope — MIT License
 // 1–9 konuklu vMix yayın grafiği (Web Browser girişi) için kontrol programı (Windows, .NET Framework 4.x)
 using System;
@@ -17,12 +17,12 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Technoscope vMix Guest Panel")]
-[assembly: AssemblyProduct("Technoscope vMix Guest Panel")]
+[assembly: AssemblyTitle("Technoscope vMix Panel")]
+[assembly: AssemblyProduct("Technoscope vMix Panel")]
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.1.0.0")]
+[assembly: AssemblyVersion("3.2.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -523,7 +523,8 @@ namespace Technoscope
     // Ayar dosyası: düz metin, satır başına bir değer (diğer Technoscope araçlarıyla aynı biçim)
     static class Depo
     {
-        public const string AktarimBasligi = "TECHNOSCOPE-VMIX-GUEST-PANEL";
+        public const string AktarimBasligi = "TECHNOSCOPE-VMIX-PANEL";
+        const string EskiAktarimBasligi = "TECHNOSCOPE-VMIX-GUEST-PANEL";   // v3.1 ve öncesinin yedek dosyaları da açılır
         static readonly string[] ResimAnahtarlari = { "ozelLogo", "arkaResim", "ekLogo" };   // dışa aktarırken dosyanın içine gömülen resimler
         static string Tek(string s) { return (s ?? "").Replace("\r", " ").Replace("\n", " "); }
         static string Ad(string s) { return Tek(s).Replace("|", "/").Trim(); }
@@ -764,7 +765,7 @@ namespace Technoscope
         // Dosyadaki logoları logoKlasoru'ne çıkarır ve ayarlardaki yolları yeni yerlerine çevirir. Dosya bu programın değilse null.
         public static Ayar IceAktar(string[] satirlar, string logoKlasoru)
         {
-            if (satirlar.Length == 0 || !satirlar[0].TrimStart('﻿').StartsWith(AktarimBasligi + "|")) return null;
+            if (satirlar.Length == 0 || !(satirlar[0].TrimStart('﻿').StartsWith(AktarimBasligi + "|") || satirlar[0].TrimStart('﻿').StartsWith(EskiAktarimBasligi + "|"))) return null;
             var yeni = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var digerleri = new List<string>();
             foreach (var s in satirlar.Skip(1))
@@ -802,9 +803,10 @@ namespace Technoscope
     // ================= vMix şablonu ve ayarlar.js =================
     static class Cikti
     {
-        public const string SablonAdi = "Technoscope_vMix_Guest_Panel.html";
+        public const string SablonAdi = "Technoscope_vMix_Panel.html";
         // v1.5'e kadarki ad; klasörde varsa o da güncellenir, vMix'teki eski adres bozulmasın
         public const string EskiSablonAdi = "Technoscope_3Konuk_Overlay.html";
+        public const string EskiSablonAdi2 = "Technoscope_vMix_Guest_Panel.html";   // v1.6–v3.1 adı; v3.2'de silinir
         public const string AyarAdi = "ayarlar.js";
         static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
 
@@ -883,7 +885,7 @@ namespace Technoscope
         public static string AyarlarJs(Ayar a, string ozelLogoAdresi, string arkaResimAdresi, string ekLogoAdresi)
         {
             var sb = new StringBuilder();
-            sb.Append("// Technoscope vMix Guest Panel tarafından yazıldı · ").Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")).Append("\n");
+            sb.Append("// Technoscope vMix Panel tarafından yazıldı · ").Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")).Append("\n");
             sb.Append("// Bu dosyayı elle düzenlemeyin; programdan değiştirin.\n");
             sb.Append("window.VMIX_CONFIG = {\n");
             sb.Append("  \"cozunurluk\": ").Append(Js(a.Cozunurluk == 1 ? "1080p" : "2160p")).Append(",\n");
@@ -1010,6 +1012,8 @@ namespace Technoscope
             Directory.CreateDirectory(klasor);
             GuvenliYaz(Path.Combine(klasor, SablonAdi), s);
             if (File.Exists(Path.Combine(klasor, EskiSablonAdi))) GuvenliYaz(Path.Combine(klasor, EskiSablonAdi), s);
+            // v3.2: program adı "vMix Panel"; eski adlı şablon kalmaz (vMix'teki girişler yeni adla eklenmeli)
+            try { File.Delete(Path.Combine(klasor, EskiSablonAdi2)); } catch { }
         }
 
         // Kendi logomu şablon klasörüne kopyalar ve sayfanın kullanacağı adresi döndürür
@@ -1915,7 +1919,7 @@ namespace Technoscope
 
         public static string Manifest()
         {
-            return "{\"name\":\"vMix Guest Panel\",\"short_name\":\"Guest Panel\",\"start_url\":\"/\",\"scope\":\"/\",\"display\":\"standalone\"," +
+            return "{\"name\":\"vMix Panel\",\"short_name\":\"vMix Panel\",\"start_url\":\"/\",\"scope\":\"/\",\"display\":\"standalone\"," +
                 "\"background_color\":\"#0b1424\",\"theme_color\":\"#0b1424\",\"icons\":[" +
                 "{\"src\":\"/ikon-192.png\",\"sizes\":\"192x192\",\"type\":\"image/png\"}," +
                 "{\"src\":\"/ikon-512.png\",\"sizes\":\"512x512\",\"type\":\"image/png\"}," +
@@ -2207,7 +2211,7 @@ namespace Technoscope
 
     static class Guncelleme
     {
-        const string Repo = "Technoscope-Tv/Technoscope-Tv-vmix-guest-panel";
+        const string Repo = "Technoscope-Tv/Technoscope-Tv-vmix-panel";
         static readonly object kilit = new object();
         static bool soruldu, indiriliyor;
         static string yeniSurum, zipAdres, sayfaAdres;
@@ -2934,12 +2938,12 @@ namespace Technoscope
         protected override void OnLoad(EventArgs e) { Tema.Uygula(this); SekmeBoya(); base.OnLoad(e); if (Demo) DemoDoldur(); }
         internal static readonly string AyarDosyasi = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Technoscope", "VmixKonukPaneli.txt");
-        public static string Baslik { get { return "Technoscope vMix Guest Panel"; } }
+        public static string Baslik { get { return "Technoscope vMix Panel"; } }
 
         const string YouTubeAdres = "https://www.youtube.com/@Technoscope_Tv";
         const string InstagramAdres = "https://www.instagram.com/technoscope_tv/";
         const string FacebookAdres = "https://www.facebook.com/profile.php?id=61595733611951";
-        const string GitHubAdres = "https://github.com/Technoscope-Tv/Technoscope-Tv-vmix-guest-panel";
+        const string GitHubAdres = "https://github.com/Technoscope-Tv/Technoscope-Tv-vmix-panel";
         const string MailAdres = "info@technoscopetv.com";
 
         Ayar A = new Ayar();
@@ -3055,7 +3059,7 @@ namespace Technoscope
                 else if (e.KeyCode == Keys.F5 || (e.Control && e.KeyCode == Keys.Enter)) { e.Handled = true; e.SuppressKeyPress = true; Gonder(); }
             };
             SosyalEkle(header, 870);
-            header.Controls.Add(new Label { Text = "vMix Guest Panel", Location = new Point(126, 22), AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 20f), BackColor = Koyu });
+            header.Controls.Add(new Label { Text = "vMix Panel", Location = new Point(126, 22), AutoSize = true, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 20f), BackColor = Koyu });
             header.Controls.Add(new Label { Text = Dil.T("1–9 konuklu vMix yayın grafiği · isimler, gündem, kayan yazı, saat, logo", "vMix broadcast graphics for 1–9 guests · names, topic, ticker, clock, logo", "vMix-Sendegrafik für 1–9 Gäste · Namen, Thema, Laufschrift, Uhr, Logo"), Location = new Point(129, 64), AutoSize = true, ForeColor = AcikMavi, Font = new Font("Segoe UI", 10.5f), BackColor = Koyu });
             var lblBy = new Label { Text = "by Kamil Özgen  ·  Technoscope  ·  v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2), Location = new Point(129, 86), AutoSize = true, ForeColor = Color.FromArgb(120, 140, 170), Font = new Font("Segoe UI", 9f), BackColor = Koyu };
             header.Controls.Add(lblBy);
@@ -4088,7 +4092,7 @@ namespace Technoscope
 
         string KontrolSayfasi()
         {
-            var sb = new StringBuilder("<!doctype html><meta charset=utf-8><title>vMix Guest Panel</title><style>body{font:15px Segoe UI,sans-serif;background:#0b1424;color:#e6eef8;margin:24px}a{color:#4fc3ff}td{padding:4px 14px 4px 0}</style><h2>vMix Guest Panel · Stream Deck / Companion</h2><table>");
+            var sb = new StringBuilder("<!doctype html><meta charset=utf-8><title>vMix Panel</title><style>body{font:15px Segoe UI,sans-serif;background:#0b1424;color:#e6eef8;margin:24px}a{color:#4fc3ff}td{padding:4px 14px 4px 0}</style><h2>vMix Panel · Stream Deck / Companion</h2><table>");
             foreach (var k in KontrolSunucu.Komutlar())
                 sb.Append("<tr><td><a href=\"/").Append(k[0]).Append("\">").Append(KontrolAdresi()).Append(k[0]).Append("</a></td><td>").Append(System.Security.SecurityElement.Escape(k[1])).Append("</td></tr>");
             for (int i = 0; i < A.Hazirlar.Count; i++)
@@ -4364,8 +4368,8 @@ namespace Technoscope
             if (Demo)
             {
                 var ornek = new List<VmixApi.Giris> {
-                    new VmixApi.Giris { Anahtar = "n", No = 3, Ad = "Technoscope_vMix_Guest_Panel.html?vmix" },
-                    new VmixApi.Giris { Anahtar = "v", No = 4, Ad = "Technoscope_vMix_Guest_Panel.html?vmix&video" } };
+                    new VmixApi.Giris { Anahtar = "n", No = 3, Ad = "Technoscope_vMix_Panel.html?vmix" },
+                    new VmixApi.Giris { Anahtar = "v", No = 4, Ad = "Technoscope_vMix_Panel.html?vmix&video" } };
                 A.NormalGirisAnahtar = "n"; A.VideoGirisAnahtar = "v";
                 listeleriKoy(ornek);
             }
@@ -4926,8 +4930,8 @@ namespace Technoscope
             using (var d = new SaveFileDialog
             {
                 Title = Dil.T("Ayarları dışa aktar", "Export settings", "Einstellungen exportieren"),
-                Filter = "vMix Guest Panel (*.vgp)|*.vgp|" + Dil.T("Tüm dosyalar", "All files", "Alle Dateien") + " (*.*)|*.*",
-                FileName = "vMix Guest Panel " + DateTime.Now.ToString("yyyy-MM-dd") + ".vgp"
+                Filter = "vMix Panel (*.vmp)|*.vmp|" + Dil.T("Tüm dosyalar", "All files", "Alle Dateien") + " (*.*)|*.*",
+                FileName = "vMix Panel " + DateTime.Now.ToString("yyyy-MM-dd") + ".vmp"
             })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
@@ -4945,14 +4949,14 @@ namespace Technoscope
             using (var d = new OpenFileDialog
             {
                 Title = Dil.T("Ayarları içe aktar", "Import settings", "Einstellungen importieren"),
-                Filter = "vMix Guest Panel (*.vgp)|*.vgp|" + Dil.T("Tüm dosyalar", "All files", "Alle Dateien") + " (*.*)|*.*"
+                Filter = "vMix Panel (*.vmp; *.vgp)|*.vmp;*.vgp|" + Dil.T("Tüm dosyalar", "All files", "Alle Dateien") + " (*.*)|*.*"
             })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
                 Ayar b;
                 try { b = Depo.IceAktar(File.ReadAllLines(d.FileName, Encoding.UTF8), Path.Combine(Path.GetDirectoryName(AyarDosyasi), "Logolar")); }
                 catch (Exception ex) { lblAltDurum.Text = ex.Message; return; }
-                if (b == null) { MessageBox.Show(this, Dil.T("Bu dosya vMix Guest Panel'den dışa aktarılmış bir ayar dosyası değil.", "This file is not a settings file exported from vMix Guest Panel.", "Diese Datei ist keine aus vMix Guest Panel exportierte Einstellungsdatei."), Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+                if (b == null) { MessageBox.Show(this, Dil.T("Bu dosya vMix Panel'den dışa aktarılmış bir ayar dosyası değil.", "This file is not a settings file exported from vMix Panel.", "Diese Datei ist keine aus vMix Panel exportierte Einstellungsdatei."), Baslik, MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
                 if (MessageBox.Show(this, Dil.T("Şu anki ayarlar, konuk listesi ve hazır ayarlar dosyadakilerle değiştirilecek. Dil, tema ve onaylı YouTube yorumları kalır. Devam edilsin mi?", "Current settings, guest list and presets will be replaced by the file. Language, theme and approved YouTube comments stay. Continue?", "Aktuelle Einstellungen, Gästeliste und Vorlagen werden durch die Datei ersetzt. Sprache, Thema und freigegebene YouTube-Kommentare bleiben. Fortfahren?"),
                         Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
                 Topla();
@@ -5691,7 +5695,7 @@ namespace Technoscope
         void MailAc()
         {
             string surum = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
-            string konu = Dil.T("Technoscope vMix Guest Panel – Soru / Öneri", "Technoscope vMix Guest Panel – Question / Feedback", "Technoscope vMix Guest Panel – Frage / Feedback");
+            string konu = Dil.T("Technoscope vMix Panel – Soru / Öneri", "Technoscope vMix Panel – Question / Feedback", "Technoscope vMix Panel – Frage / Feedback");
             string govde = Dil.T("Merhaba,\n\n\n\n", "Hello,\n\n\n\n", "Hallo,\n\n\n\n") +
                            "---\n" + Dil.T("Program sürümü: ", "Program version: ", "Programmversion: ") + surum +
                            "\nWindows: " + Environment.OSVersion.Version;

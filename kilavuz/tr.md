@@ -1,4 +1,4 @@
-# Technoscope vMix Guest Panel · Kullanım kılavuzu {#baslangic}
+# Technoscope vMix Panel · Kullanım kılavuzu {#baslangic}
 
 Windows 10 / 11 · by Kamil Özgen · Technoscope
 
@@ -215,7 +215,7 @@ Her hafta tekrarlanan yayınlar için bütün yayın ayarlarını bir adla sakla
 
 **vMix** sekmesinde, **Ayarları sıfırla…** yanında. Yedek almak ya da ayarları başka bir bilgisayara taşımak için.
 
-- **Dışa aktar…** bütün ayarları, konuk listesini, hazır ayarları ve kendi logolarınızı tek bir `.vgp` dosyasına yazar. Logolar dosyanın içine gömülür; başka bilgisayarda ayrıca kopyalamanız gerekmez.
+- **Dışa aktar…** bütün ayarları, konuk listesini, hazır ayarları ve kendi logolarınızı tek bir `.vmp` dosyasına yazar (eski `.vgp` dosyaları da açılır). Logolar dosyanın içine gömülür; başka bilgisayarda ayrıca kopyalamanız gerekmez.
 - YouTube API anahtarı kişiseldir ve varsayılan olarak dosyaya yazılmaz. İsterseniz açılan pencerede **YouTube API anahtarını da ekle** kutusunu işaretleyin. Dosyayı başkasına verecekseniz eklemeyin.
 - **İçe aktar…** onay sorup şu anki ayarların, konuk listesinin ve hazır ayarların yerine dosyadakileri koyar. Dil, tema ve onaylı YouTube yorumları değişmez. Dosyada API anahtarı yoksa ya da şablon klasörü bu bilgisayarda yoksa mevcutları kalır.
 - Gömülü logolar `%APPDATA%\Technoscope\Logolar` klasörüne çıkarılır.

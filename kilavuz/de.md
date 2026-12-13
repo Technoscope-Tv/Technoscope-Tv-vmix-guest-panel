@@ -1,4 +1,4 @@
-# Technoscope vMix Guest Panel · Handbuch {#baslangic}
+# Technoscope vMix Panel · Handbuch {#baslangic}
 
 Windows 10 / 11 · by Kamil Özgen · Technoscope
 
@@ -211,7 +211,7 @@ Für wöchentlich wiederkehrende Sendungen alle Sendungseinstellungen unter eine
 
 Im Reiter **vMix**, neben **Einstellungen zurücksetzen…**. Zur Sicherung oder um die Einstellungen auf einen anderen Rechner zu bringen.
 
-- **Exportieren…** schreibt alle Einstellungen, die Gästeliste, Vorlagen und eigene Logos in eine `.vgp`-Datei. Die Logos sind in die Datei eingebettet; kein separates Kopieren nötig.
+- **Exportieren…** schreibt alle Einstellungen, die Gästeliste, Vorlagen und eigene Logos in eine `.vmp`-Datei (ältere `.vgp`-Dateien lassen sich weiter öffnen). Die Logos sind in die Datei eingebettet; kein separates Kopieren nötig.
 - Der YouTube-API-Schlüssel ist persönlich und wird standardmäßig nicht geschrieben. Bei Bedarf im Dialog **YouTube-API-Schlüssel einschließen** ankreuzen. Nicht einschließen, wenn Sie die Datei weitergeben.
 - **Importieren…** fragt nach und ersetzt dann die aktuellen Einstellungen, Gästeliste und Vorlagen durch die aus der Datei. Sprache, Thema und freigegebene YouTube-Kommentare bleiben. Fehlt der API-Schlüssel in der Datei oder gibt es ihren Vorlagenordner auf diesem Rechner nicht, bleiben die aktuellen.
 - Eingebettete Logos werden nach `%APPDATA%\Technoscope\Logolar` entpackt.

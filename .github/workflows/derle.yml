@@ -15,7 +15,7 @@ jobs:
       - name: Exe'yi derle
         shell: pwsh
         run: |
-          $ad = "Technoscope_vMix_Guest_Panel"
+          $ad = "Technoscope_vMix_Panel"
           $kaynak = "VmixKonukPaneli.cs"
           $m = Select-String -Path $kaynak -Pattern 'AssemblyVersion\("(\d+)\.(\d+)\.' | Select-Object -First 1
           if (-not $m) { throw "AssemblyVersion bulunamadı" }
@@ -27,7 +27,7 @@ jobs:
           $exe = "${ad}_$v.exe"
           & $csc /nologo /target:winexe /platform:anycpu /optimize+ /langversion:7.3 /codepage:65001 `
             /lib:$fw /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll `
-            /win32icon:app.ico /resource:logo_small.png,logo.png /resource:sablon\Technoscope_vMix_Guest_Panel.html,overlay.html /resource:sablon\kontrol-paneli.html,kontrol-paneli.html /resource:ikon\panel-32.png,panel-32.png /resource:ikon\panel-180.png,panel-180.png /resource:ikon\panel-192.png,panel-192.png /resource:ikon\panel-512.png,panel-512.png `
+            /win32icon:app.ico /resource:logo_small.png,logo.png /resource:sablon\Technoscope_vMix_Panel.html,overlay.html /resource:sablon\kontrol-paneli.html,kontrol-paneli.html /resource:ikon\panel-32.png,panel-32.png /resource:ikon\panel-180.png,panel-180.png /resource:ikon\panel-192.png,panel-192.png /resource:ikon\panel-512.png,panel-512.png `
             /resource:kilavuz\tr.md,kilavuz-tr.md /resource:kilavuz\en.md,kilavuz-en.md /resource:kilavuz\de.md,kilavuz-de.md /out:$exe $kaynak
           if ($LASTEXITCODE -ne 0) { throw "Derleme başarısız" }
           "EXE=$exe" >> $env:GITHUB_ENV
@@ -124,5 +124,5 @@ jobs:
           gh release view $env:SURUM *> $null
           if ($LASTEXITCODE -eq 0) { "$env:SURUM zaten yayında, atlandı."; exit 0 }
           $notlar = "surum-notlari/$env:SURUM.md"
-          if (-not (Test-Path $notlar)) { "Technoscope vMix Guest Panel $env:SURUM" | Out-File -Encoding utf8 $notlar }
-          gh release create $env:SURUM $env:ZIP --target $env:GITHUB_SHA --title "Technoscope vMix Guest Panel $($env:SURUM.TrimStart('v'))" --notes-file $notlar
+          if (-not (Test-Path $notlar)) { "Technoscope vMix Panel $env:SURUM" | Out-File -Encoding utf8 $notlar }
+          gh release create $env:SURUM $env:ZIP --target $env:GITHUB_SHA --title "Technoscope vMix Panel $($env:SURUM.TrimStart('v'))" --notes-file $notlar

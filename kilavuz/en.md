@@ -1,4 +1,4 @@
-# Technoscope vMix Guest Panel · User manual {#baslangic}
+# Technoscope vMix Panel · User manual {#baslangic}
 
 Windows 10 / 11 · by Kamil Özgen · Technoscope
 
@@ -211,7 +211,7 @@ For shows that repeat every week, save all broadcast settings under a name and l
 
 On the **vMix** tab, next to **Reset settings…**. For a backup or to move your settings to another computer.
 
-- **Export…** writes all settings, the guest list, presets and your own logos into one `.vgp` file. Logos are embedded in the file; no need to copy them separately.
+- **Export…** writes all settings, the guest list, presets and your own logos into one `.vmp` file (older `.vgp` files still open). Logos are embedded in the file; no need to copy them separately.
 - The YouTube API key is personal and is not written by default. Tick **Include the YouTube API key** in the dialog if you want it. Leave it out if you give the file to someone else.
 - **Import…** asks for confirmation, then replaces the current settings, guest list and presets with those in the file. Language, theme and approved YouTube comments stay. If the file has no API key, or its template folder doesn't exist on this computer, the current ones are kept.
 - Embedded logos are extracted to `%APPDATA%\Technoscope\Logolar`.
