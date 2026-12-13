@@ -934,6 +934,7 @@ namespace Technoscope
             sb.Append("window.VMIX_CONFIG = {\n");
             sb.Append("  \"cozunurluk\": ").Append(Js(a.Cozunurluk == 1 ? "1080p" : "2160p")).Append(",\n");
             sb.Append("  \"konuklar\": [\n");
+            a.Sayi = Math.Max(1, Math.Min(Ayar.EnFazla, a.Sayi));   // v3.7: en fazla 6 konuk
             for (int i = 0; i < a.Sayi; i++)
                 sb.Append("    { \"isim\": ").Append(Js(a.K[i].Ad)).Append(", \"unvan\": ").Append(Js(a.K[i].Unvan))
                   .Append(", \"goster\": ").Append(B(a.K[i].Goster)).Append(" }").Append(i < a.Sayi - 1 ? "," : "").Append("\n");
@@ -2553,7 +2554,7 @@ namespace Technoscope
                             for (int j = i + 1; j < kutular.Count; j++) if (r1.IntersectsWith(kutular[j])) { dsfOk = false; dsfHata = dz + "/" + dn + " üst üste"; }
                         }
                     }
-                var dsfA = new Ayar { Sayi = 7, DsfDuzen = 1 };
+                var dsfA = new Ayar { Sayi = 6, DsfDuzen = 1 };
                 string dsfJs = Cikti.AyarlarJs(dsfA, null);
                 kontrol(dsfOk && dsfJs.Contains("\"dsf\": { \"duzen\": \"orta\", \"bos\": null") && Regex.Matches(dsfJs.Substring(0, dsfJs.IndexOf("\"konuklarSabit\"")), "\"kh\": 54").Count == 6 && Cikti.Sablon().Contains("[?&](video|dsf)"), "Konuklar + Video düzenleri ve çıkışı (&video)" + (dsfOk ? "" : " (" + dsfHata + ")"));
                 // v3.1: video ortada; 4: 2 + 2, 5: 3 + 2 + boş yer (sağ altta), 6: 3 + 3; sütunlar videoyla hizalı
