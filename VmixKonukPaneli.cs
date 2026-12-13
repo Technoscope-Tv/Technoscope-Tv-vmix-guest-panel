@@ -2604,9 +2604,9 @@ namespace Technoscope
                 kontrol(js.Contains("\"yerBilgisi\": \"Bad Kreuznach\", \"yerGoster\": true"), "Yer bilgisi");
                 kontrol(js.Contains("\"cerceve\": { \"kalinlik\": 2, \"radius\": 14, \"kose\": true, \"parlama\": true }") && js.Contains("\"pencere\": \"#00A8FF\""), "Pencere çerçevesi ayarları");
                 kontrol(js.Contains("\"kj\": \"#3B0A2A\"") && js.Contains("\"isimYaziTipi\": \"Montserrat\"") && js.Contains("\"isimBoyutu\": 120"), "Renkler / yazı tipi / boyut");
-                a.Sayi = 9; a.Duzen = "5,4"; a.Oran = 1;
+                a.Sayi = 9; a.Duzen = "3,3"; a.Oran = 1;
                 js = Cikti.AyarlarJs(a, null);
-                kontrol(Regex.Matches(js.Substring(0, js.IndexOf("\"konuklarSabit\"")), "\\{ \"isim\": ").Count == 9 && Regex.Matches(js.Substring(0, js.IndexOf("\"konuklarSabit\"")), "\"kh\": 66").Count == 9 && !js.Contains(","+"\n  ]"), "9 konuk, 2 sıra");
+                kontrol(Regex.Matches(js.Substring(0, js.IndexOf("\"konuklarSabit\"")), "\\{ \"isim\": ").Count == 6 && !js.Contains(","+"\n  ]"), "En fazla 6 konuk (9 istense de 6, 2 sıra)");
                 a.Sayi = 3; a.Duzen = "3"; a.Oran = 0;
                 a.Logo = 2;
                 kontrol(Cikti.AyarlarJs(a, null).Contains("\"logoTipi\": \"yuvarlak\""), "Kendi logo dosyası yoksa yuvarlak logoya döner");
@@ -2671,11 +2671,11 @@ namespace Technoscope
 
                 a.Liste.Add(new Konuk { Ad = "AYŞE DEMİR", Unvan = "Ses Mühendisi" });
                 a.Liste.Add(new Konuk { Ad = "A|B", Unvan = "x|y" });
-                a.Otomatik = true; a.Baslik = "çok\nsatır"; a.Kamera[2] = "4096x2160"; a.CerceveKalinlik = 6; a.CerceveRadius = 0; a.KoseVurgu = false; a.Renk[9] = "#FF0000"; a.Sayi = 5; a.Duzen = "2,3"; a.Oran = 1; a.DsfDuzen = 2; a.K[8].Ad = "DOKUZ"; a.VmixAdres = "192.168.1.5:8088"; a.NormalGirisAnahtar = "aa-1"; a.VideoGirisAnahtar = "bb-2"; a.VideoGirisAd = "Panel & video";
+                a.Otomatik = true; a.Baslik = "çok\nsatır"; a.Kamera[2] = "4096x2160"; a.CerceveKalinlik = 6; a.CerceveRadius = 0; a.KoseVurgu = false; a.Renk[9] = "#FF0000"; a.Sayi = 5; a.Duzen = "2,3"; a.Oran = 1; a.DsfDuzen = 2; a.K[5].Ad = "ALTI"; a.VmixAdres = "192.168.1.5:8088"; a.NormalGirisAnahtar = "aa-1"; a.VideoGirisAnahtar = "bb-2"; a.VideoGirisAd = "Panel & video";
                 string ayarDosya = Path.Combine(tmp, "ayar.txt");
                 Depo.Kaydet(ayarDosya, a);
                 var b = Depo.Yukle(ayarDosya);
-                kontrol(b.K[0].Ad == "DEĞİŞTİ" && b.K[0].Unvan == "Ses \"Mühendisi\"" && !b.K[1].Goster && b.K[8].Ad == "DOKUZ" && b.KayanSure == 40, "Ayar kaydet / yükle: konuklar");
+                kontrol(b.K[0].Ad == "DEĞİŞTİ" && b.K[0].Unvan == "Ses \"Mühendisi\"" && !b.K[1].Goster && b.K[5].Ad == "ALTI" && b.KayanSure == 40, "Ayar kaydet / yükle: konuklar");
                 kontrol(b.Sayi == 5 && b.Duzen == "2,3" && b.Oran == 1 && b.DsfDuzen == 2 && b.VmixAdres == "192.168.1.5:8088" && b.NormalGirisAnahtar == "aa-1" && b.VideoGirisAnahtar == "bb-2" && b.VideoGirisAd == "Panel & video", "Ayar kaydet / yükle: yerleşim, vMix girişleri");
                 kontrol(b.Renk[3] == "#3B0A2A" && b.IsimFont == "Montserrat" && b.IsimBoyutu == 120 && b.UnvanBoyutu == 140 && b.Kamera[2] == "4096x2160" && b.Kamera[0] == "1920x1080"
                     && b.CerceveKalinlik == 6 && b.CerceveRadius == 0 && !b.KoseVurgu && b.Parlama && b.Renk[9] == "#FF0000", "Ayar kaydet / yükle: görünüm, çerçeve ve kameralar");
@@ -2892,7 +2892,7 @@ namespace Technoscope
                 var h1 = Depo.HazirOlustur(ha, "Pazar | Sohbeti");
                 kontrol(h1.Ad == "Pazar / Sohbeti" && h1.D["k0ad"] == "Deniz" && !h1.D.ContainsKey("klasor") && !h1.D.ContainsKey("ytAnahtar") && !h1.D.ContainsKey("k0kamera") && !h1.D.ContainsKey("cozunurluk") && h1.D["gundemBoyutu"] == "120", "Hazır ayar: içerik");
                 ha.Hazirlar.Add(h1);
-                ha.Hazirlar.Add(Depo.HazirOlustur(new Ayar { Baslik = "İkinci", Sayi = 7 }, "Şükrü Öğle"));
+                ha.Hazirlar.Add(Depo.HazirOlustur(new Ayar { Baslik = "İkinci", Sayi = 6 }, "Şükrü Öğle"));
                 var hb = new Ayar { Klasor = @"D:\baska", YtAnahtar = "AIza-y" };
                 hb.Kamera[0] = "1280x720";
                 Depo.HazirUygula(hb, h1);
