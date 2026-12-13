@@ -230,7 +230,8 @@ Pencerenin altında bağlantı durumu yazar; Companion'da olmayan değişkenler 
 
 Her hafta tekrarlanan yayınlar için bütün yayın ayarlarını bir adla saklayıp tek tuşla geri yükleyin. Liste **Konuklar** sekmesinin üstündedir.
 
-- **Kaydet…** şu anki ayarları bir adla saklar (örn. *Pazar sohbeti*). Aynı ad varsa üzerine yazmadan önce sorar.
+- **Güncelle** listede seçili hazır ayarın üzerine şu anki ayarları yazar (önce sorar); adı ve listedeki yeri değişmez.
+- **Farklı kaydet…** şu anki ayarları yeni bir adla saklar (örn. *Pazar sohbeti*). Aynı ad varsa üzerine yazmadan önce sorar.
 - Listeden seçip **Uygula**'ya basınca ayarlar forma yüklenir; yayına **Yayına gönder** (F5) ile gider. "Her değişiklikte otomatik gönder" açıksa hemen gider.
 - **Sil** seçili hazır ayarı siler.
 - Hazır ayara girenler: konuklar (sayı, yerleşim, çerçeve oranı, isim ve unvanlar), gündem etiketi ve başlığı, kayan yazı, üst etiket, CANLI rozeti, saat ve yer bilgisi, renkler, logo, yazı tipleri ve boyutlar, pencere çerçevesi, isimlik yeri.

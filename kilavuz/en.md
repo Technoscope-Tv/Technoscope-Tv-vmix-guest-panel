@@ -226,7 +226,8 @@ The window shows the connection status and lists variables missing in Companion.
 
 For shows that repeat every week, save all broadcast settings under a name and load them with one click. The list is at the top of the **Guests** tab.
 
-- **Save…** stores the current settings under a name (e.g. *Sunday talk*). If the name exists, it asks before overwriting.
+- **Update** overwrites the preset selected in the list with the current settings (asks first); its name and position stay the same.
+- **Save as…** stores the current settings under a new name (e.g. *Sunday talk*). If the name exists, it asks before overwriting.
 - Pick one and press **Apply** to load it into the form; it goes to air with **Send to air** (F5), or at once if "Send automatically on every change" is on.
 - **Delete** removes the selected preset.
 - A preset contains: guests (number, layout, frame ratio, names and titles), topic label and topic, ticker, top label, LIVE badge, clock and location, colours, logo, fonts and sizes, window frame, name strap position.

@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.11.0.0")]
+[assembly: AssemblyVersion("3.12.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -3321,17 +3321,21 @@ namespace Technoscope
             ipucu.SetToolTip(nudSayi, Dil.T("Konuk sayısını değiştirince pencereler kendiliğinden yerleşir.", "Changing the number of guests arranges the windows automatically.", "Beim Ändern der Gästezahl ordnen sich die Fenster automatisch an."));
             // Hazır yayın ayarları
             p.Controls.Add(new Label { Text = Dil.T("Hazır ayar", "Preset", "Vorlage"), Location = new Point(196, 58), AutoSize = true });
-            cmbHazir = new ComboBox { Location = new Point(276, 54), Size = new Size(200, 26), DropDownStyle = ComboBoxStyle.DropDownList };
+            cmbHazir = new ComboBox { Location = new Point(276, 54), Size = new Size(140, 26), DropDownWidth = 260, DropDownStyle = ComboBoxStyle.DropDownList };
             ipucu.SetToolTip(cmbHazir, Dil.T("Kayıtlı yayın ayarları: konuklar, başlık, kayan yazı, renkler, logo, düzen", "Saved broadcast setups: guests, topic, ticker, colours, logo, layout", "Gespeicherte Sendungsvorlagen: Gäste, Thema, Laufschrift, Farben, Logo, Anordnung"));
-            var btnHazirUygula = new Button { Text = Dil.T("Uygula", "Apply", "Anwenden"), Location = new Point(482, 52), Size = new Size(86, 30), FlatStyle = FlatStyle.System };
-            var btnHazirKaydet = new Button { Text = Dil.T("Kaydet…", "Save…", "Speichern…"), Location = new Point(572, 52), Size = new Size(92, 30), FlatStyle = FlatStyle.System };
-            var btnHazirSil = new Button { Text = Dil.T("Sil", "Delete", "Löschen"), Location = new Point(668, 52), Size = new Size(70, 30), FlatStyle = FlatStyle.System };
+            var btnHazirUygula = new Button { Text = Dil.T("Uygula", "Apply", "Anwenden"), Location = new Point(422, 52), Size = new Size(72, 30), FlatStyle = FlatStyle.System };
+            // v3.12: Güncelle = seçili hazır ayarın üzerine yaz (sorar); Farklı kaydet… = yeni adla
+            var btnHazirGuncelle = new Button { Text = Dil.T("Güncelle", "Update", "Aktualisieren"), Location = new Point(498, 52), Size = new Size(80, 30), FlatStyle = FlatStyle.System };
+            var btnHazirKaydet = new Button { Text = Dil.T("Farklı kaydet…", "Save as…", "Speichern unter…"), Location = new Point(582, 52), Size = new Size(112, 30), FlatStyle = FlatStyle.System };
+            var btnHazirSil = new Button { Text = Dil.T("Sil", "Delete", "Löschen"), Location = new Point(698, 52), Size = new Size(54, 30), FlatStyle = FlatStyle.System };
             ipucu.SetToolTip(btnHazirUygula, Dil.T("Seçili hazır ayarı forma yükle (yayına \"Yayına gönder\" ile gider)", "Load the selected preset into the form (goes to air with \"Send to air\")", "Gewählte Vorlage laden (geht mit \"Auf Sendung\" auf Sendung)"));
             ipucu.SetToolTip(btnHazirKaydet, Dil.T("Şu anki konukları, yazıları, renkleri, logoyu ve düzeni bir adla sakla", "Save the current guests, texts, colours, logo and layout under a name", "Aktuelle Gäste, Texte, Farben, Logo und Anordnung unter einem Namen speichern"));
             btnHazirUygula.Click += (o, e) => HazirUygula();
+            ipucu.SetToolTip(btnHazirGuncelle, Dil.T("Seçili hazır ayarın üzerine şu anki ayarları yaz", "Overwrite the selected preset with the current settings", "Gewählte Vorlage mit den aktuellen Einstellungen überschreiben"));
             btnHazirKaydet.Click += (o, e) => HazirKaydet();
+            btnHazirGuncelle.Click += (o, e) => HazirGuncelle();
             btnHazirSil.Click += (o, e) => HazirSil();
-            p.Controls.AddRange(new Control[] { cmbHazir, btnHazirUygula, btnHazirKaydet, btnHazirSil });
+            p.Controls.AddRange(new Control[] { cmbHazir, btnHazirUygula, btnHazirGuncelle, btnHazirKaydet, btnHazirSil });
             onizleme = new PictureBox { Location = new Point(758, 8), Size = new Size(186, 105), BackColor = Color.FromArgb(40, 44, 52), Tag = "sabit" };
             onizleme.Paint += OnizlemeCiz;
             p.Controls.AddRange(new Control[] { nudSayi, cmbDuzen, btnKonum, onizleme });   // cmbOran: "Alanı doldur" kalktı, gösterilmez
@@ -4762,7 +4766,7 @@ namespace Technoscope
         void HazirUygula()
         {
             var h = SeciliHazir();
-            if (h == null) { lblAltDurum.Text = Dil.T("Önce \"Kaydet…\" ile bir hazır ayar oluşturun.", "Create a preset first with \"Save…\".", "Zuerst mit \"Speichern…\" eine Vorlage anlegen."); return; }
+            if (h == null) { lblAltDurum.Text = Dil.T("Önce \"Farklı kaydet…\" ile bir hazır ayar oluşturun.", "Create a preset first with \"Save as…\".", "Zuerst mit \"Speichern unter…\" eine Vorlage anlegen."); return; }
             if (degisti && !chkOto.Checked && MessageBox.Show(this, Dil.T("Gönderilmemiş değişiklikler var. Yerine \"", "There are unsent changes. Replace them with \"", "Es gibt nicht gesendete Änderungen. Durch \"") + h.Ad + Dil.T("\" yüklensin mi?", "\"?", "\" ersetzen?"),
                     Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             HazirYukle(h, true);
@@ -4781,6 +4785,21 @@ namespace Technoscope
             sonIcerde = once;
             IsimlikKontrol(sor);
             Kaydet();
+        }
+
+        // v3.12: seçili hazır ayarı şu anki ayarlarla günceller (adı ve listedeki yeri aynı kalır)
+        void HazirGuncelle()
+        {
+            var eski = SeciliHazir();
+            if (eski == null) { lblAltDurum.Text = Dil.T("Önce \"Farklı kaydet…\" ile bir hazır ayar oluşturun.", "Create a preset first with \"Save as…\".", "Zuerst mit \"Speichern unter…\" eine Vorlage anlegen."); return; }
+            if (MessageBox.Show(this, "\"" + eski.Ad + "\"" + Dil.T(" şu anki ayarlarla güncellensin mi?", " will be overwritten with the current settings. Continue?", " mit den aktuellen Einstellungen überschreiben?"), Baslik, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            Topla();
+            int i = A.Hazirlar.IndexOf(eski);
+            var h = Depo.HazirOlustur(A, eski.Ad);
+            A.Hazirlar[i] = h;
+            Kaydet();
+            HazirlariYenile(h.Ad);
+            lblAltDurum.Text = Dil.T("Hazır ayar güncellendi: ", "Preset updated: ", "Vorlage aktualisiert: ") + h.Ad;
         }
 
         void HazirKaydet()
