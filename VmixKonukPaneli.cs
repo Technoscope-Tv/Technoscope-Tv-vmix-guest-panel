@@ -2572,10 +2572,10 @@ namespace Technoscope
                 var bj = Cikti.AyarlarJs(new Ayar { Sayi = 5, BosYer = 1 }, null);
                 kontrol(ortaOk && bj.Contains("\"bosYer\": { \"tur\": \"doviz\"") && bj.Contains("\"duzen\": \"orta\", \"bos\": { \"x\"") && Cikti.Sablon().Contains("id=\"bosKutu\"") && !Cikti.Sablon().Contains("kjSigdir") && Cikti.Sablon().Contains("0.31 * var(--name-scale));"), "Video ortada: 2+2, 3+2+boş yer, 3+3; boş yer içeriği; isim boyutu yalnızca ayardan");
                 {
-                    Pencere kv; Pencere? kb; var ka = new Ayar();
-                    var kpl = Dsf.Hesapla(ka, 6, out kv, out kb);
-                    var km = VmixApi.KatmanKomutlari(kpl, kv, 2, ka.Kamera);
-                    var kn = VmixApi.KatmanKomutlari(Yerlesim.Sabit(ka, 3), null, 1, ka.Kamera);
+                    Pencere kv; Pencere? kbz; var kaz = new Ayar();
+                    var kpl = Dsf.Hesapla(kaz, 6, out kv, out kbz);
+                    var km = VmixApi.KatmanKomutlari(kpl, kv, 2, kaz.Kamera);
+                    var kn = VmixApi.KatmanKomutlari(Yerlesim.Sabit(kaz, 3), null, 1, kaz.Kamera);
                     kontrol(km.Count == 21 && km[18][0] == "SetLayer" && km[18][1] == "7,7" && km[19][0] == "SetLayer7Rectangle" && km[20][0] == "SetLayer7Crop" && !km[20][1].Contains(";") && km[2][1].Split(',').Length == 4 && kn.Count == 9 && kn[6][1] == "3,3", "vMix'e ekle: kamera katmanları (giriş i → Layer i, video n+1)");
                 }
                 string vpr;
