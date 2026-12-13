@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.12.0.0")]
+[assembly: AssemblyVersion("3.13.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -3943,8 +3943,8 @@ namespace Technoscope
             }
             if (p.Length == 2 && p[0] == "kayan" && (p[1] == "hizli" || p[1] == "yavas"))
             {
-                nudSure.Value = Math.Max(nudSure.Minimum, Math.Min(nudSure.Maximum, nudSure.Value + (p[1] == "hizli" ? -2 : 2)));
-                return "OK";
+                yukleniyor = true; nudSure.Value = Math.Max(nudSure.Minimum, Math.Min(nudSure.Maximum, nudSure.Value + (p[1] == "hizli" ? -2 : 2))); yukleniyor = false;
+                Gonder(); return "OK";   // CANLI tuşu gibi: otomatik gönder kapalı olsa da hemen yayına
             }
             if (p.Length == 2 && p[0] == "soru" && (p[1] == "sonraki" || p[1] == "onceki" || p[1] == "goster"))
             {
@@ -3958,9 +3958,10 @@ namespace Technoscope
             if (p.Length == 2 && p[0] == "bosyer" && (p[1] == "sonraki" || p[1] == "onceki"))
             {
                 int i = (Math.Max(0, Math.Min(4, A.BosYer)) + (p[1] == "sonraki" ? 1 : 4)) % 5;
-                if (cmbBos != null) cmbBos.SelectedIndex = i;   // seçim değişince ayar ve yayın kendiliğinden güncellenir
-                else { A.BosYer = i; if (!Demo) KaynakAyarla(); Degisti(); }
-                return "OK";
+                A.BosYer = i;
+                if (cmbBos != null) { yukleniyor = true; cmbBos.SelectedIndex = i; yukleniyor = false; }
+                if (!Demo) KaynakAyarla();
+                Gonder(); return "OK";   // CANLI tuşu gibi: otomatik gönder kapalı olsa da hemen yayına
             }
             // ---- vMix'te normal düzen ↔ video düzeni (programdaki geçiş düğmesinin aynısı) ----
             if (p.Length == 2 && p[0] == "duzen" && (p[1] == "video" || p[1] == "normal" || p[1] == "degistir"))
