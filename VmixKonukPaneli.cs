@@ -2041,10 +2041,11 @@ namespace Technoscope
         public static volatile string Durum = "";
         public static volatile bool Bagli;
 
-        public static readonly string[] Adlar = { "isimlik1", "isimlik2", "isimlik3", "isimlik4", "isimlik5", "isimlik6", "canli", "kayan", "yorumlar", "kart", "ust", "yer", "saat" };
+        public static readonly string[] Adlar = { "isimlik1", "isimlik2", "isimlik3", "isimlik4", "isimlik5", "isimlik6", "canli", "kayan", "yorumlar", "kart", "ust", "yer", "saat", "hazirAd", "kayanSure", "soruAd", "bosYer", "nabiz" };
 
         // 1 = ekranda / açık, 0 = kapalı
-        public static Dictionary<string, string> Degerler(Ayar a, bool kartAcik)
+        // hazirAd / soruAd: programda seçili hazır ayar ve soru (döner düğmeler); nabiz: program açık mı (tuşlar griye döner)
+        public static Dictionary<string, string> Degerler(Ayar a, bool kartAcik, string hazirAd = "", string soruAd = "", long nabiz = 0)
         {
             var d = new Dictionary<string, string>();
             for (int i = 0; i < Ayar.EnFazla; i++) d["isimlik" + (i + 1)] = i < a.Sayi && a.K[i].Goster ? "1" : "0";
@@ -2055,14 +2056,19 @@ namespace Technoscope
             d["ust"] = a.UstGoster ? "1" : "0";
             d["yer"] = a.YerGoster ? "1" : "0";
             d["saat"] = a.SaatGoster ? "1" : "0";
+            d["hazirAd"] = hazirAd ?? "";
+            d["kayanSure"] = a.KayanSure + Dil.T(" sn", " s", " s");
+            d["soruAd"] = soruAd ?? "";
+            d["bosYer"] = Dsf.BosAdlar()[Math.Max(0, Math.Min(4, a.BosYer))];
+            d["nabiz"] = nabiz.ToString();
             return d;
         }
 
         // Değişenleri arka planda gönderir; yarım dakikada bir hepsini yeniden (Companion yeniden açılmış olabilir)
-        public static void Bildir(Ayar a, bool kartAcik)
+        public static void Bildir(Ayar a, bool kartAcik, string hazirAd = "", string soruAd = "", long nabiz = 0)
         {
             if (!a.CompanionAcik) { Bagli = false; Durum = ""; return; }
-            var d = Degerler(a, kartAcik);
+            var d = Degerler(a, kartAcik, hazirAd, soruAd, nabiz);
             List<KeyValuePair<string, string>> degisen;
             string adres;
             lock (kilit)
@@ -2812,7 +2818,7 @@ namespace Technoscope
                     sahteIs.Start();
                     ca.CompanionAdres = "http://127.0.0.1:" + sp;
                     CompanionDurum.Bildir(ca, false);
-                    for (int i = 0; i < 60 && (gelen.Count < 14 || CompanionDurum.Durum == ""); i++) Thread.Sleep(100);
+                    for (int i = 0; i < 60 && (gelen.Count < 19 || CompanionDurum.Durum == ""); i++) Thread.Sleep(100);
                     Thread.Sleep(200);
                     string[] g; lock (gelen) g = gelen.ToArray();
                     kontrol(g.Contains("POST /api/custom-variable/isimlik2/value?value=0 HTTP/1.1") && g.Contains("POST /api/custom-variable/isimlik1/value?value=1 HTTP/1.1")
@@ -3895,6 +3901,17 @@ namespace Technoscope
             KartDurumu();
         }
 
+        // Soru listesinde seçili yorum (Stream Deck şeridi için): "2/5 Ayşe"
+        string SoruAdi()
+        {
+            int n = A.Yorumlar.Count;
+            if (n == 0) return Dil.T("liste boş", "list empty", "Liste leer");
+            int i = lstOnayli != null && lstOnayli.SelectedIndex >= 0 && lstOnayli.SelectedIndex < n ? lstOnayli.SelectedIndex : 0;
+            string ad = A.Yorumlar[i].Ad != "" ? A.Yorumlar[i].Ad : A.Yorumlar[i].Metin;
+            if (ad.Length > 14) ad = ad.Substring(0, 13) + "…";
+            return (i + 1) + "/" + n + " " + ad;
+        }
+
         internal bool SiradakiKart()
         {
             if (A.Yorumlar.Count == 0) { Durum(Dil.T("Kayan yazıda onaylı yorum yok.", "No approved comments in the ticker.", "Keine freigegebenen Kommentare in der Laufschrift."), Turuncu); return false; }
@@ -3911,6 +3928,36 @@ namespace Technoscope
             if (yol == "") return KontrolPaneli();
             if (yol == "komutlar") return KontrolSayfasi();
             if (yol == "durum") { VmixTazele(); return DurumJson(A, KartAcik(), yorumKuyrugu(), GecisDurumu()); }
+            // ---- Stream Deck döner düğmeleri: hazır ayar, kayan yazı hızı, soru kartı, boş yer ----
+            if (p.Length == 2 && p[0] == "hazir" && (p[1] == "sonraki" || p[1] == "onceki" || p[1] == "uygula"))
+            {
+                if (cmbHazir.Items.Count == 0) return "hazir ayar yok";
+                if (p[1] == "uygula") { var h = SeciliHazir(); if (h == null) return "hazir ayar yok"; HazirYukle(h, false); Gonder(); return "OK"; }
+                int n = cmbHazir.Items.Count, i = cmbHazir.SelectedIndex < 0 ? 0 : cmbHazir.SelectedIndex;
+                cmbHazir.SelectedIndex = (i + (p[1] == "sonraki" ? 1 : n - 1)) % n;
+                return "OK";
+            }
+            if (p.Length == 2 && p[0] == "kayan" && (p[1] == "hizli" || p[1] == "yavas"))
+            {
+                nudSure.Value = Math.Max(nudSure.Minimum, Math.Min(nudSure.Maximum, nudSure.Value + (p[1] == "hizli" ? -2 : 2)));
+                return "OK";
+            }
+            if (p.Length == 2 && p[0] == "soru" && (p[1] == "sonraki" || p[1] == "onceki" || p[1] == "goster"))
+            {
+                int n = A.Yorumlar.Count;
+                if (n == 0 || lstOnayli.Items.Count != n) return "yorum yok";
+                int i = lstOnayli.SelectedIndex < 0 ? 0 : lstOnayli.SelectedIndex;
+                if (p[1] == "goster") { lstOnayli.SelectedIndex = i; return KartGoster(A.Yorumlar[i].Ad, A.Yorumlar[i].Metin, true) ? "OK" : "metin yok"; }
+                lstOnayli.SelectedIndex = lstOnayli.SelectedIndex < 0 ? 0 : (i + (p[1] == "sonraki" ? 1 : n - 1)) % n;
+                return "OK";
+            }
+            if (p.Length == 2 && p[0] == "bosyer" && (p[1] == "sonraki" || p[1] == "onceki"))
+            {
+                int i = (Math.Max(0, Math.Min(4, A.BosYer)) + (p[1] == "sonraki" ? 1 : 4)) % 5;
+                if (cmbBos != null) cmbBos.SelectedIndex = i;   // seçim değişince ayar ve yayın kendiliğinden güncellenir
+                else { A.BosYer = i; if (!Demo) KaynakAyarla(); Degisti(); }
+                return "OK";
+            }
             // ---- vMix'te normal düzen ↔ video düzeni (programdaki geçiş düğmesinin aynısı) ----
             if (p.Length == 2 && p[0] == "duzen" && (p[1] == "video" || p[1] == "normal" || p[1] == "degistir"))
             {
@@ -4646,7 +4693,7 @@ namespace Technoscope
             {
                 if (yorumSurum != YorumIzleyici.Surum) YorumlariYenile();
                 KartDurumu();
-                if (!Demo && !Guncelleme.TestModu()) CompanionDurum.Bildir(A, KartAcik());
+                if (!Demo && !Guncelleme.TestModu()) CompanionDurum.Bildir(A, KartAcik(), SeciliHazir() != null ? SeciliHazir().Ad : "", SoruAdi(), SimdiMs() / 5000 * 5);
             };
             yorumSaati.Start();
             FormClosed += (o, e) => yorumSaati.Stop();

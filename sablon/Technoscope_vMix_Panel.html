@@ -843,8 +843,11 @@
     var dolu = cfg.kayanGoster !== false && (!!cfg.altKayanYazi || ekler.length > 0);
     goster("tickerWrap", dolu);
     if (kayan !== sonKayan || sonYorum === null || sonYorum === "[]" || !dolu) { bekleyenKayan = null; kayanKur(cfg); }
-    else if (yk !== sonYorum) bekleyenKayan = cfg;
-    else if (String(cfg.kayanYaziSure) !== sonSure) hizDegistir(cfg);
+    else {
+      // Yeni RSS / döviz satırları turun sonunda gelir; hız ise beklemeden değişir
+      if (yk !== sonYorum) bekleyenKayan = cfg;
+      if (String(cfg.kayanYaziSure) !== sonSure) hizDegistir(cfg);
+    }
 
     yaz("topTag", cfg.ustEtiket || "");
     goster("topTag", cfg.ustEtiketGoster && !!cfg.ustEtiket);
