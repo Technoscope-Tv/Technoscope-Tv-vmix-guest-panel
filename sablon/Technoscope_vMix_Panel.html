@@ -736,9 +736,8 @@
         s.kj.style.display = r ? "" : "none";
         if (!r) continue;
         var kh = r.kh || 88, kg = r.kg == null ? 10 : r.kg;
-        // v3.3: isim / unvan boyutu pencere genişliğine göre (geniş pencerede %100, dar pencerede en az %75; sığmazsa ayrıca küçülür);
-        // programdaki isim / unvan boyutu bunun üstüne oran olarak uygulanır
-        var oto = Math.max(0.75, Math.min(1, r.w / (kh * 6.7))).toFixed(3);
+        // v3.4: isim / unvan boyutu programdaki ayar kadar (v3.2 gibi); yalnızca isimliğe sığmayan yazı küçülür (kjSigdir)
+        var oto = 1;
         s.kj.classList.toggle("icerde", icerde);
         if (icerde) {
           // Çerçeve kamerayı ve isimliği birlikte sarar; isimlik kameranın hemen altında, çerçevenin içinde
@@ -766,13 +765,26 @@
   // v3.3: isim ya da unvan isimliğe sığmazsa o yazı küçülür (en az yarısına kadar)
   var fontSurum = 0, yerSurum = 0;
   if (document.fonts) document.fonts.addEventListener("loadingdone", function () { fontSurum++; if (sonCfg) yerlestir(sonCfg); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fontSurum++; if (sonCfg) yerlestir(sonCfg); });
   function kjSigdir(sl) {
     var kj = sl.kj, n = sl.isim, t = sl.unvan, fn = 1, ft = 1;
     kj.style.setProperty("--fitn", 1); kj.style.setProperty("--fitt", 1);
     if (kj.style.display === "none") return;
-    while (fn > 0.5 && n.scrollWidth > n.clientWidth + 1) { fn -= 0.05; kj.style.setProperty("--fitn", fn.toFixed(2)); }
-    while (ft > 0.5 && t.scrollWidth > t.clientWidth + 1) { ft -= 0.05; kj.style.setProperty("--fitt", ft.toFixed(2)); }
-    while ((fn > 0.5 || ft > 0.5) && kj.scrollHeight > kj.clientHeight + 1) {
+    // Genişlik: yazının gerçek (kesirli) genişliği; scrollWidth tam sayıya yuvarlandığı için "…" kalabiliyordu
+    var tasar = function (e) {
+      if (!e.firstChild) return false;
+      var r = document.createRange(); r.selectNodeContents(e);
+      var cs = getComputedStyle(e), ic = e.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+      return r.getBoundingClientRect().width > ic + 0.05;
+    };
+    while (fn > 0.5 && tasar(n)) { fn -= 0.05; kj.style.setProperty("--fitn", fn.toFixed(2)); }
+    while (ft > 0.5 && tasar(t)) { ft -= 0.05; kj.style.setProperty("--fitt", ft.toFixed(2)); }
+    // Yükseklik: yalnızca isim ve unvanın kapladığı alan (kartın ::after parıltısı kartın dışına taştığı için scrollHeight kullanılmaz)
+    var yukseklik = function () {
+      var a = n.getBoundingClientRect(), b = t.offsetParent ? t.getBoundingClientRect() : a;
+      return Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top);
+    };
+    while ((fn > 0.5 || ft > 0.5) && yukseklik() > kj.clientHeight + 1) {
       fn = Math.max(0.5, fn - 0.05); ft = Math.max(0.5, ft - 0.05);
       kj.style.setProperty("--fitn", fn.toFixed(2)); kj.style.setProperty("--fitt", ft.toFixed(2));
     }

@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.3.0.0")]
+[assembly: AssemblyVersion("3.4.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -2524,7 +2524,7 @@ namespace Technoscope
                     if (on == 5 && (ob == null || Math.Abs(ob.Value.Y + ob.Value.H - (ov.Y + ov.H)) > 0.05 || ob.Value.X < ov.X + ov.W)) ortaOk = false;
                 }
                 var bj = Cikti.AyarlarJs(new Ayar { Sayi = 5, BosYer = 1 }, null);
-                kontrol(ortaOk && bj.Contains("\"bosYer\": { \"tur\": \"doviz\"") && bj.Contains("\"duzen\": \"orta\", \"bos\": { \"x\"") && Cikti.Sablon().Contains("id=\"bosKutu\"") && Cikti.Sablon().Contains("function kjSigdir") && Cikti.Sablon().Contains("--oto"), "Video ortada: 2+2, 3+2+boş yer, 3+3; boş yer içeriği");
+                kontrol(ortaOk && bj.Contains("\"bosYer\": { \"tur\": \"doviz\"") && bj.Contains("\"duzen\": \"orta\", \"bos\": { \"x\"") && Cikti.Sablon().Contains("id=\"bosKutu\"") && Cikti.Sablon().Contains("function kjSigdir") && Cikti.Sablon().Contains("createRange"), "Video ortada: 2+2, 3+2+boş yer, 3+3; boş yer içeriği");
                 string vpr;
                 var vg = VmixApi.Coz("<vmix><version>27</version><inputs><input key=\"aa-1\" number=\"1\" type=\"Capture\" title=\"Kamera 1\" shortTitle=\"K1\">Kamera 1</input><input key=\"bb-2\" number=\"2\" type=\"Browser\" title=\"Panel &amp; video\">x</input></inputs><overlays/><active>2</active></vmix>", out vpr);
                 kontrol(vg.Count == 2 && vg[1].Ad == "Panel & video" && vg[0].No == 1 && vpr == "bb-2" && VmixApi.Kok("") == "http://127.0.0.1:8088/api/" && VmixApi.Kok("192.168.1.5") == "http://192.168.1.5:8088/api/" && VmixApi.Kok("http://10.0.0.2:8090/") == "http://10.0.0.2:8090/api/", "vMix API: giriş listesi, programdaki giriş, adres");
