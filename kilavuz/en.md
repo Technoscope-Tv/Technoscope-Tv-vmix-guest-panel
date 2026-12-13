@@ -163,9 +163,16 @@ The **YouTube comments** section lists incoming comments (newest first): **+ Que
 2. In Companion choose **Import / Export → Import**, pick the file and choose **Full import**. This replaces the buttons, connections and variables in Companion, which is fine on a fresh install. If the Generic HTTP module is missing, install it under **Modules**.
 3. In the program, tick **Report status to Companion** on the **Control panel** tab.
 
-Buttons: top row **CANLI** (LIVE), **ÜST YAZI** (top label), **YER** (location), **SAAT** (clock); bottom row **KAYAN YAZI** (ticker), **YORUMLAR** (YouTube comments in the ticker), **SORU KARTI** (question card), **İSİMLİKLER** (name straps). A button is red while on and green while off; pressing it toggles. **İSİMLİKLER** shows all straps when all are off and hides all when at least one is on.
+Buttons: top row **CANLI** (LIVE), **ÜST YAZI** (top label), **YER** (location), **SAAT** (clock); bottom row **KAYAN YAZI** (ticker), **YORUMLAR** (YouTube comments in the ticker), **SORU KARTI** (question card). A button is red while on and green while off; pressing it toggles. If the program is closed or Companion has had no status for 20 seconds, the buttons turn grey.
 
-The first dial on the left picks a preset: turning it changes the number on the touch strip (e.g. **HAZIR AYAR 3**), pressing it loads that preset and sends it to air. The number is the position in the preset list on the **Guests** tab. The other three dials are unused. If the program runs on another computer, replace `localhost` with that computer's IP address in Companion under **Connections → vMixPanel**.
+Dials (left to right; the touch strip shows the current choice):
+
+1. **Preset:** turning moves the selection in the preset list on the **Guests** tab and shows its name; pressing loads that preset and sends it to air.
+2. **Ticker speed:** turn right for faster, left for slower (2 seconds per click). The strip shows the duration of one pass.
+3. **Question:** turning steps through the comments in the question list (e.g. **2/5 Ayşe**); pressing shows the selected comment on the question card, pressing again while the card is on screen removes it.
+4. **Empty space:** picks what the empty space in the 5-guest video layout shows: question card, exchange rates, RSS headlines, logo or nothing.
+
+If the program runs on another computer, replace `localhost` with that computer's IP address in Companion under **Connections → vMixPanel**. If Companion opens on a network address (e.g. `http://192.168.1.10:8000`), enter that address in the program's **Companion address** box, without anything like `/buttons/1` at the end.
 
 **Stream Deck / Bitfocus Companion** (if you have one):
 
@@ -181,6 +188,10 @@ The first dial on the left picks a preset: turning it changes the number on the 
 | `canli/degistir` (goster, gizle) | LIVE badge |
 | `kayan/degistir` (goster, gizle) | Ticker |
 | `hazir/1`, `hazir/Sunday talk` | Load a preset (by number or name) and send to air |
+| `hazir/sonraki`, `hazir/onceki`, `hazir/uygula` | Move the selection in the preset list / send the selected preset to air |
+| `kayan/hizli`, `kayan/yavas` | Ticker 2 seconds faster / slower |
+| `soru/sonraki`, `soru/onceki`, `soru/goster` | Move the selection in the question list / show the selected comment on the card |
+| `bosyer/sonraki`, `bosyer/onceki` | Change what the empty space in the 5-guest video layout shows |
 | `gonder` | Send to air (F5) |
 
 - By default only this computer can reach the address. If Companion runs elsewhere, tick **Allow other computers on the network** and use this computer's IP instead of `localhost`; Windows Firewall may ask once.
@@ -199,6 +210,8 @@ The first dial on the left picks a preset: turning it changes the number on the 
 | `ust` | Top label |
 | `yer` | Location |
 | `saat` | Clock |
+| `hazirAd`, `kayanSure`, `soruAd`, `bosYer` | What the dials show on the strip |
+| `nabiz` | Whether the program is running (turns buttons grey) |
 
 1. In Companion create these variables once under **Variables → Custom Variables** (start value 0).
 2. Set the button background to the "off" colour (e.g. green).

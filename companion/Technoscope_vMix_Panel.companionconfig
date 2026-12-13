@@ -16,7 +16,7 @@
       "style": {
        "text": "CANLI",
        "textExpression": false,
-       "size": "auto",
+       "size": "14",
        "alignment": "center:center",
        "pngalignment": "center:center",
        "color": 16777215,
@@ -39,6 +39,20 @@
         "style": {
          "bgcolor": 14036282,
          "color": 16777215
+        }
+       },
+       {
+        "type": "feedback",
+        "id": "ts0010",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
         }
        }
       ],
@@ -79,7 +93,7 @@
       "style": {
        "text": "ÜST\nYAZI",
        "textExpression": false,
-       "size": "auto",
+       "size": "14",
        "alignment": "center:center",
        "pngalignment": "center:center",
        "color": 16777215,
@@ -90,7 +104,7 @@
       "feedbacks": [
        {
         "type": "feedback",
-        "id": "ts0011",
+        "id": "ts0012",
         "definitionId": "variable_value",
         "connectionId": "internal",
         "options": {
@@ -103,6 +117,20 @@
          "bgcolor": 14036282,
          "color": 16777215
         }
+       },
+       {
+        "type": "feedback",
+        "id": "ts0013",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
        }
       ],
       "steps": {
@@ -111,7 +139,7 @@
          "down": [
           {
            "type": "action",
-           "id": "ts0010",
+           "id": "ts0011",
            "definitionId": "get",
            "connectionId": "tsvmixpanel",
            "options": {
@@ -142,7 +170,7 @@
       "style": {
        "text": "YER",
        "textExpression": false,
-       "size": "auto",
+       "size": "14",
        "alignment": "center:center",
        "pngalignment": "center:center",
        "color": 16777215,
@@ -153,7 +181,7 @@
       "feedbacks": [
        {
         "type": "feedback",
-        "id": "ts0013",
+        "id": "ts0015",
         "definitionId": "variable_value",
         "connectionId": "internal",
         "options": {
@@ -166,6 +194,20 @@
          "bgcolor": 14036282,
          "color": 16777215
         }
+       },
+       {
+        "type": "feedback",
+        "id": "ts0016",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
        }
       ],
       "steps": {
@@ -174,7 +216,7 @@
          "down": [
           {
            "type": "action",
-           "id": "ts0012",
+           "id": "ts0014",
            "definitionId": "get",
            "connectionId": "tsvmixpanel",
            "options": {
@@ -205,7 +247,7 @@
       "style": {
        "text": "SAAT",
        "textExpression": false,
-       "size": "auto",
+       "size": "14",
        "alignment": "center:center",
        "pngalignment": "center:center",
        "color": 16777215,
@@ -216,7 +258,7 @@
       "feedbacks": [
        {
         "type": "feedback",
-        "id": "ts0015",
+        "id": "ts0018",
         "definitionId": "variable_value",
         "connectionId": "internal",
         "options": {
@@ -229,6 +271,20 @@
          "bgcolor": 14036282,
          "color": 16777215
         }
+       },
+       {
+        "type": "feedback",
+        "id": "ts0019",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
        }
       ],
       "steps": {
@@ -237,7 +293,7 @@
          "down": [
           {
            "type": "action",
-           "id": "ts0014",
+           "id": "ts0017",
            "definitionId": "get",
            "connectionId": "tsvmixpanel",
            "options": {
@@ -270,7 +326,7 @@
       "style": {
        "text": "KAYAN\nYAZI",
        "textExpression": false,
-       "size": "auto",
+       "size": "14",
        "alignment": "center:center",
        "pngalignment": "center:center",
        "color": 16777215,
@@ -281,7 +337,7 @@
       "feedbacks": [
        {
         "type": "feedback",
-        "id": "ts0017",
+        "id": "ts0021",
         "definitionId": "variable_value",
         "connectionId": "internal",
         "options": {
@@ -294,6 +350,20 @@
          "bgcolor": 14036282,
          "color": 16777215
         }
+       },
+       {
+        "type": "feedback",
+        "id": "ts0022",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
        }
       ],
       "steps": {
@@ -302,7 +372,7 @@
          "down": [
           {
            "type": "action",
-           "id": "ts0016",
+           "id": "ts0020",
            "definitionId": "get",
            "connectionId": "tsvmixpanel",
            "options": {
@@ -333,7 +403,7 @@
       "style": {
        "text": "YORUM-\nLAR",
        "textExpression": false,
-       "size": "auto",
+       "size": "14",
        "alignment": "center:center",
        "pngalignment": "center:center",
        "color": 16777215,
@@ -344,7 +414,7 @@
       "feedbacks": [
        {
         "type": "feedback",
-        "id": "ts0019",
+        "id": "ts0024",
         "definitionId": "variable_value",
         "connectionId": "internal",
         "options": {
@@ -357,6 +427,20 @@
          "bgcolor": 14036282,
          "color": 16777215
         }
+       },
+       {
+        "type": "feedback",
+        "id": "ts0025",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
        }
       ],
       "steps": {
@@ -365,7 +449,7 @@
          "down": [
           {
            "type": "action",
-           "id": "ts0018",
+           "id": "ts0023",
            "definitionId": "get",
            "connectionId": "tsvmixpanel",
            "options": {
@@ -396,7 +480,7 @@
       "style": {
        "text": "SORU\nKARTI",
        "textExpression": false,
-       "size": "auto",
+       "size": "14",
        "alignment": "center:center",
        "pngalignment": "center:center",
        "color": 16777215,
@@ -407,7 +491,7 @@
       "feedbacks": [
        {
         "type": "feedback",
-        "id": "ts0024",
+        "id": "ts0030",
         "definitionId": "variable_value",
         "connectionId": "internal",
         "options": {
@@ -420,6 +504,20 @@
          "bgcolor": 14036282,
          "color": 16777215
         }
+       },
+       {
+        "type": "feedback",
+        "id": "ts0031",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
        }
       ],
       "steps": {
@@ -428,7 +526,7 @@
          "down": [
           {
            "type": "action",
-           "id": "ts0023",
+           "id": "ts0029",
            "definitionId": "logic_if",
            "connectionId": "internal",
            "options": {},
@@ -436,7 +534,7 @@
             "condition": [
              {
               "type": "feedback",
-              "id": "ts0020",
+              "id": "ts0026",
               "definitionId": "variable_value",
               "connectionId": "internal",
               "options": {
@@ -450,7 +548,7 @@
             "actions": [
              {
               "type": "action",
-              "id": "ts0021",
+              "id": "ts0027",
               "definitionId": "get",
               "connectionId": "tsvmixpanel",
               "options": {
@@ -466,249 +564,11 @@
             "else_actions": [
              {
               "type": "action",
-              "id": "ts0022",
+              "id": "ts0028",
               "definitionId": "get",
               "connectionId": "tsvmixpanel",
               "options": {
                "url": "kart/goster",
-               "header": "",
-               "jsonResultDataVariable": "",
-               "result_stringify": true,
-               "statusCodeVariable": ""
-              },
-              "upgradeIndex": 3
-             }
-            ]
-           }
-          }
-         ],
-         "up": []
-        },
-        "options": {
-         "runWhileHeld": []
-        }
-       }
-      },
-      "localVariables": []
-     },
-     "3": {
-      "type": "button",
-      "options": {
-       "stepProgression": "auto",
-       "rotaryActions": false
-      },
-      "style": {
-       "text": "İSİM-\nLİKLER",
-       "textExpression": false,
-       "size": "auto",
-       "alignment": "center:center",
-       "pngalignment": "center:center",
-       "color": 16777215,
-       "bgcolor": 2071893,
-       "show_topbar": "default",
-       "png64": null
-      },
-      "feedbacks": [
-       {
-        "type": "feedback",
-        "id": "ts0001",
-        "definitionId": "logic_operator",
-        "connectionId": "internal",
-        "options": {
-         "operation": "or"
-        },
-        "isInverted": false,
-        "style": {
-         "bgcolor": 14036282,
-         "color": 16777215
-        },
-        "children": {
-         "default": [
-          {
-           "type": "feedback",
-           "id": "ts0002",
-           "definitionId": "variable_value",
-           "connectionId": "internal",
-           "options": {
-            "variable": "custom:isimlik1",
-            "op": "eq",
-            "value": "1"
-           },
-           "isInverted": false
-          },
-          {
-           "type": "feedback",
-           "id": "ts0003",
-           "definitionId": "variable_value",
-           "connectionId": "internal",
-           "options": {
-            "variable": "custom:isimlik2",
-            "op": "eq",
-            "value": "1"
-           },
-           "isInverted": false
-          },
-          {
-           "type": "feedback",
-           "id": "ts0004",
-           "definitionId": "variable_value",
-           "connectionId": "internal",
-           "options": {
-            "variable": "custom:isimlik3",
-            "op": "eq",
-            "value": "1"
-           },
-           "isInverted": false
-          },
-          {
-           "type": "feedback",
-           "id": "ts0005",
-           "definitionId": "variable_value",
-           "connectionId": "internal",
-           "options": {
-            "variable": "custom:isimlik4",
-            "op": "eq",
-            "value": "1"
-           },
-           "isInverted": false
-          },
-          {
-           "type": "feedback",
-           "id": "ts0006",
-           "definitionId": "variable_value",
-           "connectionId": "internal",
-           "options": {
-            "variable": "custom:isimlik5",
-            "op": "eq",
-            "value": "1"
-           },
-           "isInverted": false
-          },
-          {
-           "type": "feedback",
-           "id": "ts0007",
-           "definitionId": "variable_value",
-           "connectionId": "internal",
-           "options": {
-            "variable": "custom:isimlik6",
-            "op": "eq",
-            "value": "1"
-           },
-           "isInverted": false
-          }
-         ]
-        }
-       }
-      ],
-      "steps": {
-       "0": {
-        "action_sets": {
-         "down": [
-          {
-           "type": "action",
-           "id": "ts0033",
-           "definitionId": "logic_if",
-           "connectionId": "internal",
-           "options": {},
-           "children": {
-            "condition": [
-             {
-              "type": "feedback",
-              "id": "ts0025",
-              "definitionId": "variable_value",
-              "connectionId": "internal",
-              "options": {
-               "variable": "custom:isimlik1",
-               "op": "eq",
-               "value": "0"
-              },
-              "isInverted": false
-             },
-             {
-              "type": "feedback",
-              "id": "ts0026",
-              "definitionId": "variable_value",
-              "connectionId": "internal",
-              "options": {
-               "variable": "custom:isimlik2",
-               "op": "eq",
-               "value": "0"
-              },
-              "isInverted": false
-             },
-             {
-              "type": "feedback",
-              "id": "ts0027",
-              "definitionId": "variable_value",
-              "connectionId": "internal",
-              "options": {
-               "variable": "custom:isimlik3",
-               "op": "eq",
-               "value": "0"
-              },
-              "isInverted": false
-             },
-             {
-              "type": "feedback",
-              "id": "ts0028",
-              "definitionId": "variable_value",
-              "connectionId": "internal",
-              "options": {
-               "variable": "custom:isimlik4",
-               "op": "eq",
-               "value": "0"
-              },
-              "isInverted": false
-             },
-             {
-              "type": "feedback",
-              "id": "ts0029",
-              "definitionId": "variable_value",
-              "connectionId": "internal",
-              "options": {
-               "variable": "custom:isimlik5",
-               "op": "eq",
-               "value": "0"
-              },
-              "isInverted": false
-             },
-             {
-              "type": "feedback",
-              "id": "ts0030",
-              "definitionId": "variable_value",
-              "connectionId": "internal",
-              "options": {
-               "variable": "custom:isimlik6",
-               "op": "eq",
-               "value": "0"
-              },
-              "isInverted": false
-             }
-            ],
-            "actions": [
-             {
-              "type": "action",
-              "id": "ts0031",
-              "definitionId": "get",
-              "connectionId": "tsvmixpanel",
-              "options": {
-               "url": "isimlik/hepsi/goster",
-               "header": "",
-               "jsonResultDataVariable": "",
-               "result_stringify": true,
-               "statusCodeVariable": ""
-              },
-              "upgradeIndex": 3
-             }
-            ],
-            "else_actions": [
-             {
-              "type": "action",
-              "id": "ts0032",
-              "definitionId": "get",
-              "connectionId": "tsvmixpanel",
-              "options": {
-               "url": "isimlik/hepsi/gizle",
                "header": "",
                "jsonResultDataVariable": "",
                "result_stringify": true,
@@ -738,9 +598,9 @@
        "rotaryActions": false
       },
       "style": {
-       "text": "HAZIR AYAR\n$(custom:secim)",
+       "text": "HAZIR AYAR\n$(custom:hazirAd)",
        "textExpression": false,
-       "size": "auto",
+       "size": "14",
        "alignment": "center:center",
        "pngalignment": "center:center",
        "color": 16777215,
@@ -748,7 +608,176 @@
        "show_topbar": "default",
        "png64": null
       },
-      "feedbacks": [],
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0032",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "1": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false
+      },
+      "style": {
+       "text": "KAYAN HIZ\n$(custom:kayanSure)",
+       "textExpression": false,
+       "size": "14",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 726052,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0033",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "2": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false
+      },
+      "style": {
+       "text": "SORU\n$(custom:soruAd)",
+       "textExpression": false,
+       "size": "14",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 726052,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0034",
+        "definitionId": "variable_value",
+        "connectionId": "internal",
+        "options": {
+         "variable": "custom:kart",
+         "op": "eq",
+         "value": "1"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 14036282,
+         "color": 16777215
+        }
+       },
+       {
+        "type": "feedback",
+        "id": "ts0035",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [],
+         "up": []
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "3": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": false
+      },
+      "style": {
+       "text": "BOŞ YER\n$(custom:bosYer)",
+       "textExpression": false,
+       "size": "14",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 726052,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0036",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
+       }
+      ],
       "steps": {
        "0": {
         "action_sets": {
@@ -773,7 +802,7 @@
       "style": {
        "text": "HAZIR AYAR",
        "textExpression": false,
-       "size": "auto",
+       "size": "14",
        "alignment": "center:center",
        "pngalignment": "center:center",
        "color": 16777215,
@@ -781,18 +810,33 @@
        "show_topbar": "default",
        "png64": null
       },
-      "feedbacks": [],
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0040",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
+       }
+      ],
       "steps": {
        "0": {
         "action_sets": {
          "down": [
           {
            "type": "action",
-           "id": "ts0034",
+           "id": "ts0037",
            "definitionId": "get",
            "connectionId": "tsvmixpanel",
            "options": {
-            "url": "hazir/$(custom:secim)",
+            "url": "hazir/uygula",
             "header": "",
             "jsonResultDataVariable": "",
             "result_stringify": true,
@@ -805,25 +849,323 @@
          "rotate_left": [
           {
            "type": "action",
-           "id": "ts0035",
-           "definitionId": "custom_variable_set_expression",
-           "connectionId": "internal",
+           "id": "ts0038",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
            "options": {
-            "name": "secim",
-            "expression": "$(custom:secim) > 1 ? $(custom:secim) - 1 : 1"
-           }
+            "url": "hazir/onceki",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
           }
          ],
          "rotate_right": [
           {
            "type": "action",
-           "id": "ts0036",
-           "definitionId": "custom_variable_set_expression",
-           "connectionId": "internal",
+           "id": "ts0039",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
            "options": {
-            "name": "secim",
-            "expression": "$(custom:secim) + 1"
+            "url": "hazir/sonraki",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
+          }
+         ]
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "1": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": true
+      },
+      "style": {
+       "text": "KAYAN HIZ",
+       "textExpression": false,
+       "size": "14",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 726052,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0043",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [],
+         "up": [],
+         "rotate_left": [
+          {
+           "type": "action",
+           "id": "ts0041",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
+           "options": {
+            "url": "kayan/yavas",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
+          }
+         ],
+         "rotate_right": [
+          {
+           "type": "action",
+           "id": "ts0042",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
+           "options": {
+            "url": "kayan/hizli",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
+          }
+         ]
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "2": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": true
+      },
+      "style": {
+       "text": "SORU",
+       "textExpression": false,
+       "size": "14",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 726052,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0050",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [
+          {
+           "type": "action",
+           "id": "ts0047",
+           "definitionId": "logic_if",
+           "connectionId": "internal",
+           "options": {},
+           "children": {
+            "condition": [
+             {
+              "type": "feedback",
+              "id": "ts0044",
+              "definitionId": "variable_value",
+              "connectionId": "internal",
+              "options": {
+               "variable": "custom:kart",
+               "op": "eq",
+               "value": "1"
+              },
+              "isInverted": false
+             }
+            ],
+            "actions": [
+             {
+              "type": "action",
+              "id": "ts0045",
+              "definitionId": "get",
+              "connectionId": "tsvmixpanel",
+              "options": {
+               "url": "kart/kaldir",
+               "header": "",
+               "jsonResultDataVariable": "",
+               "result_stringify": true,
+               "statusCodeVariable": ""
+              },
+              "upgradeIndex": 3
+             }
+            ],
+            "else_actions": [
+             {
+              "type": "action",
+              "id": "ts0046",
+              "definitionId": "get",
+              "connectionId": "tsvmixpanel",
+              "options": {
+               "url": "soru/goster",
+               "header": "",
+               "jsonResultDataVariable": "",
+               "result_stringify": true,
+               "statusCodeVariable": ""
+              },
+              "upgradeIndex": 3
+             }
+            ]
            }
+          }
+         ],
+         "up": [],
+         "rotate_left": [
+          {
+           "type": "action",
+           "id": "ts0048",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
+           "options": {
+            "url": "soru/onceki",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
+          }
+         ],
+         "rotate_right": [
+          {
+           "type": "action",
+           "id": "ts0049",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
+           "options": {
+            "url": "soru/sonraki",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
+          }
+         ]
+        },
+        "options": {
+         "runWhileHeld": []
+        }
+       }
+      },
+      "localVariables": []
+     },
+     "3": {
+      "type": "button",
+      "options": {
+       "stepProgression": "auto",
+       "rotaryActions": true
+      },
+      "style": {
+       "text": "BOŞ YER",
+       "textExpression": false,
+       "size": "14",
+       "alignment": "center:center",
+       "pngalignment": "center:center",
+       "color": 16777215,
+       "bgcolor": 726052,
+       "show_topbar": "default",
+       "png64": null
+      },
+      "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts0053",
+        "definitionId": "check_expression",
+        "connectionId": "internal",
+        "options": {
+         "expression": "$(internal:time_unix) - $(custom:nabiz) > 20"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 4473924,
+         "color": 10132122
+        }
+       }
+      ],
+      "steps": {
+       "0": {
+        "action_sets": {
+         "down": [],
+         "up": [],
+         "rotate_left": [
+          {
+           "type": "action",
+           "id": "ts0051",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
+           "options": {
+            "url": "bosyer/onceki",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
+          }
+         ],
+         "rotate_right": [
+          {
+           "type": "action",
+           "id": "ts0052",
+           "definitionId": "get",
+           "connectionId": "tsvmixpanel",
+           "options": {
+            "url": "bosyer/sonraki",
+            "header": "",
+            "jsonResultDataVariable": "",
+            "result_stringify": true,
+            "statusCodeVariable": ""
+           },
+           "upgradeIndex": 3
           }
          ]
         },
@@ -924,11 +1266,35 @@
    "persistCurrentValue": false,
    "sortOrder": 12
   },
-  "secim": {
-   "description": "Döner düğmede seçili hazır ayarın sırası",
-   "defaultValue": "1",
-   "persistCurrentValue": true,
+  "hazirAd": {
+   "description": "Döner düğme 1: programda seçili hazır ayar",
+   "defaultValue": "",
+   "persistCurrentValue": false,
    "sortOrder": 13
+  },
+  "kayanSure": {
+   "description": "Kayan yazının bir tur süresi",
+   "defaultValue": "",
+   "persistCurrentValue": false,
+   "sortOrder": 14
+  },
+  "soruAd": {
+   "description": "Döner düğme 3: soru listesinde seçili yorum",
+   "defaultValue": "",
+   "persistCurrentValue": false,
+   "sortOrder": 15
+  },
+  "bosYer": {
+   "description": "Döner düğme 4: boş yerde ne gösterildiği",
+   "defaultValue": "",
+   "persistCurrentValue": false,
+   "sortOrder": 16
+  },
+  "nabiz": {
+   "description": "Program açıkken birkaç saniyede bir güncellenir; 20 sn gelmezse tuşlar gri olur",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 17
   }
  },
  "instances": {

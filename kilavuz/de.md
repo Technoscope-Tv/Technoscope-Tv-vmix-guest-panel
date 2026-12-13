@@ -163,9 +163,16 @@ Der Bereich **YouTube-Kommentare** zeigt eingehende Kommentare (neueste oben): *
 2. In Companion **Import / Export → Import** wählen, die Datei auswählen und **Full import** wählen. Das ersetzt Tasten, Verbindungen und Variablen in Companion, bei einer neuen Installation kein Problem. Fehlt das Modul Generic HTTP, unter **Modules** installieren.
 3. Im Programm auf dem Reiter **Steuerpanel** **Status an Companion melden** anhaken.
 
-Tasten: obere Reihe **CANLI** (LIVE), **ÜST YAZI** (obere Zeile), **YER** (Ort), **SAAT** (Uhr); untere Reihe **KAYAN YAZI** (Laufschrift), **YORUMLAR** (YouTube-Kommentare in der Laufschrift), **SORU KARTI** (Fragekarte), **İSİMLİKLER** (Bauchbinden). Eingeschaltet leuchtet die Taste rot, ausgeschaltet grün; Drücken schaltet um. **İSİMLİKLER** zeigt alle Bauchbinden, wenn alle aus sind, und blendet alle aus, wenn mindestens eine an ist.
+Tasten: obere Reihe **CANLI** (LIVE), **ÜST YAZI** (obere Zeile), **YER** (Ort), **SAAT** (Uhr); untere Reihe **KAYAN YAZI** (Laufschrift), **YORUMLAR** (YouTube-Kommentare in der Laufschrift), **SORU KARTI** (Fragekarte). Eingeschaltet leuchtet die Taste rot, ausgeschaltet grün; Drücken schaltet um. Ist das Programm geschlossen oder hat Companion seit 20 Sekunden keinen Status bekommen, werden die Tasten grau.
 
-Der erste Drehregler links wählt eine Vorlage: Drehen ändert die Nummer auf dem Touch-Streifen (z. B. **HAZIR AYAR 3**), Drücken lädt diese Vorlage und sendet sie. Die Nummer ist die Position in der Vorlagenliste auf dem Reiter **Gäste**. Die anderen drei Drehregler sind frei. Läuft das Programm auf einem anderen Rechner, in Companion unter **Connections → vMixPanel** `localhost` durch dessen IP-Adresse ersetzen.
+Drehregler (von links nach rechts; der Touch-Streifen zeigt die aktuelle Auswahl):
+
+1. **Vorlage:** Drehen bewegt die Auswahl in der Vorlagenliste auf dem Reiter **Gäste** und zeigt ihren Namen; Drücken lädt die Vorlage und sendet sie.
+2. **Laufschrift-Tempo:** nach rechts schneller, nach links langsamer (2 Sekunden pro Klick). Der Streifen zeigt die Dauer eines Durchlaufs.
+3. **Frage:** Drehen blättert durch die Kommentare der Frageliste (z. B. **2/5 Ayşe**); Drücken zeigt den gewählten Kommentar auf der Fragekarte, erneutes Drücken bei sichtbarer Karte blendet sie aus.
+4. **Freier Platz:** wählt, was der freie Platz in der Video-Anordnung mit 5 Gästen zeigt: Fragekarte, Wechselkurse, RSS-Schlagzeilen, Logo oder nichts.
+
+Läuft das Programm auf einem anderen Rechner, in Companion unter **Connections → vMixPanel** `localhost` durch dessen IP-Adresse ersetzen. Öffnet sich Companion unter einer Netzwerkadresse (z. B. `http://192.168.1.10:8000`), diese Adresse im Feld **Companion-Adresse** des Programms eintragen, ohne Zusätze wie `/buttons/1`.
 
 **Stream Deck / Bitfocus Companion** (falls vorhanden):
 
@@ -181,6 +188,10 @@ Der erste Drehregler links wählt eine Vorlage: Drehen ändert die Nummer auf de
 | `canli/degistir` (goster, gizle) | LIVE-Badge |
 | `kayan/degistir` (goster, gizle) | Laufschrift |
 | `hazir/1`, `hazir/Sonntagsrunde` | Vorlage (Nummer oder Name) laden und auf Sendung |
+| `hazir/sonraki`, `hazir/onceki`, `hazir/uygula` | Auswahl in der Vorlagenliste ändern / gewählte Vorlage senden |
+| `kayan/hizli`, `kayan/yavas` | Laufschrift 2 Sekunden schneller / langsamer |
+| `soru/sonraki`, `soru/onceki`, `soru/goster` | Auswahl in der Frageliste ändern / gewählten Kommentar auf der Karte zeigen |
+| `bosyer/sonraki`, `bosyer/onceki` | Ändern, was der freie Platz in der Video-Anordnung mit 5 Gästen zeigt |
 | `gonder` | Auf Sendung (F5) |
 
 - Standardmäßig erreicht nur dieser Rechner die Adresse. Läuft Companion woanders, **Andere Rechner im Netzwerk zulassen** ankreuzen und in Companion die IP dieses Rechners statt `localhost` verwenden; die Windows-Firewall fragt eventuell einmal.
@@ -199,6 +210,8 @@ Der erste Drehregler links wählt eine Vorlage: Drehen ändert die Nummer auf de
 | `ust` | Obere Zeile |
 | `yer` | Ort |
 | `saat` | Uhr |
+| `hazirAd`, `kayanSure`, `soruAd`, `bosYer` | Was die Drehregler auf dem Streifen zeigen |
+| `nabiz` | Ob das Programm läuft (Tasten werden grau) |
 
 1. In Companion diese Variablen einmal unter **Variables → Custom Variables** anlegen (Startwert 0).
 2. Tastenhintergrund auf die "Aus"-Farbe setzen (z. B. grün).

@@ -167,9 +167,16 @@ Video oynarken konukların küçük pencerelerde konuşması için ikinci bir gr
 2. Companion'da **Import / Export → Import** ile dosyayı seçin ve **Full import** deyin. Bu, Companion'daki tuşların, bağlantıların ve değişkenlerin yerine geçer; Companion'ı yeni kurduysanız sorun yok. Generic HTTP modülü Companion'da yoksa **Modules** bölümünden yükleyin.
 3. Programda **Kontrol paneli** sekmesinde **Durumu Companion'a bildir** kutusunu işaretleyin.
 
-Tuşlar: üst sıra **CANLI**, **ÜST YAZI**, **YER**, **SAAT**; alt sıra **KAYAN YAZI**, **YORUMLAR** (kayan yazıdaki YouTube yorumları), **SORU KARTI**, **İSİMLİKLER**. Açık olan tuş kırmızı, kapalı olan yeşil yanar; basınca açılır / kapanır. **İSİMLİKLER** hepsi kapalıyken hepsini gösterir, en az biri açıksa hepsini gizler.
+Tuşlar: üst sıra **CANLI**, **ÜST YAZI**, **YER**, **SAAT**; alt sıra **KAYAN YAZI**, **YORUMLAR** (kayan yazıdaki YouTube yorumları), **SORU KARTI**. Açık olan tuş kırmızı, kapalı olan yeşil yanar; basınca açılır / kapanır. Program kapalıysa ya da Companion'a 20 saniyedir durum gelmiyorsa tuşlar gri olur.
 
-Soldaki ilk döner düğme hazır ayarları seçer: çevirince dokunmatik şeritte sıra numarası değişir (**HAZIR AYAR 3** gibi), düğmeye basınca o sıradaki hazır ayar yüklenir ve yayına gider. Sıra, **Konuklar** sekmesindeki hazır ayar listesindeki sıradır. Diğer üç döner düğme boştur. Program başka bir bilgisayardaysa Companion'da **Connections → vMixPanel** bağlantısında `localhost` yerine o bilgisayarın IP adresini yazın.
+Döner düğmeler (soldan sağa; dokunmatik şeritte o anki seçim yazar):
+
+1. **Hazır ayar:** çevirince **Konuklar** sekmesindeki hazır ayar listesinde seçim ileri / geri gider, şeritte adı yazar; basınca o hazır ayar yüklenir ve yayına gider.
+2. **Kayan hız:** sağa çevirince kayan yazı hızlanır, sola çevirince yavaşlar (her tık 2 saniye). Şeritte bir turun süresi yazar.
+3. **Soru:** çevirince soru listesindeki yorumlar arasında gezer (şeritte **2/5 Ayşe** gibi); basınca seçili yorum soru kartında görünür, kart ekrandayken basınca kart kalkar.
+4. **Boş yer:** 5 konuklu video düzenindeki boş yerde ne gösterileceğini seçer: soru kartı, döviz kurları, RSS başlıkları, logo ya da boş.
+
+Program başka bir bilgisayardaysa Companion'da **Connections → vMixPanel** bağlantısında `localhost` yerine o bilgisayarın IP adresini yazın. Companion başka bir ağ adresinde açılıyorsa (örn. `http://192.168.1.10:8000`), programdaki **Companion adresi** kutusuna bu adresi yazın; sonuna `/buttons/1` gibi bir şey eklemeyin.
 
 **Stream Deck / Bitfocus Companion** (varsa):
 
@@ -185,6 +192,10 @@ Soldaki ilk döner düğme hazır ayarları seçer: çevirince dokunmatik şerit
 | `canli/degistir` (goster, gizle) | CANLI rozeti |
 | `kayan/degistir` (goster, gizle) | Kayan yazı |
 | `hazir/1`, `hazir/Pazar sohbeti` | Hazır ayarı (sıra numarası ya da adıyla) yükle ve yayına gönder |
+| `hazir/sonraki`, `hazir/onceki`, `hazir/uygula` | Hazır ayar listesinde seçimi değiştir / seçiliyi yayına gönder |
+| `kayan/hizli`, `kayan/yavas` | Kayan yazıyı 2 saniye hızlandır / yavaşlat |
+| `soru/sonraki`, `soru/onceki`, `soru/goster` | Soru listesinde seçimi değiştir / seçili yorumu kartta göster |
+| `bosyer/sonraki`, `bosyer/onceki` | 5 konuklu video düzenindeki boş yerde gösterileni değiştir |
 | `gonder` | Yayına gönder (F5) |
 
 - Varsayılan olarak adrese sadece bu bilgisayar erişir. Companion başka bir bilgisayardaysa **Ağdaki diğer bilgisayarlar da erişebilsin** kutusunu işaretleyin ve Companion'da `localhost` yerine bu bilgisayarın IP adresini yazın; Windows güvenlik duvarı bir kez izin isteyebilir.
@@ -203,6 +214,8 @@ Soldaki ilk döner düğme hazır ayarları seçer: çevirince dokunmatik şerit
 | `ust` | Üst etiket |
 | `yer` | Yer bilgisi |
 | `saat` | Saat |
+| `hazirAd`, `kayanSure`, `soruAd`, `bosYer` | Döner düğmelerin şeritte gösterdiği seçim |
+| `nabiz` | Program açık mı (tuşları griye çevirmek için) |
 
 1. Companion'da **Variables → Custom Variables** bölümünde bu adlarla değişkenleri bir kez oluşturun (başlangıç değeri 0).
 2. Tuşun arka planını kapalı rengine (örn. yeşil) ayarlayın.
