@@ -82,12 +82,13 @@ jobs:
             $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\kart-$d.png",$d,"acik","6" -Wait -PassThru
             "kart-$d.png: $($p.ExitCode)"
           }
-          foreach ($s in @(@("video","1"),@("yayin","2"),@("logo","4"),@("kontrol","7"))) {
-            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\$($s[0])-tr.png","tr","acik",$s[1] -Wait -PassThru
+          foreach ($s in @(@("video","1","-1"),@("video5","1","7"),@("yayin","2","-1"),@("gorunum-logo","3","1"),@("logo","4","-1"),@("kontrol","7","-1"))) {
+            $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\$($s[0])-tr.png","tr","acik",$s[1],$s[2] -Wait -PassThru
             "$($s[0])-tr.png: $($p.ExitCode)"
           }
       - name: Ekran görüntülerini repoya kaydet
-        if: github.ref == 'refs/heads/main'
+        # GEÇİCİ (v3.1 deneme dalı): main'e almadan önce geri alınacak
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/project-thread-cf04xq'
         shell: pwsh
         continue-on-error: true
         run: |

@@ -508,6 +508,23 @@
     background: rgba(var(--panel-dark-rgb), 0.85); border: 1px solid rgba(var(--frame-rgb), 0.35);
     padding: 7px 16px; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,0.5);
   }
+  /* v3.1 videolu çıkış: tek sayıda konukta boş kalan yer (soru kartı, döviz, RSS ya da logo) */
+  .bos-kutu {
+    position: absolute; z-index: 5; display: none; box-sizing: border-box; overflow: hidden;
+    flex-direction: column; justify-content: center; gap: 8px; padding: 16px 20px;
+    background: linear-gradient(160deg, rgb(var(--panel-dark-rgb)) 0%, rgb(var(--panel-rgb)) 100%);
+    border: 1px solid rgba(var(--frame-rgb), 0.7); border-left: 5px solid rgb(var(--accent-rgb)); border-radius: var(--fb-r);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); color: var(--name-color);
+  }
+  .bos-kutu.acik { display: flex; }
+  .bos-kutu.logo { align-items: center; border-left-width: 1px; }
+  .bos-baslik { display: flex; align-items: center; gap: 10px; font-family: 'Chakra Petch', sans-serif; font-weight: 700; font-size: 17px; letter-spacing: 1.5px; color: rgb(var(--accent-rgb)); }
+  .bos-baslik svg { width: 30px; height: 21px; flex-shrink: 0; }
+  .bos-ad { color: var(--text-muted); font-family: 'Inter', sans-serif; letter-spacing: 0.3px; font-weight: 600; }
+  .bos-metin { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 24px; line-height: 1.25; overflow: hidden; }
+  .bos-satir { display: flex; justify-content: space-between; gap: 12px; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 22px; border-bottom: 1px solid rgba(var(--frame-rgb), 0.35); padding-bottom: 4px; }
+  .bos-satir b { color: rgb(var(--accent-rgb)); font-weight: 700; }
+  .bos-kutu img { max-width: 80%; max-height: 80%; object-fit: contain; }
   .ek-logo { position: absolute; z-index: 50; height: auto; pointer-events: none; display: none; }
 </style>
 </head>
@@ -525,6 +542,7 @@
   </div>
 
   <div class="guests" id="guests"></div>
+  <div class="bos-kutu" id="bosKutu"></div>
   <img class="ek-logo" id="ekLogo" alt="">
   <div class="kose-kutu" id="koseSolUst"></div>
   <div class="kose-kutu" id="koseSagUst"></div>
@@ -679,7 +697,7 @@
 
   // Konuklar + Video çıkışı (…?vmix&video; v2.0 adresi &dsf de çalışır): video alanı + en fazla 5 konuk, ayarlar.js → dsf
   var DSF = /[?&](video|dsf)\b/i.test(location.search);
-  var videoCerceve = null;
+  var videoCerceve = null, bosAlan = null;
   // v3.0 hazır çıkışlar: …&k=3 … &k=6 (videolu: …&video&k=3 …); konuk sayısı sabit, yerleşim programdan hazır gelir
   var SABIT = (/[?&]k=([3-6])\b/i.exec(location.search) || [])[1] || "";
   function yerlestir(cfg) {
@@ -693,6 +711,7 @@
       });
     }
     var dsf = DSF && cfg.dsf && cfg.dsf.pencereler && cfg.dsf.pencereler.length ? cfg.dsf : null;
+    bosAlan = dsf && dsf.bos ? dsf.bos : null;
     var p = dsf ? dsf.pencereler : cfg.pencereler && cfg.pencereler.length ? cfg.pencereler : VARSAYILAN.pencereler;
     var c0 = cfg.cerceve || VARSAYILAN.cerceve, fb = Math.max(0, Math.min(20, Number(c0.kalinlik)));
     if (isNaN(fb)) fb = 2;
@@ -844,6 +863,7 @@
     else { adres = ROUND_LOGO; sinif = "brand-logo-round"; }
     if (adres !== sonLogo) { sonLogo = adres; img.src = adres; }
     if (img.className !== sinif) img.className = sinif;
+    bosKutuKur(cfg);
 
     var ek = cfg.ekLogo || {}, ei = document.getElementById("ekLogo");
     if (ek.goster && ek.yol) {
@@ -950,8 +970,69 @@
   }
   function kartDenetle() {
     var acik = !!(kart && kart.goster && kart.metin && (!kart.bitis || Date.now() < kart.bitis));
-    document.getElementById("soruKart").classList.toggle("acik", acik);
-    document.getElementById("topicArea").classList.toggle("kart-acik", acik);
+    // v3.1: videolu çıkışta boş yer "Soru kartı" ise soru orada görünür, alt banttaki kart açılmaz
+    var kutuda = !!(bosAlan && bosTur === "soru");
+    document.getElementById("soruKart").classList.toggle("acik", acik && !kutuda);
+    document.getElementById("topicArea").classList.toggle("kart-acik", acik && !kutuda);
+    if (kutuda) {
+      var b = document.getElementById("bosKutu"), an = acik ? (kart.ad || "") + "|" + kart.metin + "|" + !!kart.youtube : "";
+      if (b.dataset.soru !== an) {
+        b.dataset.soru = an; b.innerHTML = "";
+        if (acik) {
+          var bs = document.createElement("div"); bs.className = "bos-baslik";
+          if (kart.youtube) bs.innerHTML = document.getElementById("soruYt").outerHTML.replace(' id="soruYt"', "").replace(/style="[^"]*"/, "");
+          var et = document.createElement("span"); et.textContent = SORU[sonCfg && sonCfg.dil] || SORU.tr; bs.appendChild(et);
+          if (kart.ad) { var ad = document.createElement("span"); ad.className = "bos-ad"; ad.textContent = kart.ad; bs.appendChild(ad); }
+          var m = document.createElement("div"); m.className = "bos-metin"; m.textContent = kart.metin;
+          b.appendChild(bs); b.appendChild(m);
+          for (var px = 26; px >= 14; px -= 2) { m.style.fontSize = px + "px"; if (b.scrollHeight <= b.clientHeight + 1) break; }
+        }
+      }
+      b.classList.toggle("acik", acik);
+    }
+  }
+
+  // v3.1: videolu çıkışta boş kalan yer (5 konuk): soru kartı, döviz, RSS başlıkları, logo ya da boş
+  var bosTur = "", bosAnahtar = "", rssSira = 0, rssZaman = null;
+  function bosKutuKur(cfg) {
+    var b = document.getElementById("bosKutu"), by = cfg.bosYer || {};
+    bosTur = bosAlan ? by.tur || "soru" : "";
+    if (bosAlan) b.style.cssText = "left:" + bosAlan.x + "px;top:" + bosAlan.y + "px;width:" + bosAlan.w + "px;height:" + bosAlan.h + "px;";
+    b.classList.toggle("logo", bosTur === "logo");
+    var satirlar = Array.isArray(by.satirlar) ? by.satirlar : [];
+    var an = bosTur + "|" + (by.baslik || "") + "|" + satirlar.join("\n") + "|" + document.getElementById("brandLogoImg").src;
+    if (bosTur === "soru") {
+      if (bosAnahtar !== "soru") { if (rssZaman) { clearInterval(rssZaman); rssZaman = null; } b.innerHTML = ""; b.dataset.soru = "-"; b.classList.remove("acik"); }
+      bosAnahtar = "soru"; kartDenetle(); return;
+    }
+    if (an === bosAnahtar) return;
+    bosAnahtar = an; b.innerHTML = ""; b.dataset.soru = "";
+    if (rssZaman) { clearInterval(rssZaman); rssZaman = null; }
+    var acik = false;
+    if (bosTur === "logo") {
+      var im = document.createElement("img"); im.src = document.getElementById("brandLogoImg").src; b.appendChild(im); acik = true;
+    } else if ((bosTur === "doviz" || bosTur === "rss") && satirlar.length) {
+      var bs = document.createElement("div"); bs.className = "bos-baslik"; bs.textContent = by.baslik || ""; b.appendChild(bs);
+      if (bosTur === "doviz") {
+        satirlar.forEach(function (x) {
+          var i = x.lastIndexOf(" "), r = document.createElement("div"); r.className = "bos-satir";
+          var a = document.createElement("span"); a.textContent = i > 0 ? x.slice(0, i) : x; var v = document.createElement("b"); v.textContent = i > 0 ? x.slice(i + 1) : "";
+          r.appendChild(a); r.appendChild(v); b.appendChild(r);
+        });
+      } else {
+        var m = document.createElement("div"); m.className = "bos-metin"; b.appendChild(m);
+        var goster = function () {
+          m.style.transition = "none"; m.style.opacity = 0;
+          m.textContent = satirlar[rssSira++ % satirlar.length];
+          for (var px = 26; px >= 14; px -= 2) { m.style.fontSize = px + "px"; if (b.scrollHeight <= b.clientHeight + 1) break; }
+          requestAnimationFrame(function () { m.style.transition = "opacity .5s ease"; m.style.opacity = 1; });
+        };
+        goster(); rssZaman = setInterval(goster, 8000);
+      }
+      acik = true;
+    }
+    b.classList.toggle("acik", acik);
+    kartDenetle();
   }
   setInterval(kartDenetle, 250);
 
