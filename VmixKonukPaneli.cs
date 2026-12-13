@@ -2030,7 +2030,7 @@ namespace Technoscope
         public static volatile string Durum = "";
         public static volatile bool Bagli;
 
-        public static readonly string[] Adlar = { "isimlik1", "isimlik2", "isimlik3", "isimlik4", "isimlik5", "isimlik6", "isimlik7", "isimlik8", "isimlik9", "canli", "kayan", "yorumlar", "kart" };
+        public static readonly string[] Adlar = { "isimlik1", "isimlik2", "isimlik3", "isimlik4", "isimlik5", "isimlik6", "canli", "kayan", "yorumlar", "kart" };
 
         // 1 = ekranda / açık, 0 = kapalı
         public static Dictionary<string, string> Degerler(Ayar a, bool kartAcik)
@@ -2905,7 +2905,7 @@ namespace Technoscope
                 kontrol(ky2.StartsWith("hazir/") && Depo.HazirBul(ha.Hazirlar, ky2.Substring(6)).Ad == "Şükrü Öğle", "Companion: hazir/<ad> (Türkçe harf, boşluk)");
                 Depo.Kaydet(ayarDosya, ha);
                 var hc = Depo.Yukle(ayarDosya);
-                kontrol(hc.Hazirlar.Count == 2 && hc.Hazirlar[0].Ad == "Pazar / Sohbeti" && hc.Hazirlar[0].D["k0ad"] == "Deniz" && hc.Hazirlar[1].D["sayi"] == "7" && hc.GundemBoyutu == 120 && hc.IsimlikYeri == 1, "Ayar kaydet / yükle: hazır ayarlar, gündem boyutu, isimlik yeri");
+                kontrol(hc.Hazirlar.Count == 2 && hc.Hazirlar[0].Ad == "Pazar / Sohbeti" && hc.Hazirlar[0].D["k0ad"] == "Deniz" && hc.Hazirlar[1].D["sayi"] == "6" && hc.GundemBoyutu == 120 && hc.IsimlikYeri == 1, "Ayar kaydet / yükle: hazır ayarlar, gündem boyutu, isimlik yeri");
                 // ---- Dışa / içe aktar ----
                 string logo2 = Path.Combine(tmp, "kaynak", "logo2.png");
                 using (var bmp = new Bitmap(6, 4)) bmp.Save(logo2, System.Drawing.Imaging.ImageFormat.Png);
@@ -4184,7 +4184,7 @@ namespace Technoscope
         void KompDurumYaz()
         {
             if (lblComp == null) return;
-            lblComp.Text = (CompanionDurum.Durum != "" ? "● " + CompanionDurum.Durum + "\n" : "") + Dil.T("Değişkenler: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = açık, 0 = kapalı). Ayrıntı: kılavuz → Stream Deck tuş renkleri.", "Variables: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = on, 0 = off). Details: manual → Stream Deck button colours.", "Variablen: isimlik1 … isimlik9, canli, kayan, yorumlar, kart (1 = an, 0 = aus). Details: Handbuch → Stream-Deck-Tastenfarben.");
+            lblComp.Text = (CompanionDurum.Durum != "" ? "● " + CompanionDurum.Durum + "\n" : "") + Dil.T("Değişkenler: isimlik1 … isimlik6, canli, kayan, yorumlar, kart (1 = açık, 0 = kapalı). Ayrıntı: kılavuz → Stream Deck tuş renkleri.", "Variables: isimlik1 … isimlik6, canli, kayan, yorumlar, kart (1 = on, 0 = off). Details: manual → Stream Deck button colours.", "Variablen: isimlik1 … isimlik6, canli, kayan, yorumlar, kart (1 = an, 0 = aus). Details: Handbuch → Stream-Deck-Tastenfarben.");
         }
 
         // vMix'te programdaki giriş (anahtar); geçiş düğmesi ve kontrol paneli bunu gösterir

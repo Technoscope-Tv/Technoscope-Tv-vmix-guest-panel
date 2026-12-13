@@ -181,7 +181,7 @@ The **YouTube comments** section lists incoming comments (newest first): **+ Que
 
 | Variable | Shows |
 |---|---|
-| `isimlik1` … `isimlik9` | Whether that guest's strap is on air |
+| `isimlik1` … `isimlik6` | Whether that guest's strap is on air |
 | `canli` | LIVE badge |
 | `kayan` | Ticker |
 | `yorumlar` | YouTube comments in the ticker |

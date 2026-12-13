@@ -181,7 +181,7 @@ Der Bereich **YouTube-Kommentare** zeigt eingehende Kommentare (neueste oben): *
 
 | Variable | Zeigt |
 |---|---|
-| `isimlik1` … `isimlik9` | Ob die Bauchbinde dieses Gastes auf Sendung ist |
+| `isimlik1` … `isimlik6` | Ob die Bauchbinde dieses Gastes auf Sendung ist |
 | `canli` | LIVE-Badge |
 | `kayan` | Laufschrift |
 | `yorumlar` | YouTube-Kommentare in der Laufschrift |

@@ -185,7 +185,7 @@ Video oynarken konukların küçük pencerelerde konuşması için ikinci bir gr
 
 | Değişken | Ne gösterir |
 |---|---|
-| `isimlik1` … `isimlik9` | O konuğun isimliği ekranda mı |
+| `isimlik1` … `isimlik6` | O konuğun isimliği ekranda mı |
 | `canli` | CANLI rozeti |
 | `kayan` | Kayan yazı |
 | `yorumlar` | Kayan yazıdaki YouTube yorumları |
