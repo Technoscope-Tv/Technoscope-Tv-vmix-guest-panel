@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.4.0.0")]
+[assembly: AssemblyVersion("3.5.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -435,6 +435,25 @@ namespace Technoscope
         public static List<Giris> Girisler(string adres, out string programdaki) { return Coz(Al(Kok(adres)), out programdaki); }
 
         public static void Gec(string adres, string anahtar) { Al(Kok(adres) + "?Function=CutDirect&Input=" + Uri.EscapeDataString(anahtar)); }
+
+        // v3.5: çıkışı vMix'e Web Browser girişi olarak ekler ve adını verir. Yeni girişin anahtarı döner.
+        public static string BrowserEkle(string adres, string url, string ad)
+        {
+            string kok = Kok(adres), pr;
+            var once = new HashSet<string>(); foreach (var g in Coz(Al(kok), out pr)) once.Add(g.Anahtar);
+            Al(kok + "?Function=AddInput&Value=" + Uri.EscapeDataString("Browser|" + url));
+            for (int i = 0; i < 20; i++)
+            {
+                Thread.Sleep(400);
+                foreach (var g in Coz(Al(kok), out pr))
+                    if (!once.Contains(g.Anahtar))
+                    {
+                        Al(kok + "?Function=SetInputName&Input=" + Uri.EscapeDataString(g.Anahtar) + "&Value=" + Uri.EscapeDataString(ad));
+                        return g.Anahtar;
+                    }
+            }
+            throw new Exception(Dil.T("giriş eklendi ama vMix'te bulunamadı, adı verilemedi", "input added but not found in vMix, could not name it", "Eingang hinzugefügt, aber in vMix nicht gefunden; Name nicht gesetzt"));
+        }
     }
 
     static class Yerlesim
@@ -4703,6 +4722,10 @@ namespace Technoscope
             var txtAg = new TextBox { Location = new Point(14, 308), Size = new Size(320, 26), ReadOnly = true };
             var btnAg = new Button { Text = Dil.T("Kopyala", "Copy", "Kopieren"), Location = new Point(340, 306), Size = new Size(86, 30), FlatStyle = FlatStyle.System };
             p.Controls.Add(Gri(Dil.T("vMix → Add Input → Web Browser → URL; Width / Height ana girişle aynı. Her çıkış ayrı bir giriş olur; yayında sadece vMix'te giriş değiştirin.", "vMix → Add Input → Web Browser → URL; Width / Height as the main input. Each output is its own input; on air just switch inputs in vMix.", "vMix → Add Input → Web Browser → URL; Width / Height wie der Haupteingang. Jeder Ausgang ist ein eigener Eingang; in der Sendung nur umschalten."), 14, 346, 420, 60));
+            // v3.5: "vMix'e ekle": bu çıkışı vMix'e Web Browser girişi olarak ekler, adını da verir (örn. "5 konuk + video")
+            var btnEkle = new Button { Text = Dil.T("vMix'e ekle", "Add to vMix", "Zu vMix hinzufügen"), Location = new Point(440, 232), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
+            var lblEkle = Gri("", 440, 270, 500, 60);
+            ipucu.SetToolTip(btnEkle, Dil.T("vMix adresi vMix sekmesinde. vMix aynı bilgisayardaysa yukarıdaki adres, değilse ağ adresi eklenir.", "The vMix address is on the vMix tab. If vMix runs on this computer the address above is added, otherwise the network address.", "Die vMix-Adresse steht im Reiter vMix. Läuft vMix auf diesem Rechner, wird die obere Adresse genutzt, sonst die Netzwerkadresse."));
             var onizleme = new Panel { Location = new Point(440, 4), Size = new Size(384, 216), BorderStyle = BorderStyle.FixedSingle };
             onizleme.Paint += (o, e) =>
             {
@@ -4749,6 +4772,7 @@ namespace Technoscope
                 string ip = KontrolSunucu.YerelIp();
                 txtAg.Text = "http://" + (ip != "" ? ip : "localhost") + ":" + A.KontrolPort + "/grafik/?vmix" + ek;
                 onizleme.Invalidate();
+                lblEkle.Text = "";
                 dolduruluyor = false;
             };
             cmb.SelectedIndexChanged += (o, e) =>
@@ -4766,7 +4790,23 @@ namespace Technoscope
             btnKonum.Click += (o, e) => KonumlariGoster(vid(), sayi());
             btnUrl.Click += (o, e) => { if (txtUrl.Text != "") try { Clipboard.SetText(txtUrl.Text); } catch { } };
             btnAg.Click += (o, e) => { if (txtAg.Text != "") try { Clipboard.SetText(txtAg.Text); } catch { } };
-            p.Controls.AddRange(new Control[] { baslik, aciklama, cmb, cmb2, btnKonum, txtUrl, btnUrl, txtAg, btnAg, onizleme });
+            btnEkle.Click += (o, e) =>
+            {
+                if (Demo) return;
+                string adres = A.VmixAdres, ad = baslik.Text;
+                string host = Regex.Replace(VmixApi.Kok(adres), @"^https?://([^/:]+).*$", "$1").ToLowerInvariant();
+                bool yerel = host == "127.0.0.1" || host == "localhost" || host == KontrolSunucu.YerelIp() || host == Environment.MachineName.ToLowerInvariant();
+                string url = yerel && txtUrl.Text != "" ? txtUrl.Text : txtAg.Text;
+                btnEkle.Enabled = false; lblEkle.Text = Dil.T("vMix'e ekleniyor…", "Adding to vMix…", "Wird zu vMix hinzugefügt…");
+                ThreadPool.QueueUserWorkItem(_ =>
+                {
+                    string sonuc;
+                    try { VmixApi.BrowserEkle(adres, url, ad); sonuc = Dil.T("vMix'e eklendi: \"", "Added to vMix: \"", "Zu vMix hinzugefügt: \"") + ad + Dil.T("\". Girişin Width / Height'ı ana girişle aynı olmalı; değilse grafikte kırmızı uyarı çıkar.", "\". The input's Width / Height must match the main input; otherwise the graphic shows a red warning.", "\". Width / Height des Eingangs wie beim Haupteingang; sonst zeigt die Grafik eine rote Warnung."); }
+                    catch (Exception ex) { sonuc = Dil.T("vMix'e bağlanılamadı (", "Could not reach vMix (", "vMix nicht erreichbar (") + VmixApi.Kok(adres) + "): " + ex.Message; }
+                    try { BeginInvoke((Action)(() => { btnEkle.Enabled = true; lblEkle.Text = sonuc; })); } catch { }
+                });
+            };
+            p.Controls.AddRange(new Control[] { baslik, aciklama, cmb, cmb2, btnKonum, txtUrl, btnUrl, txtAg, btnAg, onizleme, btnEkle, lblEkle });
             return k => { secili = Math.Max(0, Math.Min(7, k)); yaz(); };
         }
 
