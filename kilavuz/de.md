@@ -141,10 +141,10 @@ Ein zweiter Grafikausgang, damit Gäste in kleinen Fenstern sprechen, während e
 
 **Freier Platz (5 Gäste):** unter **Freier Platz** wählen, was rechts im freien Platz erscheint: **Fragekarte** (die Frage erscheint dann hier statt in der unteren Leiste), **Wechselkurse**, **RSS-Schlagzeilen** (alle 8 Sekunden die nächste; RSS-Adresse unter Sendungsangaben), **Logo** oder **Leer**.
 
-- In vMix einen eigenen **Web Browser**-Eingang mit der **vMix-Adresse (Video-Anordnung)** aus dem Reiter anlegen (normale Adresse mit `&video`; das `&dsf` aus v2.0 funktioniert weiter). Width / Height wie beim normalen Eingang.
+- In vMix für jeden Video-Ausgang einen eigenen **Web Browser**-Eingang anlegen; die Adresse aus dem passenden kleinen Reiter im Reiter **Ausgänge** kopieren (z. B. **5 Gäste + Video**). Width / Height wie beim normalen Eingang.
 - Kameras und Video als Ebenen auf diesen Eingang legen. Die Werte stehen im Reiter **Gäste + Video** des Fensters **Fensterpositionen…**; die Videofläche steht am Ende der Liste. Die Werte der normalen Anordnung im Reiter **Normal** desselben Fensters.
 - Die normale Anordnung und ihre Crops ändern sich nicht.
-- **Feste Ausgänge:** kleine Reiter oben: **Haupt-Video** sowie für 3, 4, 5 und 6 Gäste je ein Ausgang ohne und mit Video (`&k=3`, `&video&k=3` …). Jeder mit Vorschau, Anordnung, vMix- und Netzwerkadresse (Kopieren) und **Kamerapositionen…**. Jeden als eigenen Web-Browser-Eingang in vMix anlegen; die Gästezahl ist je Ausgang fest. In der Sendung nur umschalten. Die Video-Anordnung nimmt bis zu 6 Gäste; bei "Video links" ist die Gästespalte bündig mit dem Video.
+- **Feste Ausgänge:** kleine Reiter oben: für 3, 4, 5 und 6 Gäste je ein Ausgang ohne und mit Video (`&k=3`, `&video&k=3` …). Jeder mit Vorschau, Anordnung, vMix- und Netzwerkadresse (Kopieren) und **Kamerapositionen…**. Jeden als eigenen Web-Browser-Eingang in vMix anlegen; die Gästezahl ist je Ausgang fest. In der Sendung nur umschalten. Die Video-Anordnung nimmt bis zu 6 Gäste; bei "Video links" ist die Gästespalte bündig mit dem Video.
 - Namen, Thema, Laufschrift, Uhr, LIVE und Logo sind in beiden Ausgängen gleich.
 
 ## Fernsteuerung: Handy, Tablet, Stream Deck {#companion}

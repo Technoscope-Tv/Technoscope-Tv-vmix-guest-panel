@@ -141,10 +141,10 @@ A second graphic output for guests talking in small windows while a video plays 
 
 **Empty slot (5 guests):** choose what fills the free place in the right column under **Empty slot**: **Question card** (the question then shows in this box instead of the bottom bar), **Exchange rates**, **RSS headlines** (next headline every 8 seconds; RSS address on the Broadcast details tab), **Logo** or **Empty**.
 
-- In vMix add a separate **Web Browser** input with the tab's **vMix address (video layout)** as URL (the normal address with `&video` added; the v2.0 `&dsf` still works). Width / Height as the normal input.
+- In vMix add a separate **Web Browser** input for each video output; copy its address from the matching small tab on the **Outputs** tab (e.g. **5 guests + video**). Width / Height as the normal input.
 - Place the cameras and the video on this input as layers. The values are on the **Guests + Video** tab of the **Window positions…** window; the video area is at the end of the list. The normal layout's values are on the **Normal** tab of the same window.
 - The normal layout and its crops do not change.
-- **Preset outputs:** small tabs at the top: **Main video** and, for 3, 4, 5 and 6 guests, one output without and one with video (`&k=3`, `&video&k=3` …). Each has a preview, a layout choice, its vMix and network address (Copy) and **Camera positions…**. Add each as its own Web Browser input in vMix; the guest count is fixed per output. On air just switch inputs in vMix. The video layout now takes up to 6 guests; with "video left" the guest column lines up with the video.
+- **Preset outputs:** small tabs at the top: for 3, 4, 5 and 6 guests one output without and one with video (`&k=3`, `&video&k=3` …). Each has a preview, a layout choice, its vMix and network address (Copy) and **Camera positions…**. Add each as its own Web Browser input in vMix; the guest count is fixed per output. On air just switch inputs in vMix. The video layout now takes up to 6 guests; with "video left" the guest column lines up with the video.
 - Names, topic, ticker, clock, LIVE and logo are shared by both outputs.
 
 ## Remote control: phone, tablet, Stream Deck {#companion}

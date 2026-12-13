@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-9 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.2.0.0")]
+[assembly: AssemblyVersion("3.3.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -4200,24 +4200,24 @@ namespace Technoscope
         void DsfSayfasi(Panel dis)
         {
             // v3.0 "Çıkışlar": alt sekmeler. "Video" = ana videolu çıkış (&video), diğerleri 8 hazır çıkış (&k=…)
-            var ana = new Panel { Location = new Point(0, 36), Size = new Size(956, 396) };
-            var sab = new Panel { Location = new Point(0, 36), Size = new Size(956, 396), Visible = false };
+            // v3.3: "Ana video" alt sekmesi kalktı; yalnızca 8 hazır çıkış. Eski ana panel kurulur ama gösterilmez.
+            var ana = new Panel { Location = new Point(0, 36), Size = new Size(956, 396), Visible = false };
+            var sab = new Panel { Location = new Point(0, 36), Size = new Size(956, 396) };
             dis.Controls.Add(ana); dis.Controls.Add(sab);
             var altlar = new List<Button>();
-            var etiketler = new List<string> { Dil.T("Ana video", "Main video", "Haupt-Video") };
+            var etiketler = new List<string>();
             foreach (bool v in new[] { false, true }) foreach (int sn in Yerlesim.SabitSayilar) etiketler.Add(sn + Dil.T(" konuk", " guests", " Gäste") + (v ? " + video" : ""));
             Action<int> sabitGoster = SabitSayfasi(sab);
             Action<int> altSec = null;
             altSec = k =>
             {
                 for (int j = 0; j < altlar.Count; j++) { bool sc = j == k; altlar[j].BackColor = sc ? Mavi : Color.FromArgb(214, 221, 230); altlar[j].ForeColor = sc ? Color.White : Color.FromArgb(40, 50, 65); }
-                ana.Visible = k == 0; sab.Visible = k > 0;
-                if (k > 0) sabitGoster(k - 1);
+                sabitGoster(k);
             };
             for (int j = 0; j < etiketler.Count; j++)
             {
                 int k = j;
-                var b = new Button { Text = etiketler[j], Location = new Point(4 + j * 105, 4), Size = new Size(101, 28), FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI Semibold", 8.5f), Tag = "sabit", Cursor = Cursors.Hand, TabStop = false };
+                var b = new Button { Text = etiketler[j], Location = new Point(4 + j * 119, 4), Size = new Size(115, 28), FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI Semibold", 8.5f), Tag = "sabit", Cursor = Cursors.Hand, TabStop = false };
                 b.FlatAppearance.BorderSize = 0;
                 b.Click += (o, e) => altSec(k);
                 altlar.Add(b); dis.Controls.Add(b);
