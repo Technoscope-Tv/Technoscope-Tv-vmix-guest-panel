@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.15.0.0")]
+[assembly: AssemblyVersion("3.16.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -2359,6 +2359,32 @@ namespace Technoscope
                 finally { try { Marshal.ReleaseComObject(kabuk); } catch { } }
             }
             catch { }
+        }
+
+        // v3.16: masaüstünde "Technoscope vMix Panel" adlı kısayol; varsa yeni exe'ye çevrilir (ikincisi açılmaz)
+        public static string MasaustuKisayolu()
+        {
+            var t = Type.GetTypeFromProgID("WScript.Shell");
+            if (t == null) throw new Exception("WScript.Shell");
+            string exe = Path.GetFullPath(Application.ExecutablePath);
+            string yol = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Technoscope vMix Panel.lnk");
+            object kabuk = Activator.CreateInstance(t), k = null;
+            try
+            {
+                k = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, kabuk, new object[] { yol });
+                var kt = k.GetType();
+                kt.InvokeMember("TargetPath", BindingFlags.SetProperty, null, k, new object[] { exe });
+                kt.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, k, new object[] { Path.GetDirectoryName(exe) });
+                kt.InvokeMember("IconLocation", BindingFlags.SetProperty, null, k, new object[] { exe + ",0" });
+                kt.InvokeMember("Description", BindingFlags.SetProperty, null, k, new object[] { "Technoscope vMix Panel" });
+                kt.InvokeMember("Save", BindingFlags.InvokeMethod, null, k, null);
+            }
+            finally
+            {
+                if (k != null) try { Marshal.ReleaseComObject(k); } catch { }
+                try { Marshal.ReleaseComObject(kabuk); } catch { }
+            }
+            return yol;
         }
 
         // Başlıktaki "by Kamil Özgen · Technoscope" yazısının yerine bağlantıyı koyar
@@ -5494,7 +5520,16 @@ namespace Technoscope
             ipucu.SetToolTip(btnIce, Dil.T("Dışa aktarılmış dosyadan ayarları yükle", "Load settings from an exported file", "Einstellungen aus exportierter Datei laden"));
             var btnSifirla = new Button { Text = Dil.T("Ayarları sıfırla…", "Reset settings…", "Einstellungen zurücksetzen…"), Location = new Point(442, 360), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
             btnSifirla.Click += (o, e) => AyarlariSifirla();
-            p.Controls.AddRange(new Control[] { btnDisa, btnIce, btnSifirla });
+            var btnKisayol = new Button { Text = Dil.T("Masaüstüne kısayol oluştur", "Create desktop shortcut", "Desktop-Verknüpfung"), Location = new Point(648, 360), Size = new Size(200, 32), FlatStyle = FlatStyle.System };
+            ipucu.SetToolTip(btnKisayol, Dil.T("Masaüstüne \"Technoscope vMix Panel\" adlı kısayol koy. Güncellemeden sonra kısayol kendiliğinden yeni sürümü açar.",
+                                               "Put a \"Technoscope vMix Panel\" shortcut on the desktop. After an update it opens the new version by itself.",
+                                               "Verknüpfung \"Technoscope vMix Panel\" auf den Desktop legen. Nach einem Update öffnet sie von selbst die neue Version."));
+            btnKisayol.Click += (o, e) =>
+            {
+                try { Guncelleme.MasaustuKisayolu(); lblAltDurum.Text = Dil.T("Masaüstüne \"Technoscope vMix Panel\" kısayolu kondu.", "\"Technoscope vMix Panel\" shortcut placed on the desktop.", "Verknüpfung \"Technoscope vMix Panel\" auf dem Desktop angelegt."); }
+                catch (Exception ex) { lblAltDurum.Text = Dil.T("Kısayol oluşturulamadı: ", "Could not create the shortcut: ", "Verknüpfung konnte nicht angelegt werden: ") + ex.Message; }
+            };
+            p.Controls.AddRange(new Control[] { btnDisa, btnIce, btnSifirla, btnKisayol });
             ipucu.SetToolTip(btnSifirla, Dil.T("İsimleri, listeyi, API anahtarını ve diğer bütün ayarları siler. Dil ve tema kalır.", "Clears names, list, API key and all other settings. Language and theme stay.", "Löscht Namen, Liste, API-Schlüssel und alle anderen Einstellungen. Sprache und Thema bleiben."));
             btnKlasor.Click += (o, e) => KlasorSec();
             btnKur.Click += (o, e) => SablonuKur(true);
