@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.13.0.0")]
+[assembly: AssemblyVersion("3.14.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -3031,7 +3031,8 @@ namespace Technoscope
         NumericUpDown nudSure, nudSayi, nudBoyut, nudKalinlik, nudRadius;
         CheckBox chkUst, chkCanli, chkSaat, chkYer, chkOto, chkKose, chkParlama;
         ComboBox cmbBos;
-        Action<int> cikisAltSec, gorunumBolumSec;   // ekran görüntüsü için alt sekme seçimi
+        Action<int> cikisAltSec, gorunumBolumSec;
+        Action bosYerTazele = () => { };   // v3.14: Çıkışlar alt sekmelerindeki "Boş yer" kutuları ve önizlemeler (Stream Deck'ten değişince)   // ekran görüntüsü için alt sekme seçimi
         // Kaynaklar: kayan yazı için seçilenler + videolu çıkışın boş yeri döviz / RSS ise onlar
         void KaynakAyarla() { Kaynak.Ayarla(A.KaynakRss || A.BosYer == 2, A.RssAdres, A.KaynakDoviz || A.BosYer == 1); }
         // Önizlemede boş yer kutusu
@@ -3960,6 +3961,7 @@ namespace Technoscope
                 int i = (Math.Max(0, Math.Min(4, A.BosYer)) + (p[1] == "sonraki" ? 1 : 4)) % 5;
                 A.BosYer = i;
                 if (cmbBos != null) { yukleniyor = true; cmbBos.SelectedIndex = i; yukleniyor = false; }
+                bosYerTazele();
                 if (!Demo) KaynakAyarla();
                 Gonder(); return "OK";   // CANLI tuşu gibi: otomatik gönder kapalı olsa da hemen yayına
             }
@@ -4360,7 +4362,7 @@ namespace Technoscope
             cmbBos.Items.AddRange(Dsf.BosAdlar());
             cmbBos.SelectedIndex = Math.Max(0, Math.Min(4, A.BosYer));
             ipucu.SetToolTip(cmbBos, Dil.T("5 konukta sağ sütunda bir yer boş kalır; orada ne görüneceğini seçin. Döviz ve RSS için Yayın bilgileri sekmesindeki RSS adresi kullanılır.", "With 5 guests one slot in the right column stays free; choose what shows there. RSS uses the address in Broadcast details.", "Bei 5 Gästen bleibt rechts ein Platz frei; wählen Sie den Inhalt. RSS nutzt die Adresse unter Sendungsangaben."));
-            cmbBos.SelectedIndexChanged += (o, e) => { dsfOnizleme.Invalidate(); if (yukleniyor) return; A.BosYer = cmbBos.SelectedIndex; if (!Demo) KaynakAyarla(); Degisti(); };
+            cmbBos.SelectedIndexChanged += (o, e) => { dsfOnizleme.Invalidate(); if (yukleniyor) return; A.BosYer = cmbBos.SelectedIndex; bosYerTazele(); if (!Demo) KaynakAyarla(); Degisti(); };
             // v3.1: 4–6 konukta pencere biçimi (konuk sayısına göre; hazır çıkışlarla ortak)
             p.Controls.Add(new Label { Text = Dil.T("Pencereler", "Windows", "Fenster"), Location = new Point(14, 146), AutoSize = true });
             var cmbBicim = new ComboBox { Location = new Point(110, 142), Size = new Size(320, 26), DropDownStyle = ComboBoxStyle.DropDownList, DropDownWidth = 440 };
@@ -4916,6 +4918,13 @@ namespace Technoscope
                 if (dolduruluyor || cmb2.SelectedIndex < 0) return;
                 A.BosYer = cmb2.SelectedIndex; if (!Demo) KaynakAyarla(); if (cmbBos != null) cmbBos.SelectedIndex = A.BosYer;
                 onizleme.Invalidate(); Degisti();
+            };
+            bosYerTazele += () =>
+            {
+                bool once = dolduruluyor; dolduruluyor = true;
+                cmb2.SelectedIndex = Math.Max(0, Math.Min(4, A.BosYer));
+                dolduruluyor = once;
+                onizleme.Invalidate();
             };
             btnKonum.Click += (o, e) => KonumlariGoster(vid(), sayi());
             btnUrl.Click += (o, e) => { if (txtUrl.Text != "") try { Clipboard.SetText(txtUrl.Text); } catch { } };
@@ -5520,6 +5529,7 @@ namespace Technoscope
             nudSayi.Value = A.Sayi;
             cmbOran.SelectedIndex = 1;
             if (cmbBos != null) { cmbBos.SelectedIndex = Math.Max(0, Math.Min(4, A.BosYer)); dsfOnizleme.Invalidate(); }
+            bosYerTazele();
             DuzenleriDoldur();
             SatirlariGoster();
             for (int i = 0; i < Ayar.EnFazla; i++) { txtAd[i].Text = A.K[i].Ad; txtUnvan[i].Text = A.K[i].Unvan; chkGoster[i].Checked = A.K[i].Goster; }
