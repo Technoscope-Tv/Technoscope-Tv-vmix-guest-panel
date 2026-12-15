@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("4.0.0.0")]
+[assembly: AssemblyVersion("4.1.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -4340,6 +4340,7 @@ namespace Technoscope
         }
 
         Label lblComp;
+        Action ayarKutulariniYaz = () => { };   // v4.1: sayfalar ayar dosyası yüklenmeden kurulur; Doldur() bu kutuları dosyadaki değerle yeniler
 
         void KompDurumYaz()
         {
@@ -4494,6 +4495,7 @@ namespace Technoscope
 
             // ---- vMix'te geçiş: v3.0'da programdan kaldırıldı (Kamil vMix kısayollarıyla geçiyor); denetimler forma eklenmez ----
             var txtVmix = new TextBox { Location = new Point(600, 328), Size = new Size(150, 24), Text = A.VmixAdres };
+            ayarKutulariniYaz += () => txtVmix.Text = A.VmixAdres;
             var btnGetir = new Button { Text = Dil.T("Girişleri vMix'ten al", "Get inputs from vMix", "Eingänge aus vMix holen"), Location = new Point(756, 326), Size = new Size(180, 28), FlatStyle = FlatStyle.System };
             var cmbNormal = new ComboBox { Location = new Point(560, 362), Size = new Size(232, 26), DropDownStyle = ComboBoxStyle.DropDownList };
             var cmbVideo = new ComboBox { Location = new Point(560, 396), Size = new Size(232, 26), DropDownStyle = ComboBoxStyle.DropDownList };
@@ -4670,6 +4672,7 @@ namespace Technoscope
             var chkComp = new CheckBox { Text = Dil.T("Durumu Companion'a bildir (tuş renkleri)", "Report status to Companion (button colours)", "Status an Companion melden (Tastenfarben)"), Location = new Point(14, 362), AutoSize = true, Checked = A.CompanionAcik };
             p.Controls.Add(new Label { Text = Dil.T("Companion adresi", "Companion address", "Companion-Adresse"), Location = new Point(420, 364), AutoSize = true });
             var txtComp = new TextBox { Text = A.CompanionAdres, Location = new Point(560, 360), Size = new Size(384, 26) };
+            ayarKutulariniYaz += () => { txtVmixK.Text = A.VmixAdres; txtComp.Text = A.CompanionAdres; chkComp.Checked = A.CompanionAcik; KompDurumYaz(); };
             lblComp = new Label { Location = new Point(14, 394), Size = new Size(930, 36), ForeColor = Color.FromArgb(60, 70, 85) };
             KompDurumYaz();
 
@@ -5658,6 +5661,7 @@ namespace Technoscope
             HazirlariYenile(null);
             SablonlariYenile(null);
             KontrolDurumu();
+            ayarKutulariniYaz();
             txtYtAdres.Text = A.YtAdres; txtYtAnahtar.Text = A.YtAnahtar; chkYorumGoster.Checked = A.YorumGoster; nudYorumSayisi.Value = A.YorumSayisi;
             OnayliYenile();
             ListeleriYenile();
