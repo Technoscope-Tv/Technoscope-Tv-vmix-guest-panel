@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.16.0.0")]
+[assembly: AssemblyVersion("3.17.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -3281,9 +3281,13 @@ namespace Technoscope
                 try
                 {
                     Cikti.SablonKur(A.Klasor); Cikti.Yaz(A);
+                    Durum("✓ " + Dil.T("Şablon bu sürüme güncellendi", "Template updated to this version", "Vorlage aktualisiert"), Tema.Yesil);   // v3.17: Doldur()'daki "şablon eski" uyarısı kalmasın
                     lblAltDurum.Text = Dil.T("Şablon bu sürüme güncellendi (v", "Template updated to this version (v", "Vorlage auf diese Version aktualisiert (v") + Cikti.SablonSurum + Dil.T("). vMix'teki grafik kendiliğinden yenilenir.", "). The graphic in vMix reloads by itself.", "). Die Grafik in vMix lädt sich selbst neu.");
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    lblAltDurum.Text = Dil.T("Şablon kendiliğinden güncellenemedi: ", "The template could not be updated automatically: ", "Vorlage konnte nicht automatisch aktualisiert werden: ") + ex.Message;
+                }
             if (A.PortTasindi && !Guncelleme.TestModu())
             {
                 A.PortTasindi = false;
