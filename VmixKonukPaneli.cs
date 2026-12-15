@@ -4912,7 +4912,7 @@ namespace Technoscope
             var simdi = Depo.HazirOlustur(A, "x").D;
             foreach (var kv in hazirTaban)
             {
-                if (kv.Key == "yorumVideo") continue;   // YouTube yayını kendiliğinden bulunur; değişiklik sayılmaz
+                if (CanliAnahtar(kv.Key)) continue;
                 string v;
                 if (simdi.TryGetValue(kv.Key, out v) && v != kv.Value) return true;
             }
@@ -4921,6 +4921,9 @@ namespace Technoscope
         // Yükleme / kaydetme anındaki ayarlar (programın düzelttiği değerler yanlış alarm vermesin diye hazır ayarın kendisi değil)
         Dictionary<string, string> hazirTaban;
         void TabanAl() { Topla(); hazirTaban = Depo.HazirOlustur(A, "x").D; }
+        // Yayında açılıp kapatılanlar (Stream Deck tuşları / döner düğmeler) ve kendiliğinden bulunan YouTube yayını değişiklik sayılmaz; hazır ayarda yine saklanır
+        static readonly string[] CanliAnahtarlar = { "canliGoster", "ustGoster", "yerGoster", "saat", "kayanGoster", "yorumGoster", "kayanSure", "bosYer", "yorumVideo" };
+        static bool CanliAnahtar(string k) { return CanliAnahtarlar.Contains(k) || System.Text.RegularExpressions.Regex.IsMatch(k, @"^k\d+goster$"); }
         void GuncelleBoya() { TuruncuBoya(btnHazirGuncelleRef, HazirDegisti(), ref guncelleYazi); }
 
         void HazirUygula()
