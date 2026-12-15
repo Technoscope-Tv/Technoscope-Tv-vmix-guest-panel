@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.17.0.0")]
+[assembly: AssemblyVersion("4.0.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -4558,6 +4558,8 @@ namespace Technoscope
             };
             cmbNormal.SelectedIndexChanged += (o, e) => secildi(cmbNormal, false);
             cmbVideo.SelectedIndexChanged += (o, e) => secildi(cmbVideo, true);
+            // v4.0: kutudan çıkmadan program kapatılsa da adres kaybolmasın
+            txtVmix.TextChanged += (o, e) => { string v = txtVmix.Text.Trim(); if (v == "") v = "127.0.0.1:8088"; if (v != A.VmixAdres) { A.VmixAdres = v; Kaydet(); } };
             txtVmix.Leave += (o, e) =>
             {
                 string v = txtVmix.Text.Trim(); if (v == "") v = "127.0.0.1:8088";
@@ -4657,6 +4659,7 @@ namespace Technoscope
             p.Controls.Add(new Label { Text = Dil.T("vMix adresi (kısayol sayfası)", "vMix address (shortcut page)", "vMix-Adresse (Shortcut-Seite)"), Location = new Point(420, 328), AutoSize = true });
             var txtVmixK = new TextBox { Text = A.VmixAdres, Location = new Point(640, 324), Size = new Size(304, 26) };
             ipucu.SetToolTip(txtVmixK, Dil.T("vMix'in adresi ve Web Controller portu (vMix → Settings → Web Controller; varsayılan 8088)", "vMix address and Web Controller port (default 8088)", "vMix-Adresse und Web-Controller-Port (Standard 8088)"));
+            txtVmixK.TextChanged += (o, e) => { string v = txtVmixK.Text.Trim(); if (v == "") v = "127.0.0.1:8088"; if (v != A.VmixAdres) { A.VmixAdres = v; Kaydet(); } };
             txtVmixK.Leave += (o, e) =>
             {
                 string v = txtVmixK.Text.Trim(); if (v == "") v = "127.0.0.1:8088";
@@ -4679,6 +4682,13 @@ namespace Technoscope
                 A.KontrolPort = yeni; Kaydet(); KontrolBaslat(); doldur();
             };
             chkComp.CheckedChanged += (o, e) => { A.CompanionAcik = chkComp.Checked; Kaydet(); KompDurumYaz(); };
+            txtComp.TextChanged += (o, e) =>
+            {
+                string ca = txtComp.Text.Trim();
+                if (ca != "" && !ca.StartsWith("http", StringComparison.OrdinalIgnoreCase)) ca = "http://" + ca;
+                ca = ca == "" ? "http://127.0.0.1:8000" : ca;
+                if (ca != A.CompanionAdres) { A.CompanionAdres = ca; Kaydet(); }
+            };
             txtComp.Leave += (o, e) =>
             {
                 string ca = txtComp.Text.Trim();
@@ -4715,6 +4725,8 @@ namespace Technoscope
             lnkAnahtar.LinkClicked += (o, e) => KilavuzForm.Goster("yorumlar");
             txtYtAdres.Leave += (o, e) => { A.YtAdres = txtYtAdres.Text.Trim(); Kaydet(); };
             txtYtAnahtar.Leave += (o, e) => { A.YtAnahtar = txtYtAnahtar.Text.Trim(); Kaydet(); };
+            txtYtAdres.TextChanged += (o, e) => { string v = txtYtAdres.Text.Trim(); if (v != A.YtAdres) { A.YtAdres = v; Kaydet(); } };
+            txtYtAnahtar.TextChanged += (o, e) => { string v = txtYtAnahtar.Text.Trim(); if (v != A.YtAnahtar) { A.YtAnahtar = v; Kaydet(); } };
             lblYtDurum = new Label { Location = new Point(190, 80), Size = new Size(754, 20), Tag = "sabit", ForeColor = Tema.Ikincil, AutoEllipsis = true };
 
             p.Controls.Add(new Label { Text = Dil.T("Gelen yorumlar (en yenisi üstte)", "Incoming comments (newest on top)", "Eingehende Kommentare (neueste oben)"), Location = new Point(12, 106), AutoSize = true, Font = new Font("Segoe UI Semibold", 10f) });
