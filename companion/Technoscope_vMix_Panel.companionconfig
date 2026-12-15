@@ -611,6 +611,22 @@
       "feedbacks": [
        {
         "type": "feedback",
+        "id": "ts00902",
+        "definitionId": "variable_value",
+        "connectionId": "internal",
+        "options": {
+         "variable": "custom:hazirBekliyor",
+         "op": "eq",
+         "value": "1"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 15239436,
+         "color": 16777215
+        }
+       },
+       {
+        "type": "feedback",
         "id": "ts0032",
         "definitionId": "check_expression",
         "connectionId": "internal",
@@ -811,6 +827,22 @@
        "png64": null
       },
       "feedbacks": [
+       {
+        "type": "feedback",
+        "id": "ts00903",
+        "definitionId": "variable_value",
+        "connectionId": "internal",
+        "options": {
+         "variable": "custom:hazirBekliyor",
+         "op": "eq",
+         "value": "1"
+        },
+        "isInverted": false,
+        "style": {
+         "bgcolor": 15239436,
+         "color": 16777215
+        }
+       },
        {
         "type": "feedback",
         "id": "ts0040",
@@ -1295,6 +1327,12 @@
    "defaultValue": "0",
    "persistCurrentValue": false,
    "sortOrder": 17
+  },
+  "hazirBekliyor": {
+   "description": "Döner düğme 1: seçili hazır ayar henüz yüklenmedi (1)",
+   "defaultValue": "0",
+   "persistCurrentValue": false,
+   "sortOrder": 18
   }
  },
  "instances": {

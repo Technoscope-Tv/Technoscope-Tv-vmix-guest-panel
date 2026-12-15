@@ -169,7 +169,7 @@ Buttons: top row **CANLI** (LIVE), **ÜST YAZI** (top label), **YER** (location)
 
 Dials (left to right; the touch strip shows the current choice):
 
-1. **Preset:** turning moves the selection in the preset list on the **Guests** tab and shows its name; pressing loads that preset and sends it to air.
+1. **Preset:** turning moves the selection in the preset list on the **Guests** tab and shows its name; pressing loads that preset and sends it to air. While the selected preset is not loaded yet, the strip and the **Load** button in the program light up orange.
 2. **Ticker speed:** turn right for faster, left for slower (2 seconds per click). The strip shows the duration of one pass.
 3. **Question:** turning steps through the comments in the question list (e.g. **2/5 Ayşe**); pressing shows the selected comment on the question card, pressing again while the card is on screen removes it.
 4. **Empty space:** picks what the empty space in the 5-guest video layout shows: question card, exchange rates, RSS headlines, logo or nothing.
@@ -214,6 +214,7 @@ If the program runs on another computer, replace `localhost` with that computer'
 | `saat` | Clock |
 | `hazirAd`, `kayanSure`, `soruAd`, `bosYer` | What the dials show on the strip |
 | `nabiz` | Whether the program is running (turns buttons grey) |
+| `hazirBekliyor` | Selected preset not loaded yet: 1, loaded: 0 (strip turns orange) |
 
 1. In Companion create these variables once under **Variables → Custom Variables** (start value 0).
 2. Set the button background to the "off" colour (e.g. green).

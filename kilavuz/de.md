@@ -169,7 +169,7 @@ Tasten: obere Reihe **CANLI** (LIVE), **ÜST YAZI** (obere Zeile), **YER** (Ort)
 
 Drehregler (von links nach rechts; der Touch-Streifen zeigt die aktuelle Auswahl):
 
-1. **Vorlage:** Drehen bewegt die Auswahl in der Vorlagenliste auf dem Reiter **Gäste** und zeigt ihren Namen; Drücken lädt die Vorlage und sendet sie.
+1. **Vorlage:** Drehen bewegt die Auswahl in der Vorlagenliste auf dem Reiter **Gäste** und zeigt ihren Namen; Drücken lädt die Vorlage und sendet sie. Solange die gewählte Vorlage noch nicht geladen ist, leuchten der Streifen und die Schaltfläche **Laden** im Programm orange.
 2. **Laufschrift-Tempo:** nach rechts schneller, nach links langsamer (2 Sekunden pro Klick). Der Streifen zeigt die Dauer eines Durchlaufs.
 3. **Frage:** Drehen blättert durch die Kommentare der Frageliste (z. B. **2/5 Ayşe**); Drücken zeigt den gewählten Kommentar auf der Fragekarte, erneutes Drücken bei sichtbarer Karte blendet sie aus.
 4. **Freier Platz:** wählt, was der freie Platz in der Video-Anordnung mit 5 Gästen zeigt: Fragekarte, Wechselkurse, RSS-Schlagzeilen, Logo oder nichts.
@@ -214,6 +214,7 @@ Läuft das Programm auf einem anderen Rechner, in Companion unter **Connections 
 | `saat` | Uhr |
 | `hazirAd`, `kayanSure`, `soruAd`, `bosYer` | Was die Drehregler auf dem Streifen zeigen |
 | `nabiz` | Ob das Programm läuft (Tasten werden grau) |
+| `hazirBekliyor` | Gewählte Vorlage noch nicht geladen: 1, geladen: 0 (Streifen orange) |
 
 1. In Companion diese Variablen einmal unter **Variables → Custom Variables** anlegen (Startwert 0).
 2. Tastenhintergrund auf die "Aus"-Farbe setzen (z. B. grün).

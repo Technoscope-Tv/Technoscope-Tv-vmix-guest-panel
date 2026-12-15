@@ -173,7 +173,7 @@ Tuşlar: üst sıra **CANLI**, **ÜST YAZI**, **YER**, **SAAT**; alt sıra **KAY
 
 Döner düğmeler (soldan sağa; dokunmatik şeritte o anki seçim yazar):
 
-1. **Hazır ayar:** çevirince **Konuklar** sekmesindeki hazır ayar listesinde seçim ileri / geri gider, şeritte adı yazar; basınca o hazır ayar yüklenir ve yayına gider.
+1. **Hazır ayar:** çevirince **Konuklar** sekmesindeki hazır ayar listesinde seçim ileri / geri gider, şeritte adı yazar; basınca o hazır ayar yüklenir ve yayına gider. Seçilen hazır ayar henüz yüklenmediyse şerit ve programdaki **Yükle** düğmesi turuncu yanar.
 2. **Kayan hız:** sağa çevirince kayan yazı hızlanır, sola çevirince yavaşlar (her tık 2 saniye). Şeritte bir turun süresi yazar.
 3. **Soru:** çevirince soru listesindeki yorumlar arasında gezer (şeritte **2/5 Ayşe** gibi); basınca seçili yorum soru kartında görünür, kart ekrandayken basınca kart kalkar.
 4. **Boş yer:** 5 konuklu video düzenindeki boş yerde ne gösterileceğini seçer: soru kartı, döviz kurları, RSS başlıkları, logo ya da boş.
@@ -218,6 +218,7 @@ Program başka bir bilgisayardaysa Companion'da **Connections → vMixPanel** ba
 | `saat` | Saat |
 | `hazirAd`, `kayanSure`, `soruAd`, `bosYer` | Döner düğmelerin şeritte gösterdiği seçim |
 | `nabiz` | Program açık mı (tuşları griye çevirmek için) |
+| `hazirBekliyor` | Seçili hazır ayar henüz yüklenmedi: 1, yüklendi: 0 (şerit turuncu) |
 
 1. Companion'da **Variables → Custom Variables** bölümünde bu adlarla değişkenleri bir kez oluşturun (başlangıç değeri 0).
 2. Tuşun arka planını kapalı rengine (örn. yeşil) ayarlayın.

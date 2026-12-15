@@ -2044,11 +2044,11 @@ namespace Technoscope
         public static volatile string Durum = "";
         public static volatile bool Bagli;
 
-        public static readonly string[] Adlar = { "isimlik1", "isimlik2", "isimlik3", "isimlik4", "isimlik5", "isimlik6", "canli", "kayan", "yorumlar", "kart", "ust", "yer", "saat", "hazirAd", "kayanSure", "soruAd", "bosYer", "nabiz" };
+        public static readonly string[] Adlar = { "isimlik1", "isimlik2", "isimlik3", "isimlik4", "isimlik5", "isimlik6", "canli", "kayan", "yorumlar", "kart", "ust", "yer", "saat", "hazirAd", "kayanSure", "soruAd", "bosYer", "nabiz", "hazirBekliyor" };
 
         // 1 = ekranda / açık, 0 = kapalı
         // hazirAd / soruAd: programda seçili hazır ayar ve soru (döner düğmeler); nabiz: program açık mı (tuşlar griye döner)
-        public static Dictionary<string, string> Degerler(Ayar a, bool kartAcik, string hazirAd = "", string soruAd = "", long nabiz = 0)
+        public static Dictionary<string, string> Degerler(Ayar a, bool kartAcik, string hazirAd = "", string soruAd = "", long nabiz = 0, bool hazirBekliyor = false)
         {
             var d = new Dictionary<string, string>();
             for (int i = 0; i < Ayar.EnFazla; i++) d["isimlik" + (i + 1)] = i < a.Sayi && a.K[i].Goster ? "1" : "0";
@@ -2064,14 +2064,15 @@ namespace Technoscope
             d["soruAd"] = soruAd ?? "";
             d["bosYer"] = Dsf.BosAdlar()[Math.Max(0, Math.Min(4, a.BosYer))];
             d["nabiz"] = nabiz.ToString();
+            d["hazirBekliyor"] = hazirBekliyor ? "1" : "0";   // v4.2: döner düğmeyle seçilen hazır ayar henüz yüklenmedi
             return d;
         }
 
         // Değişenleri arka planda gönderir; yarım dakikada bir hepsini yeniden (Companion yeniden açılmış olabilir)
-        public static void Bildir(Ayar a, bool kartAcik, string hazirAd = "", string soruAd = "", long nabiz = 0)
+        public static void Bildir(Ayar a, bool kartAcik, string hazirAd = "", string soruAd = "", long nabiz = 0, bool hazirBekliyor = false)
         {
             if (!a.CompanionAcik) { Bagli = false; Durum = ""; return; }
-            var d = Degerler(a, kartAcik, hazirAd, soruAd, nabiz);
+            var d = Degerler(a, kartAcik, hazirAd, soruAd, nabiz, hazirBekliyor);
             List<KeyValuePair<string, string>> degisen;
             string adres;
             lock (kilit)
@@ -2902,7 +2903,7 @@ namespace Technoscope
                     sahteIs.Start();
                     ca.CompanionAdres = "http://127.0.0.1:" + sp;
                     CompanionDurum.Bildir(ca, false);
-                    for (int i = 0; i < 60 && (gelen.Count < 19 || CompanionDurum.Durum == ""); i++) Thread.Sleep(100);
+                    for (int i = 0; i < 60 && (gelen.Count < 20 || CompanionDurum.Durum == ""); i++) Thread.Sleep(100);
                     Thread.Sleep(200);
                     string[] g; lock (gelen) g = gelen.ToArray();
                     kontrol(g.Contains("POST /api/custom-variable/isimlik2/value?value=0 HTTP/1.1") && g.Contains("POST /api/custom-variable/isimlik1/value?value=1 HTTP/1.1")
@@ -3283,6 +3284,7 @@ namespace Technoscope
             gecikme.Tick += (o, e) => { gecikme.Stop(); Gonder(); };
 
             if (!Demo) { A = Depo.Yukle(AyarDosyasi); Doldur(); }
+            { var ilkHazir = SeciliHazir(); yukluHazir = ilkHazir != null ? ilkHazir.Ad : null; YukleBoya(); }
             // Program güncellendiyse klasördeki şablonu da yenile (vMix'teki sayfa yeni sürümü görünce kendini yeniden yükler)
             if (!Demo && !Guncelleme.TestModu() && !string.IsNullOrEmpty(A.Klasor) && Cikti.Eski(A.Klasor))
                 try
@@ -3417,6 +3419,8 @@ namespace Technoscope
             cmbHazir = new ComboBox { Location = new Point(276, 54), Size = new Size(140, 26), DropDownWidth = 260, DropDownStyle = ComboBoxStyle.DropDownList };
             ipucu.SetToolTip(cmbHazir, Dil.T("Kayıtlı yayın ayarları: konuklar, başlık, kayan yazı, renkler, logo, düzen", "Saved broadcast setups: guests, topic, ticker, colours, logo, layout", "Gespeicherte Sendungsvorlagen: Gäste, Thema, Laufschrift, Farben, Logo, Anordnung"));
             var btnHazirUygula = new Button { Text = Dil.T("Yükle", "Load", "Laden"), Location = new Point(422, 52), Size = new Size(72, 30), FlatStyle = FlatStyle.System };
+            btnHazirYukle = btnHazirUygula;
+            cmbHazir.SelectedIndexChanged += (o, e) => YukleBoya();
             // v3.12: Güncelle = seçili hazır ayarın üzerine yaz (sorar); Farklı kaydet… = yeni adla
             var btnHazirGuncelle = new Button { Text = Dil.T("Güncelle", "Update", "Aktualisieren"), Location = new Point(498, 52), Size = new Size(80, 30), FlatStyle = FlatStyle.System };
             var btnHazirKaydet = new Button { Text = Dil.T("Farklı kaydet…", "Save as…", "Speichern unter…"), Location = new Point(582, 52), Size = new Size(112, 30), FlatStyle = FlatStyle.System };
@@ -4807,7 +4811,7 @@ namespace Technoscope
             {
                 if (yorumSurum != YorumIzleyici.Surum) YorumlariYenile();
                 KartDurumu();
-                if (!Demo && !Guncelleme.TestModu()) CompanionDurum.Bildir(A, KartAcik(), SeciliHazir() != null ? SeciliHazir().Ad : "", SoruAdi(), SimdiMs() / 5000 * 5);
+                if (!Demo && !Guncelleme.TestModu()) CompanionDurum.Bildir(A, KartAcik(), SeciliHazir() != null ? SeciliHazir().Ad : "", SoruAdi(), SimdiMs() / 5000 * 5, HazirBekliyor());
             };
             yorumSaati.Start();
             FormClosed += (o, e) => yorumSaati.Stop();
@@ -4869,9 +4873,31 @@ namespace Technoscope
             int i = secili == null ? -1 : A.Hazirlar.FindIndex(h => h.Ad == secili);
             cmbHazir.SelectedIndex = i >= 0 ? i : cmbHazir.Items.Count > 0 ? 0 : -1;
             yukleniyor = eski;
+            YukleBoya();
         }
 
         Hazir SeciliHazir() { int i = cmbHazir.SelectedIndex; return i >= 0 && i < A.Hazirlar.Count ? A.Hazirlar[i] : null; }
+
+        // v4.2: seçili hazır ayar yüklü olandan farklıysa "Yükle" turuncu yanar (Stream Deck'te de: hazirBekliyor)
+        Button btnHazirYukle;
+        string yukluHazir;
+        Color? yukleYazi;
+        bool HazirBekliyor() { var h = SeciliHazir(); return h != null && h.Ad != yukluHazir; }
+        void YukleBoya()
+        {
+            if (btnHazirYukle == null) return;
+            if (HazirBekliyor())
+            {
+                if (yukleYazi == null) yukleYazi = btnHazirYukle.ForeColor;
+                btnHazirYukle.FlatStyle = FlatStyle.Flat; btnHazirYukle.FlatAppearance.BorderSize = 0;
+                btnHazirYukle.BackColor = Color.FromArgb(232, 137, 12); btnHazirYukle.ForeColor = Color.White;
+            }
+            else if (yukleYazi != null)
+            {
+                btnHazirYukle.FlatStyle = FlatStyle.System; btnHazirYukle.UseVisualStyleBackColor = true;
+                btnHazirYukle.ForeColor = yukleYazi.Value;
+            }
+        }
 
         void HazirUygula()
         {
@@ -4891,6 +4917,7 @@ namespace Technoscope
             bool once = A.Icerde;
             Depo.HazirUygula(A, h);
             Doldur();
+            yukluHazir = h.Ad;
             HazirlariYenile(h.Ad);
             sonIcerde = once;
             IsimlikKontrol(sor);
@@ -4908,6 +4935,7 @@ namespace Technoscope
             var h = Depo.HazirOlustur(A, eski.Ad);
             A.Hazirlar[i] = h;
             Kaydet();
+            yukluHazir = h.Ad;
             HazirlariYenile(h.Ad);
             lblAltDurum.Text = Dil.T("Hazır ayar güncellendi: ", "Preset updated: ", "Vorlage aktualisiert: ") + h.Ad;
         }
@@ -4924,6 +4952,7 @@ namespace Technoscope
             var h = Depo.HazirOlustur(A, ad);
             if (i >= 0) A.Hazirlar[i] = h; else A.Hazirlar.Add(h);
             Kaydet();
+            yukluHazir = h.Ad;
             HazirlariYenile(h.Ad);
             lblAltDurum.Text = Dil.T("Hazır ayar kaydedildi: ", "Preset saved: ", "Vorlage gespeichert: ") + h.Ad + "  ·  Stream Deck: hazir/" + (A.Hazirlar.IndexOf(h) + 1);
         }
