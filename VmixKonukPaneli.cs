@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("3.14.0.0")]
+[assembly: AssemblyVersion("3.15.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -2298,12 +2298,67 @@ namespace Technoscope
             if (string.Equals(Path.GetFullPath(eski), Path.GetFullPath(Application.ExecutablePath), StringComparison.OrdinalIgnoreCase)) return;
             new Thread(() =>
             {
+                KisayollariDuzelt(eski, Application.ExecutablePath);
                 for (int k = 0; k < 60; k++)
                 {
                     try { if (!File.Exists(eski)) return; File.Delete(eski); return; }
                     catch { Thread.Sleep(500); }
                 }
             }) { IsBackground = true }.Start();
+        }
+
+        // v3.15: güncellemeden sonra masaüstündeki kısayollar yeni exe'yi göstersin.
+        // Hedefi eski exe olan ya da aynı klasörde artık olmayan eski bir sürümü (Technoscope_vMix_Panel_vX.Y.exe) gösteren kısayollar çevrilir.
+        static void KisayollariDuzelt(string eski, string yeni)
+        {
+            try
+            {
+                var t = Type.GetTypeFromProgID("WScript.Shell");
+                if (t == null) return;
+                string yeniTam = Path.GetFullPath(yeni), eskiTam = Path.GetFullPath(eski), klasor = Path.GetDirectoryName(yeniTam);
+                Func<string, string> kok = ad => Regex.Replace(Path.GetFileNameWithoutExtension(ad), @"_v\d+(\.\d+)*(_yeni)?$", "", RegexOptions.IgnoreCase);
+                string urun = kok(yeniTam);
+                Func<string, bool> eskiMi = h =>
+                {
+                    if (string.IsNullOrEmpty(h)) return false;
+                    string tam = Path.GetFullPath(h);
+                    if (string.Equals(tam, yeniTam, StringComparison.OrdinalIgnoreCase)) return false;
+                    if (string.Equals(tam, eskiTam, StringComparison.OrdinalIgnoreCase)) return true;
+                    return string.Equals(Path.GetDirectoryName(tam), klasor, StringComparison.OrdinalIgnoreCase)
+                        && tam.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && urun != "" && string.Equals(kok(tam), urun, StringComparison.OrdinalIgnoreCase) && !File.Exists(tam);
+                };
+                object kabuk = Activator.CreateInstance(t);
+                try
+                {
+                    foreach (var d in new[] { Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory) })
+                    {
+                        if (string.IsNullOrEmpty(d) || !Directory.Exists(d)) continue;
+                        foreach (var dosya in Directory.GetFiles(d, "*.lnk"))
+                        {
+                            object k = null;
+                            try
+                            {
+                                k = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, kabuk, new object[] { dosya });
+                                var kt = k.GetType();
+                                string hedef = kt.InvokeMember("TargetPath", BindingFlags.GetProperty, null, k, null) as string;
+                                if (!eskiMi(hedef)) continue;
+                                kt.InvokeMember("TargetPath", BindingFlags.SetProperty, null, k, new object[] { yeniTam });
+                                kt.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, k, new object[] { klasor });
+                                string ikon = kt.InvokeMember("IconLocation", BindingFlags.GetProperty, null, k, null) as string ?? "";
+                                int virgul = ikon.LastIndexOf(',');
+                                string ikonDosya = virgul >= 0 ? ikon.Substring(0, virgul) : ikon;
+                                if (ikonDosya.Trim() == "" || eskiMi(ikonDosya.Trim()))
+                                    kt.InvokeMember("IconLocation", BindingFlags.SetProperty, null, k, new object[] { yeniTam + ",0" });
+                                kt.InvokeMember("Save", BindingFlags.InvokeMethod, null, k, null);
+                            }
+                            catch { }   // ortak masaüstü yönetici izni ister; olmazsa geç
+                            finally { if (k != null) try { Marshal.ReleaseComObject(k); } catch { } }
+                        }
+                    }
+                }
+                finally { try { Marshal.ReleaseComObject(kabuk); } catch { } }
+            }
+            catch { }
         }
 
         // Başlıktaki "by Kamil Özgen · Technoscope" yazısının yerine bağlantıyı koyar
