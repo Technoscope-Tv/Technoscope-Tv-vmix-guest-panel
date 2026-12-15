@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("4.3.0.0")]
+[assembly: AssemblyVersion("4.4.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -4886,20 +4886,27 @@ namespace Technoscope
         Color? yukleYazi, guncelleYazi;
         Button btnHazirGuncelleRef;
         bool HazirBekliyor() { var h = SeciliHazir(); return h != null && h.Ad != yukluHazir; }
+        // Düğmeyi turuncu yakar / eski haline döndürür; eski görünüm (tema: açık = System, koyu = Flat) olduğu gibi saklanır
+        class DugmeGorunum { public FlatStyle Stil; public Color Arka, Yazi, Kenar; public int KenarK; public bool Gorsel; }
+        static readonly Dictionary<Button, DugmeGorunum> yanan = new Dictionary<Button, DugmeGorunum>();
         static void TuruncuBoya(Button b, bool yan, ref Color? asil)
         {
             if (b == null) return;
             if (yan)
             {
-                if (asil == null) asil = b.ForeColor;
-                if (b.FlatStyle == FlatStyle.Flat) return;
+                if (yanan.ContainsKey(b)) return;
+                yanan[b] = new DugmeGorunum { Stil = b.FlatStyle, Arka = b.BackColor, Yazi = b.ForeColor, Kenar = b.FlatAppearance.BorderColor, KenarK = b.FlatAppearance.BorderSize, Gorsel = b.UseVisualStyleBackColor };
                 b.FlatStyle = FlatStyle.Flat; b.FlatAppearance.BorderSize = 0;
                 b.BackColor = Color.FromArgb(232, 137, 12); b.ForeColor = Color.White;
             }
-            else if (asil != null && b.FlatStyle == FlatStyle.Flat)
+            else
             {
-                b.FlatStyle = FlatStyle.System; b.UseVisualStyleBackColor = true;
-                b.ForeColor = asil.Value;
+                DugmeGorunum g;
+                if (!yanan.TryGetValue(b, out g)) return;
+                yanan.Remove(b);
+                b.FlatStyle = g.Stil; b.BackColor = g.Arka; b.ForeColor = g.Yazi;
+                b.FlatAppearance.BorderColor = g.Kenar; b.FlatAppearance.BorderSize = g.KenarK;
+                if (g.Gorsel) b.UseVisualStyleBackColor = true;
             }
         }
         void YukleBoya() { TuruncuBoya(btnHazirYukle, HazirBekliyor(), ref yukleYazi); GuncelleBoya(); }
