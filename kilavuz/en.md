@@ -229,7 +229,7 @@ The window shows the connection status and lists variables missing in Companion.
 
 For shows that repeat every week, save all broadcast settings under a name and load them with one click. The list is at the top of the **Guests** tab.
 
-- **Update** overwrites the preset selected in the list with the current settings (asks first); its name and position stay the same.
+- **Update** overwrites the preset selected in the list with the current settings (asks first); its name and position stay the same. If a setting changes after a preset was loaded, **Update** lights up orange; if the selected preset is not loaded yet, **Load** lights up orange.
 - **Save as…** stores the current settings under a new name (e.g. *Sunday talk*). If the name exists, it asks before overwriting.
 - Pick one and press **Load** to load it into the form; it goes to air with **Send to air** (F5), or at once if "Send automatically on every change" is on.
 - **Delete** removes the selected preset.

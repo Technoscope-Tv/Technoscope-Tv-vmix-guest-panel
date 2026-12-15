@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("4.2.0.0")]
+[assembly: AssemblyVersion("4.3.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -3284,7 +3284,7 @@ namespace Technoscope
             gecikme.Tick += (o, e) => { gecikme.Stop(); Gonder(); };
 
             if (!Demo) { A = Depo.Yukle(AyarDosyasi); Doldur(); }
-            { var ilkHazir = SeciliHazir(); yukluHazir = ilkHazir != null ? ilkHazir.Ad : null; YukleBoya(); }
+            { var ilkHazir = SeciliHazir(); yukluHazir = ilkHazir != null ? ilkHazir.Ad : null; if (yukluHazir != null) TabanAl(); YukleBoya(); }
             // Program güncellendiyse klasördeki şablonu da yenile (vMix'teki sayfa yeni sürümü görünce kendini yeniden yükler)
             if (!Demo && !Guncelleme.TestModu() && !string.IsNullOrEmpty(A.Klasor) && Cikti.Eski(A.Klasor))
                 try
@@ -3423,6 +3423,7 @@ namespace Technoscope
             cmbHazir.SelectedIndexChanged += (o, e) => YukleBoya();
             // v3.12: Güncelle = seçili hazır ayarın üzerine yaz (sorar); Farklı kaydet… = yeni adla
             var btnHazirGuncelle = new Button { Text = Dil.T("Güncelle", "Update", "Aktualisieren"), Location = new Point(498, 52), Size = new Size(80, 30), FlatStyle = FlatStyle.System };
+            btnHazirGuncelleRef = btnHazirGuncelle;
             var btnHazirKaydet = new Button { Text = Dil.T("Farklı kaydet…", "Save as…", "Speichern unter…"), Location = new Point(582, 52), Size = new Size(112, 30), FlatStyle = FlatStyle.System };
             var btnHazirSil = new Button { Text = Dil.T("Sil", "Delete", "Löschen"), Location = new Point(698, 52), Size = new Size(54, 30), FlatStyle = FlatStyle.System };
             ipucu.SetToolTip(btnHazirUygula, Dil.T("Seçili hazır ayarı forma yükle (yayına \"Yayına gönder\" ile gider)", "Load the selected preset into the form (goes to air with \"Send to air\")", "Gewählte Vorlage laden (geht mit \"Auf Sendung\" auf Sendung)"));
@@ -4811,6 +4812,7 @@ namespace Technoscope
             {
                 if (yorumSurum != YorumIzleyici.Surum) YorumlariYenile();
                 KartDurumu();
+                if (!yukleniyor && yukluHazir != null) { Topla(); GuncelleBoya(); }
                 if (!Demo && !Guncelleme.TestModu()) CompanionDurum.Bildir(A, KartAcik(), SeciliHazir() != null ? SeciliHazir().Ad : "", SoruAdi(), SimdiMs() / 5000 * 5, HazirBekliyor());
             };
             yorumSaati.Start();
@@ -4881,23 +4883,45 @@ namespace Technoscope
         // v4.2: seçili hazır ayar yüklü olandan farklıysa "Yükle" turuncu yanar (Stream Deck'te de: hazirBekliyor)
         Button btnHazirYukle;
         string yukluHazir;
-        Color? yukleYazi;
+        Color? yukleYazi, guncelleYazi;
+        Button btnHazirGuncelleRef;
         bool HazirBekliyor() { var h = SeciliHazir(); return h != null && h.Ad != yukluHazir; }
-        void YukleBoya()
+        static void TuruncuBoya(Button b, bool yan, ref Color? asil)
         {
-            if (btnHazirYukle == null) return;
-            if (HazirBekliyor())
+            if (b == null) return;
+            if (yan)
             {
-                if (yukleYazi == null) yukleYazi = btnHazirYukle.ForeColor;
-                btnHazirYukle.FlatStyle = FlatStyle.Flat; btnHazirYukle.FlatAppearance.BorderSize = 0;
-                btnHazirYukle.BackColor = Color.FromArgb(232, 137, 12); btnHazirYukle.ForeColor = Color.White;
+                if (asil == null) asil = b.ForeColor;
+                if (b.FlatStyle == FlatStyle.Flat) return;
+                b.FlatStyle = FlatStyle.Flat; b.FlatAppearance.BorderSize = 0;
+                b.BackColor = Color.FromArgb(232, 137, 12); b.ForeColor = Color.White;
             }
-            else if (yukleYazi != null)
+            else if (asil != null && b.FlatStyle == FlatStyle.Flat)
             {
-                btnHazirYukle.FlatStyle = FlatStyle.System; btnHazirYukle.UseVisualStyleBackColor = true;
-                btnHazirYukle.ForeColor = yukleYazi.Value;
+                b.FlatStyle = FlatStyle.System; b.UseVisualStyleBackColor = true;
+                b.ForeColor = asil.Value;
             }
         }
+        void YukleBoya() { TuruncuBoya(btnHazirYukle, HazirBekliyor(), ref yukleYazi); GuncelleBoya(); }
+
+        // v4.3: yüklü hazır ayardan sonra bir ayar değiştiyse "Güncelle" turuncu yanar (geri alınınca söner)
+        bool HazirDegisti()
+        {
+            var sec = SeciliHazir();
+            if (sec == null || yukluHazir == null || sec.Ad != yukluHazir || hazirTaban == null) return false;
+            var simdi = Depo.HazirOlustur(A, "x").D;
+            foreach (var kv in hazirTaban)
+            {
+                if (kv.Key == "yorumVideo") continue;   // YouTube yayını kendiliğinden bulunur; değişiklik sayılmaz
+                string v;
+                if (simdi.TryGetValue(kv.Key, out v) && v != kv.Value) return true;
+            }
+            return false;
+        }
+        // Yükleme / kaydetme anındaki ayarlar (programın düzelttiği değerler yanlış alarm vermesin diye hazır ayarın kendisi değil)
+        Dictionary<string, string> hazirTaban;
+        void TabanAl() { Topla(); hazirTaban = Depo.HazirOlustur(A, "x").D; }
+        void GuncelleBoya() { TuruncuBoya(btnHazirGuncelleRef, HazirDegisti(), ref guncelleYazi); }
 
         void HazirUygula()
         {
@@ -4917,7 +4941,7 @@ namespace Technoscope
             bool once = A.Icerde;
             Depo.HazirUygula(A, h);
             Doldur();
-            yukluHazir = h.Ad;
+            yukluHazir = h.Ad; TabanAl();
             HazirlariYenile(h.Ad);
             sonIcerde = once;
             IsimlikKontrol(sor);
@@ -4935,7 +4959,7 @@ namespace Technoscope
             var h = Depo.HazirOlustur(A, eski.Ad);
             A.Hazirlar[i] = h;
             Kaydet();
-            yukluHazir = h.Ad;
+            yukluHazir = h.Ad; TabanAl();
             HazirlariYenile(h.Ad);
             lblAltDurum.Text = Dil.T("Hazır ayar güncellendi: ", "Preset updated: ", "Vorlage aktualisiert: ") + h.Ad;
         }
@@ -4952,7 +4976,7 @@ namespace Technoscope
             var h = Depo.HazirOlustur(A, ad);
             if (i >= 0) A.Hazirlar[i] = h; else A.Hazirlar.Add(h);
             Kaydet();
-            yukluHazir = h.Ad;
+            yukluHazir = h.Ad; TabanAl();
             HazirlariYenile(h.Ad);
             lblAltDurum.Text = Dil.T("Hazır ayar kaydedildi: ", "Preset saved: ", "Vorlage gespeichert: ") + h.Ad + "  ·  Stream Deck: hazir/" + (A.Hazirlar.IndexOf(h) + 1);
         }

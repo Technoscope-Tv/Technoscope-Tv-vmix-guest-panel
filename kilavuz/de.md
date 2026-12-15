@@ -229,7 +229,7 @@ Unten im Fenster stehen der Verbindungsstatus und in Companion fehlende Variable
 
 Für wöchentlich wiederkehrende Sendungen alle Sendungseinstellungen unter einem Namen speichern und mit einem Klick laden. Die Liste steht oben im Reiter **Gäste**.
 
-- **Aktualisieren** überschreibt die in der Liste gewählte Vorlage mit den aktuellen Einstellungen (fragt vorher); Name und Position bleiben.
+- **Aktualisieren** überschreibt die in der Liste gewählte Vorlage mit den aktuellen Einstellungen (fragt vorher); Name und Position bleiben. Ändert sich nach dem Laden einer Vorlage eine Einstellung, leuchtet **Aktualisieren** orange; ist die gewählte Vorlage noch nicht geladen, leuchtet **Laden** orange.
 - **Speichern unter…** speichert die aktuellen Einstellungen unter einem neuen Namen (z. B. *Sonntagsrunde*). Gibt es den Namen schon, fragt das Programm vor dem Überschreiben.
 - Auswählen und **Laden** lädt die Vorlage ins Formular; auf Sendung geht sie mit **Auf Sendung** (F5), oder sofort, wenn "Bei jeder Änderung automatisch senden" an ist.
 - **Löschen** entfernt die gewählte Vorlage.
