@@ -230,7 +230,7 @@ For shows that repeat every week, save all broadcast settings under a name and l
 
 - **Update** overwrites the preset selected in the list with the current settings (asks first); its name and position stay the same.
 - **Save as…** stores the current settings under a new name (e.g. *Sunday talk*). If the name exists, it asks before overwriting.
-- Pick one and press **Apply** to load it into the form; it goes to air with **Send to air** (F5), or at once if "Send automatically on every change" is on.
+- Pick one and press **Load** to load it into the form; it goes to air with **Send to air** (F5), or at once if "Send automatically on every change" is on.
 - **Delete** removes the selected preset.
 - A preset contains: guests (number, layout, frame ratio, names and titles), topic label and topic, ticker, top label, LIVE badge, clock and location, colours, logo, fonts and sizes, window frame, name strap position.
 - Since v4.1 these are included too: template folder, resolution, camera resolutions, send camera positions, vMix and Companion address, YouTube link, API key and comment settings, remote control settings. A preset stores every setting of the program. Older presets without them leave these settings unchanged. When exporting without the API key, it is removed from the presets as well.

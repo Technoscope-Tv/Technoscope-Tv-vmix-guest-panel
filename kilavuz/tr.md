@@ -234,7 +234,7 @@ Her hafta tekrarlanan yayınlar için bütün yayın ayarlarını bir adla sakla
 
 - **Güncelle** listede seçili hazır ayarın üzerine şu anki ayarları yazar (önce sorar); adı ve listedeki yeri değişmez.
 - **Farklı kaydet…** şu anki ayarları yeni bir adla saklar (örn. *Pazar sohbeti*). Aynı ad varsa üzerine yazmadan önce sorar.
-- Listeden seçip **Uygula**'ya basınca ayarlar forma yüklenir; yayına **Yayına gönder** (F5) ile gider. "Her değişiklikte otomatik gönder" açıksa hemen gider.
+- Listeden seçip **Yükle**'ye basınca ayarlar forma yüklenir; yayına **Yayına gönder** (F5) ile gider. "Her değişiklikte otomatik gönder" açıksa hemen gider.
 - **Sil** seçili hazır ayarı siler.
 - Hazır ayara girenler: konuklar (sayı, yerleşim, çerçeve oranı, isim ve unvanlar), gündem etiketi ve başlığı, kayan yazı, üst etiket, CANLI rozeti, saat ve yer bilgisi, renkler, logo, yazı tipleri ve boyutlar, pencere çerçevesi, isimlik yeri.
 - v4.1'den beri bunlar da girer: şablon klasörü, çözünürlük, kamera çözünürlükleri, kamera konumlarını gönder, vMix ve Companion adresi, YouTube bağlantısı, API anahtarı ve yorum ayarları, uzaktan kontrol ayarları. Yani hazır ayar programdaki her ayarı saklar. Bunları içermeyen eski hazır ayarlar yüklenince bu ayarlar değişmez. Dışa aktarırken API anahtarı istenmezse hazır ayarlardan da çıkarılır.

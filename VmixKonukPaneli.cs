@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("4.1.0.0")]
+[assembly: AssemblyVersion("4.2.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -3416,7 +3416,7 @@ namespace Technoscope
             p.Controls.Add(new Label { Text = Dil.T("Hazır ayar", "Preset", "Vorlage"), Location = new Point(196, 58), AutoSize = true });
             cmbHazir = new ComboBox { Location = new Point(276, 54), Size = new Size(140, 26), DropDownWidth = 260, DropDownStyle = ComboBoxStyle.DropDownList };
             ipucu.SetToolTip(cmbHazir, Dil.T("Kayıtlı yayın ayarları: konuklar, başlık, kayan yazı, renkler, logo, düzen", "Saved broadcast setups: guests, topic, ticker, colours, logo, layout", "Gespeicherte Sendungsvorlagen: Gäste, Thema, Laufschrift, Farben, Logo, Anordnung"));
-            var btnHazirUygula = new Button { Text = Dil.T("Uygula", "Apply", "Anwenden"), Location = new Point(422, 52), Size = new Size(72, 30), FlatStyle = FlatStyle.System };
+            var btnHazirUygula = new Button { Text = Dil.T("Yükle", "Load", "Laden"), Location = new Point(422, 52), Size = new Size(72, 30), FlatStyle = FlatStyle.System };
             // v3.12: Güncelle = seçili hazır ayarın üzerine yaz (sorar); Farklı kaydet… = yeni adla
             var btnHazirGuncelle = new Button { Text = Dil.T("Güncelle", "Update", "Aktualisieren"), Location = new Point(498, 52), Size = new Size(80, 30), FlatStyle = FlatStyle.System };
             var btnHazirKaydet = new Button { Text = Dil.T("Farklı kaydet…", "Save as…", "Speichern unter…"), Location = new Point(582, 52), Size = new Size(112, 30), FlatStyle = FlatStyle.System };
