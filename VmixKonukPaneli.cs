@@ -3002,7 +3002,11 @@ namespace Technoscope
                 hb.Kamera[0] = "1280x720";
                 Depo.HazirUygula(hb, h1);
                 kontrol(hb.Baslik == "Pazar" && hb.K[0].Ad == "Deniz" && hb.Sayi == 2 && hb.Renk[0] == "#112233" && hb.IsimlikYeri == 1 && hb.GundemBoyutu == 120
-                    && hb.Klasor == @"D:\baska" && hb.YtAnahtar == "AIza-y" && hb.Kamera[0] == "1280x720", "Hazır ayar uygulanır; klasör, API anahtarı, kamera değişmez");
+                    && hb.Klasor == @"C:\vmix" && hb.YtAnahtar == "AIza-x" && hb.Kamera[0] == "3840x2160", "Hazır ayar uygulanır; v4.1: klasör, API anahtarı, kamera da");
+                var heski = new Hazir { Ad = "eski" }; heski.D["baslik"] = "Eski";   // v4.1 öncesi hazır ayar: içinde olmayan ayarlar değişmez
+                var hc2 = new Ayar { Klasor = @"D:\baska", YtAnahtar = "AIza-y", CompanionAdres = "http://10.0.0.5:8000" };
+                Depo.HazirUygula(hc2, heski);
+                kontrol(hc2.Baslik == "Eski" && hc2.Klasor == @"D:\baska" && hc2.YtAnahtar == "AIza-y" && hc2.CompanionAdres == "http://10.0.0.5:8000", "Eski hazır ayar: içinde olmayan ayarlar değişmez");
                 kontrol(Depo.HazirBul(ha.Hazirlar, "pazar / sohbeti") == h1 && Depo.HazirBul(ha.Hazirlar, "2").Ad == "Şükrü Öğle" && Depo.HazirBul(ha.Hazirlar, "şükrü öğle".ToLowerInvariant()) != null
                     && Depo.HazirBul(ha.Hazirlar, "3") == null && Depo.HazirBul(ha.Hazirlar, "") == null, "Hazır ayar adla / numarayla bulunur");
                 string ky2; Dictionary<string, string> kq2;
