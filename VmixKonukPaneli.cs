@@ -612,9 +612,9 @@ namespace Technoscope
             return l;
         }
 
-        // Hazır ayara girmeyenler: bu bilgisayara / vMix kurulumuna / YouTube'a ait olanlar
-        static readonly string[] HazirDisi = { "cozunurluk", "kartSure", "kontrolAcik", "kontrolAg", "kontrolPort", "companionBildir", "companionAdres", "klasor", "otomatik", "ytAdres", "ytAnahtar", "yorumGoster", "yorumSayisi", "yorumVideo" };
-        public static bool HazirAnahtari(string k) { return !HazirDisi.Contains(k) && !Regex.IsMatch(k, @"^k\d+kamera$"); }
+        // v4.1 (Kamil): hazır ayar her şeyi kapsar (Companion, vMix, klasör, YouTube, kamera çözünürlükleri…).
+        // Dışa aktarmada API anahtarı istenmezse hazır ayarlardan da çıkarılır.
+        public static bool HazirAnahtari(string k) { return true; }
 
         public static Hazir HazirOlustur(Ayar a, string ad)
         {
@@ -801,7 +801,10 @@ namespace Technoscope
         {
             var l = new List<string> { AktarimBasligi + "|1|" + DateTime.Now.ToString("yyyy-MM-dd HH:mm") };
             foreach (var s in Satirlar(a, false))
+            {
+                if (!anahtarDahil && s.StartsWith("P|") && s.Split('|').Length > 2 && s.Split('|')[2] == "ytAnahtar") continue;
                 l.Add(!anahtarDahil && s.StartsWith("N|ytAnahtar|") ? "N|ytAnahtar|" : s);
+            }
             var logolar = new List<string>();
             if (!string.IsNullOrEmpty(a.OzelLogo)) logolar.Add(a.OzelLogo);
             if (!string.IsNullOrEmpty(a.EkLogo)) logolar.Add(a.EkLogo);
@@ -2922,7 +2925,7 @@ namespace Technoscope
                 catch (Exception ex) { kontrol(false, "Companion: " + ex.Message); }
                 var cmp = new Ayar { CompanionAcik = false, CompanionAdres = "http://10.0.0.5:8000" };
                 Depo.Kaydet(ayarDosya, cmp); var cmp2 = Depo.Yukle(ayarDosya);
-                kontrol(!cmp2.CompanionAcik && cmp2.CompanionAdres == "http://10.0.0.5:8000" && !new Ayar().CompanionAcik && !Depo.HazirAnahtari("companionAdres"), "Companion ayarları kaydedilir, hazır ayara girmez");
+                kontrol(!cmp2.CompanionAcik && cmp2.CompanionAdres == "http://10.0.0.5:8000" && !new Ayar().CompanionAcik && Depo.HazirAnahtari("companionAdres"), "Companion ayarları kaydedilir, hazır ayara girer");
 
                 // ---- Sıfırlama ve yeni yayında yorum temizliği ----
                 var ty = new Ayar(); ty.Yorumlar.Add(new Yorum { Ad = "a", Metin = "eski" }); ty.YorumVideo = "AAAAAAAAAAA";
@@ -2992,7 +2995,7 @@ namespace Technoscope
                 var ha = new Ayar { Baslik = "Pazar", Kayan = "KAYAN", Sayi = 2, Klasor = @"C:\vmix", YtAnahtar = "AIza-x", GundemBoyutu = 120, IsimlikYeri = 1 };
                 ha.K[0].Ad = "Deniz"; ha.Renk[0] = "#112233"; ha.Kamera[0] = "3840x2160";
                 var h1 = Depo.HazirOlustur(ha, "Pazar | Sohbeti");
-                kontrol(h1.Ad == "Pazar / Sohbeti" && h1.D["k0ad"] == "Deniz" && !h1.D.ContainsKey("klasor") && !h1.D.ContainsKey("ytAnahtar") && !h1.D.ContainsKey("k0kamera") && !h1.D.ContainsKey("cozunurluk") && h1.D["gundemBoyutu"] == "120", "Hazır ayar: içerik");
+                kontrol(h1.Ad == "Pazar / Sohbeti" && h1.D["k0ad"] == "Deniz" && h1.D["klasor"] == @"C:\vmix" && h1.D["ytAnahtar"] == "AIza-x" && h1.D["k0kamera"] == "3840x2160" && h1.D.ContainsKey("cozunurluk") && h1.D.ContainsKey("companionAdres") && h1.D["gundemBoyutu"] == "120", "Hazır ayar: içerik");
                 ha.Hazirlar.Add(h1);
                 ha.Hazirlar.Add(Depo.HazirOlustur(new Ayar { Baslik = "İkinci", Sayi = 6 }, "Şükrü Öğle"));
                 var hb = new Ayar { Klasor = @"D:\baska", YtAnahtar = "AIza-y" };

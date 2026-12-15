@@ -233,7 +233,7 @@ Für wöchentlich wiederkehrende Sendungen alle Sendungseinstellungen unter eine
 - Auswählen und **Anwenden** lädt die Vorlage ins Formular; auf Sendung geht sie mit **Auf Sendung** (F5), oder sofort, wenn "Bei jeder Änderung automatisch senden" an ist.
 - **Löschen** entfernt die gewählte Vorlage.
 - Eine Vorlage enthält: Gäste (Zahl, Anordnung, Rahmenformat, Namen und Funktionen), Themen-Label und Thema, Laufschrift, oberes Label, LIVE-Badge, Uhr und Ort, Farben, Logo, Schriften und Größen, Fensterrahmen, Position der Bauchbinde.
-- Nicht enthalten (gehört zu diesem Rechner): Vorlagenordner, Auflösung, Kameraauflösungen, YouTube-Link und API-Schlüssel, Fernsteuerung.
+- Seit v4.1 ebenfalls enthalten: Vorlagenordner, Auflösung, Kameraauflösungen, Kamerapositionen senden, vMix- und Companion-Adresse, YouTube-Link, API-Schlüssel und Kommentar-Einstellungen, Fernsteuerung. Eine Vorlage speichert also jede Einstellung. Ältere Vorlagen ohne diese Werte lassen sie unverändert. Beim Export ohne API-Schlüssel wird er auch aus den Vorlagen entfernt.
 - Stream Deck / Companion: `hazir/1` (Position in der Liste) oder `hazir/Sonntagsrunde` (Name) lädt die Vorlage und sendet sie sofort.
 
 ## Einstellungen exportieren / importieren {#yedek}

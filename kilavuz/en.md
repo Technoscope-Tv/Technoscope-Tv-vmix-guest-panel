@@ -233,7 +233,7 @@ For shows that repeat every week, save all broadcast settings under a name and l
 - Pick one and press **Apply** to load it into the form; it goes to air with **Send to air** (F5), or at once if "Send automatically on every change" is on.
 - **Delete** removes the selected preset.
 - A preset contains: guests (number, layout, frame ratio, names and titles), topic label and topic, ticker, top label, LIVE badge, clock and location, colours, logo, fonts and sizes, window frame, name strap position.
-- Not included (they belong to this computer): template folder, resolution, camera resolutions, YouTube link and API key, remote control settings.
+- Since v4.1 these are included too: template folder, resolution, camera resolutions, send camera positions, vMix and Companion address, YouTube link, API key and comment settings, remote control settings. A preset stores every setting of the program. Older presets without them leave these settings unchanged. When exporting without the API key, it is removed from the presets as well.
 - Stream Deck / Companion: `hazir/1` (position in the list) or `hazir/Sunday talk` (name) loads the preset and sends it to air immediately.
 
 ## Export / import settings {#yedek}

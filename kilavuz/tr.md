@@ -237,7 +237,7 @@ Her hafta tekrarlanan yayınlar için bütün yayın ayarlarını bir adla sakla
 - Listeden seçip **Uygula**'ya basınca ayarlar forma yüklenir; yayına **Yayına gönder** (F5) ile gider. "Her değişiklikte otomatik gönder" açıksa hemen gider.
 - **Sil** seçili hazır ayarı siler.
 - Hazır ayara girenler: konuklar (sayı, yerleşim, çerçeve oranı, isim ve unvanlar), gündem etiketi ve başlığı, kayan yazı, üst etiket, CANLI rozeti, saat ve yer bilgisi, renkler, logo, yazı tipleri ve boyutlar, pencere çerçevesi, isimlik yeri.
-- Girmeyenler (bu bilgisayara ait olanlar): şablon klasörü, çözünürlük, kamera çözünürlükleri, YouTube bağlantısı ve API anahtarı, uzaktan kontrol ayarları.
+- v4.1'den beri bunlar da girer: şablon klasörü, çözünürlük, kamera çözünürlükleri, kamera konumlarını gönder, vMix ve Companion adresi, YouTube bağlantısı, API anahtarı ve yorum ayarları, uzaktan kontrol ayarları. Yani hazır ayar programdaki her ayarı saklar. Bunları içermeyen eski hazır ayarlar yüklenince bu ayarlar değişmez. Dışa aktarırken API anahtarı istenmezse hazır ayarlardan da çıkarılır.
 - Stream Deck / Companion: `hazir/1` (listedeki sıra) ya da `hazir/Pazar sohbeti` (ad) hazır ayarı yükler ve hemen yayına gönderir.
 
 ## Ayarları dışa / içe aktar {#yedek}
