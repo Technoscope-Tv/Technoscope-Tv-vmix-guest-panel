@@ -5757,7 +5757,7 @@ namespace Technoscope
         {
             A.Sayi = (int)nudSayi.Value; DuzenAl(); A.Oran = 1;
             for (int i = 0; i < Ayar.EnFazla; i++) { A.K[i].Ad = txtAd[i].Text.Trim(); A.K[i].Unvan = txtUnvan[i].Text.Trim(); A.K[i].Goster = chkGoster[i].Checked; }
-            A.GundemEtiketi = txtEtiket.Text.Trim(); A.Baslik = txtBaslik.Text.Trim(); A.BaslikOrtada = chkBaslikOrta.Checked; A.Kayan = txtKayan.Text.Trim(); A.KayanSure = (int)nudSure.Value;
+            A.GundemEtiketi = txtEtiket.Text.Trim(); A.Baslik = txtBaslik.Text.Trim().Length == 0 ? "" : txtBaslik.Text.TrimEnd('\r', '\n');   // v4.5: yazılan boşluklar korunur A.BaslikOrtada = chkBaslikOrta.Checked; A.Kayan = txtKayan.Text.Trim(); A.KayanSure = (int)nudSure.Value;
             A.UstEtiket = txtUst.Text.Trim(); A.UstGoster = chkUst.Checked; A.CanliEtiketi = txtCanli.Text.Trim(); A.CanliGoster = chkCanli.Checked;
             A.SaatGoster = chkSaat.Checked; A.Yer = txtYer.Text.Trim(); A.YerGoster = chkYer.Checked;
             Func<ComboBox, int> kd = c => c.SelectedIndex == 2 ? 4 : Math.Max(0, c.SelectedIndex);
