@@ -48,7 +48,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 | Field | Where it appears |
 |---|---|
 | Topic label | Blue box in the bottom bar (e.g. TOPIC). Hidden when empty. |
-| Topic | Large text in the bottom bar. Leading and inner spaces are kept, so you can shift the topic with spaces. |
+| Topic | Large text in the bottom bar. Leading and inner spaces are kept, so you can shift the topic with spaces. With **Centre** ticked the topic is centred; the topic label stays on the left. |
 | Ticker | Scrolling line in the bottom bar. Hidden when **Show** is off or it is empty. |
 | Ticker speed | Seconds per pass. Smaller = faster. |
 | Top label | Label at the top right |
