@@ -846,7 +846,10 @@
     var kayan = cfg.altKayanYazi || "", yk = JSON.stringify(ekler);
     var dolu = cfg.kayanGoster !== false && (!!cfg.altKayanYazi || ekler.length > 0);
     goster("tickerWrap", dolu);
-    if (kayan !== sonKayan || sonYorum === null || sonYorum === "[]" || !dolu) { bekleyenKayan = null; kayanKur(cfg); }
+    // v4.6: RSS / döviz açılıp kapanınca beklemeden yenilenir; yalnız yeni gelen başlıklar turun sonunu bekler
+    var kaynakAnahtar = String(cfg.kayanKaynak || ""), kaynakDegisti = kaynakAnahtar !== sonKaynak;
+    sonKaynak = kaynakAnahtar;
+    if (kayan !== sonKayan || sonYorum === null || sonYorum === "[]" || !dolu || kaynakDegisti) { bekleyenKayan = null; kayanKur(cfg); }
     else {
       // Yeni RSS / döviz satırları turun sonunda gelir; hız ise beklemeden değişir
       if (yk !== sonYorum) bekleyenKayan = cfg;
@@ -916,7 +919,7 @@
     return (Array.isArray(cfg.kayanEk) ? cfg.kayanEk : []).filter(function (x) { return typeof x === "string" && x; });
   }
 
-  var sonSure = null;
+  var sonSure = null, sonKaynak = null;
   // Süre, bant genişliği kadar bir yazı için bir tur; yazı uzadıkça hız sabit kalsın diye süre uzar
   function turSuresi(cfg, t) {
     var sure = Math.max(5, Number(cfg.kayanYaziSure) || 28), bant = t.parentNode.clientWidth;

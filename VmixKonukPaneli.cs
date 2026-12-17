@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("4.5.0.0")]
+[assembly: AssemblyVersion("4.6.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -996,7 +996,8 @@ namespace Technoscope
             var ek = Kaynak.Ogeler(a);
             sb.Append("  \"kayanEk\": [");
             for (int i = 0; i < ek.Count; i++) sb.Append(i > 0 ? ", " : "").Append(Js(ek[i]));
-            sb.Append("], \"etiketBoyutu\": ").Append(a.EtiketBoyutu).Append(",\n");
+            sb.Append("], \"kayanKaynak\": ").Append(Js((a.KaynakRss ? "rss" : "") + "," + (a.KaynakDoviz ? "doviz" : "")));   // v4.6: kaynak açılıp kapanınca kayan yazı hemen yenilenir
+            sb.Append(", \"etiketBoyutu\": ").Append(a.EtiketBoyutu).Append(",\n");
             // v3.1: videolu çıkışta boş kalan yerin içeriği
             var bs = Kaynak.Kutu(a);
             sb.Append("  \"bosYer\": { \"tur\": ").Append(Js(Dsf.BosKodlari[Math.Max(0, Math.Min(4, a.BosYer))])).Append(", \"baslik\": ").Append(Js(bs.Count > 0 ? bs[0] : "")).Append(", \"satirlar\": [");
@@ -2801,6 +2802,7 @@ namespace Technoscope
                     && Depo.Coz(new[] { "N|kontrolPort|8088" }).KontrolPort == 8090 && !Depo.Coz(new[] { "N|kontrolPort|9100" }).PortTasindi, "Kontrol portu: 8099 / 8088 (vMix) 8090'a taşınır");
                 { var bo = new Ayar { Baslik = "   ORTA  BAŞLIK" }; kontrol(Cikti.AyarlarJs(bo, null).Contains("\"yayinBasligi\": \"   ORTA  BAŞLIK\"") && Cikti.Sablon().Contains("white-space: pre;"), "Gündem başlığında boşluklar korunur"); }
                 { var bo2 = new Ayar { Baslik = "X", BaslikOrtada = true }; kontrol(Cikti.AyarlarJs(bo2, null).Contains("\"baslikOrtada\": true") && !Cikti.AyarlarJs(new Ayar(), null).Contains("\"baslikOrtada\": true") && Cikti.Sablon().Contains(".topic-text.ortada"), "Gündem başlığı ortada (etiket solda)"); }
+                { var kr = new Ayar { KaynakRss = true }; kontrol(Cikti.AyarlarJs(kr, null).Contains("\"kayanKaynak\": \"rss,\"") && Cikti.AyarlarJs(new Ayar(), null).Contains("\"kayanKaynak\": \",\"") && Cikti.Sablon().Contains("kaynakAnahtar !== sonKaynak"), "RSS / döviz kapanınca kayan yazı hemen yenilenir"); }
                 kontrol(kb.KayanBoyutu == 130 && !kb.KayanGoster && kb.KontrolPort == 9100 && kb.KontrolAg && !kb.KontrolAcik && kb.KartSure == 0 && kb.SoruBoyutu == 170 && !kb.KartGoster && Cikti.AyarlarJs(kb, null).Contains("\"soruBoyutu\": 170"), "Ayar kaydet / yükle: kart, kayan yazı, kontrol");
                 string ky; Dictionary<string, string> kq;
                 KontrolSunucu.AdresAyir("/Kart/Goster?ad=Ay%C5%9Fe&metin=Merhaba+d%C3%BCnya&youtube", out ky, out kq);
