@@ -48,7 +48,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 | Feld | Wo es erscheint |
 |---|---|
 | Themen-Label | Blaue Box in der unteren Leiste (z. B. THEMA). Leer = ausgeblendet. |
-| Thema | Große Schrift in der unteren Leiste |
+| Thema | Große Schrift in der unteren Leiste. Mit **Zentrieren** steht das Thema in der Mitte; das Themen-Label bleibt links. |
 | Laufschrift | Laufende Zeile in der unteren Leiste. Ausgeblendet, wenn **Zeigen** aus oder leer. |
 | Laufschrift-Tempo | Sekunden pro Durchlauf. Kleiner = schneller. |
 | Oberes Label | Label oben rechts |

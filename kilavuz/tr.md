@@ -48,7 +48,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 | Alan | Nerede görünür |
 |---|---|
 | Gündem etiketi | Alt bantta mavi kutu (örn. GÜNDEM). Boşsa gizlenir. |
-| Gündem başlığı | Alt bantta büyük yazı |
+| Gündem başlığı | Alt bantta büyük yazı. **Ortaya al** işaretliyse başlık ortada durur; gündem etiketi solda kalır. |
 | Kayan yazı | Alt bantta kayan satır. **Göster** kapalıysa ya da boşsa gizlenir. |
 | Kayan yazı hızı | Bir turun kaç saniye sürdüğü. Küçük sayı = hızlı. Değiştirince yazı baştan başlamaz, kaldığı yerden yeni hızla sürer. |
 | Üst etiket | Sağ üstteki etiket |
