@@ -51,7 +51,7 @@ Die Grafik wird in vMix als **Web Browser**-Eingang hinzugefügt. Alle Texte wer
 | Laufschrift-Tempo | Sekunden pro Durchlauf. Kleiner = schneller. |
 | Oberes Label | Label oben rechts |
 | LIVE-Badge | Badge mit rotem Punkt oben links; Text änderbar |
-| Uhr und Datum | Unten rechts (Uhr des Computers) |
+| Uhr und Datum | Unten rechts. In der Liste daneben: Uhrzeit dieses Rechners, Türkei, Deutschland oder beide (TR und DE nebeneinander; Datum der Türkei). Sommer- / Winterzeit automatisch. |
 | Ort | Unter der Uhr, z. B. MAINZ oder STUDIO 2 |
 
 - **Auf Sendung (F5 oder Strg+Enter)** sendet die Änderungen an vMix.

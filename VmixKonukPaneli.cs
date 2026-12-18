@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("5.2.0.0")]
+[assembly: AssemblyVersion("5.3.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -233,6 +233,7 @@ namespace Technoscope
         public bool UstGoster = true;
         public string CanliEtiketi = "CANLI";
         public bool CanliGoster = true, SaatGoster = true;
+        public int SaatDilimi;   // v5.3: 0 bu bilgisayar, 1 Türkiye, 2 Almanya, 3 ikisi
         public string Yer = "";
         public bool YerGoster = true;
         public int Logo;              // 0 yuvarlak, 1 banner, 2 kendi logom
@@ -604,7 +605,7 @@ namespace Technoscope
             n("sayi", a.Sayi); n("duzen", a.Duzen); n("oran", a.Oran);
             n("gundemEtiketi", a.GundemEtiketi); n("baslik", a.Baslik); n("baslikOrtada", a.BaslikOrtada ? 1 : 0); n("kayan", a.Kayan); n("kayanSure", a.KayanSure);
             n("ust", a.UstEtiket); n("ustGoster", a.UstGoster ? 1 : 0); n("canli", a.CanliEtiketi); n("canliGoster", a.CanliGoster ? 1 : 0);
-            n("saat", a.SaatGoster ? 1 : 0); n("yer", a.Yer); n("yerGoster", a.YerGoster ? 1 : 0);
+            n("saat", a.SaatGoster ? 1 : 0); n("saatDilimi", a.SaatDilimi); n("yer", a.Yer); n("yerGoster", a.YerGoster ? 1 : 0);
             n("logo", a.Logo); n("ozelLogo", a.OzelLogo); n("ekLogo", a.EkLogo); n("ekLogoGoster", a.EkLogoGoster ? 1 : 0); n("ekLogoKonum", a.EkLogoKonum); n("ekLogoX", a.EkLogoX); n("ekLogoY", a.EkLogoY); n("ekLogoW", a.EkLogoW); n("ozelSekil", a.OzelSekil); n("cozunurluk", a.Cozunurluk);
             for (int i = 0; i < Ayar.RenkAnahtar.Length; i++) n("renk_" + Ayar.RenkAnahtar[i], a.Renk[i]);
             for (int i = 0; i < Ayar.EnFazla; i++) n("k" + i + "kamera", a.Kamera[i]);
@@ -779,7 +780,7 @@ namespace Technoscope
             a.KayanSure = sayi("kayanSure", 28, 5, 300);
             a.UstEtiket = al("ust", a.UstEtiket); a.UstGoster = ev("ustGoster", true);
             a.CanliEtiketi = al("canli", a.CanliEtiketi); a.CanliGoster = ev("canliGoster", true);
-            a.SaatGoster = ev("saat", true); a.Yer = al("yer", ""); a.YerGoster = ev("yerGoster", true);
+            a.SaatGoster = ev("saat", true); a.SaatDilimi = sayi("saatDilimi", 0, 0, 3); a.Yer = al("yer", ""); a.YerGoster = ev("yerGoster", true);
             a.Logo = sayi("logo", 0, 0, 2); a.OzelLogo = al("ozelLogo", ""); a.EkLogo = al("ekLogo", ""); a.EkLogoGoster = ev("ekLogoGoster", false); a.EkLogoKonum = sayi("ekLogoKonum", 1, 0, 3); a.EkLogoX = sayi("ekLogoX", 40, -1920, 1920); a.EkLogoY = sayi("ekLogoY", 100, -1080, 1080); a.EkLogoW = sayi("ekLogoW", 220, 20, 1920); a.OzelSekil = sayi("ozelSekil", 0, 0, 1);
             a.Cozunurluk = sayi("cozunurluk", 0, 0, 1);
             for (int i = 0; i < Ayar.RenkAnahtar.Length; i++) a.Renk[i] = Cikti.Hex(al("renk_" + Ayar.RenkAnahtar[i], ""), Ayar.RenkVarsayilan[i]);
@@ -1022,7 +1023,7 @@ namespace Technoscope
             sb.Append("] },\n");
             sb.Append("  \"ustEtiket\": ").Append(Js(a.UstEtiket)).Append(", \"ustEtiketGoster\": ").Append(B(a.UstGoster)).Append(",\n");
             sb.Append("  \"canliEtiketi\": ").Append(Js(a.CanliEtiketi)).Append(", \"canliGoster\": ").Append(B(a.CanliGoster)).Append(",\n");
-            sb.Append("  \"saatGoster\": ").Append(B(a.SaatGoster)).Append(",\n");
+            sb.Append("  \"saatGoster\": ").Append(B(a.SaatGoster)).Append(", \"saatDilimi\": ").Append(Js(new[] { "yerel", "tr", "de", "ikisi" }[Math.Max(0, Math.Min(3, a.SaatDilimi))])).Append(",\n");
             string[] ky = { "sol-ust", "sag-ust", "sol-alt", "sag-alt" };
             sb.Append("  \"rozetler\": { \"canli\": ").Append(Js(ky[Math.Min(3, a.CanliKonum)])).Append(", \"ust\": ").Append(Js(ky[Math.Min(3, a.UstKonum)]))
               .Append(", \"saat\": ").Append(Js(a.SaatKonum >= 4 ? "bant" : ky[a.SaatKonum])).Append(", \"yer\": ").Append(Js(a.YerKonum >= 4 ? "saat" : ky[a.YerKonum])).Append(" },\n");
@@ -3016,6 +3017,8 @@ namespace Technoscope
                 var ikJs = Cikti.AyarlarJs(ik, null, null, null); var ikGeri = Depo.Coz(Depo.Satirlar(ik, false));
                 kontrol(ikJs.Contains("\"unvanYeri\": \"alt\", \"isimKaydir\": 7, \"unvanKaydir\": 2, \"aralik\": -4, \"solBosluk\": 12,") && ikGeri.SabitSol[1] == 12 && ikGeri.SabitAralik[1] == -4 && ikGeri.SabitUnvanKaydir[1] == 2 && ikJs.Contains("\"isimKaydir\": -3,") && ikGeri.SabitIsimKaydir[1] == 7 && ikGeri.SabitIsimKaydir[6] == -3 && ikGeri.SabitIsimKaydir[0] == 0
                     && Cikti.Sablon().Contains("--isim-kaydir") && Cikti.Sablon().Contains("--sol-bosluk"), "v5.1 unvan alttayken isim / unvan / aralık / soldan");
+                // v5.3: saat dilimi
+                { var sd = new Ayar { SaatDilimi = 3 }; kontrol(Cikti.AyarlarJs(sd, null).Contains("\"saatDilimi\": \"ikisi\"") && Cikti.AyarlarJs(new Ayar(), null).Contains("\"saatDilimi\": \"yerel\"") && Depo.Coz(Depo.Satirlar(sd, false)).SaatDilimi == 3 && Cikti.Sablon().Contains("Europe/Istanbul"), "v5.3 saat dilimi"); }
                 var v3js = Cikti.AyarlarJs(new Ayar { Sayi = 2, EkLogoGoster = true, CanliKonum = 3, YerKonum = 0, GundemBoyutu = 220, EtiketBoyutu = 180 }, null, null, "ek_logo.png?v=1");
                 kontrol(v3js.Contains("\"sabit\": {") && v3js.Contains("\"6\": {") && v3js.Contains("\"konuklarSabit\": [") && v3js.Contains("\"ekLogo\": { \"goster\": true, \"yol\": \"ek_logo.png?v=1\"") && v3js.Contains("\"canli\": \"sag-alt\"") && v3js.Contains("\"yer\": \"sol-ust\"") && v3js.Contains("\"etiketBoyutu\": 180") && v3js.Contains("\"gundemBoyutu\": 220"), "v3.0 ayarlar.js: hazır çıkışlar, ek logo, rozetler, gündem boyutları");
                 kontrol(Cikti.Sablon().Contains("[?&]k=([3-6])") && Cikti.Sablon().Contains("koseSagAlt") && Cikti.Sablon().Contains("hizDegistir") && Cikti.Sablon().Contains("id=\"ekLogo\""), "v3.0 şablon: hazır çıkış, köşeler, hız, ek logo");
@@ -3162,6 +3165,7 @@ namespace Technoscope
         TextBox txtEtiket, txtBaslik, txtKayan, txtUst, txtCanli, txtYer, txtKlasor, txtUrl;
         NumericUpDown nudSure, nudSayi, nudBoyut, nudKalinlik, nudRadius;
         CheckBox chkUst, chkCanli, chkSaat, chkYer, chkOto, chkKose, chkParlama;
+        ComboBox cmbSaatDilimi;
         ComboBox cmbBos;
         Action<int> cikisAltSec, gorunumBolumSec;
         Action bosYerTazele = () => { };   // v3.14: Çıkışlar alt sekmelerindeki "Boş yer" kutuları ve önizlemeler (Stream Deck'ten değişince)   // ekran görüntüsü için alt sekme seçimi
@@ -3370,6 +3374,7 @@ namespace Technoscope
             EventHandler degis = (o, e) => Degisti();
             foreach (var t in txtAd.Concat(txtUnvan).Concat(new[] { txtEtiket, txtBaslik, txtKayan, txtUst, txtCanli, txtYer })) t.TextChanged += degis;
             foreach (var c in chkGoster.Concat(new[] { chkUst, chkCanli, chkSaat, chkYer })) c.CheckedChanged += degis;
+            cmbSaatDilimi.SelectedIndexChanged += degis;
             nudSure.ValueChanged += degis;
             nudBoyut.ValueChanged += degis;
             nudKayanBoyut.ValueChanged += degis;
@@ -3794,6 +3799,11 @@ namespace Technoscope
             chkCanli = new CheckBox { Text = Dil.T("Göster", "Show", "Zeigen"), Location = new Point(342, 210), AutoSize = true };
             etiket(Dil.T("Saat ve tarih", "Clock and date", "Uhr und Datum"), 244);
             chkSaat = new CheckBox { Text = Dil.T("Göster", "Show", "Zeigen"), Location = new Point(190, 246), AutoSize = true };
+            // v5.3: saatin ülkesi (yaz / kış saati kendiliğinden)
+            cmbSaatDilimi = new ComboBox { Location = new Point(342, 242), Size = new Size(268, 26), DropDownStyle = ComboBoxStyle.DropDownList };
+            cmbSaatDilimi.Items.AddRange(new object[] { Dil.T("Bu bilgisayarın saati", "This computer's time", "Uhrzeit dieses Rechners"), Dil.T("Türkiye", "Turkey", "Türkei"), Dil.T("Almanya", "Germany", "Deutschland"), Dil.T("Türkiye + Almanya (iki saat)", "Turkey + Germany (two clocks)", "Türkei + Deutschland (zwei Uhren)") });
+            cmbSaatDilimi.SelectedIndex = 0;
+            p.Controls.Add(cmbSaatDilimi);
             etiket(Dil.T("Yer bilgisi", "Location", "Ort"), 280);
             txtYer = new TextBox { Location = new Point(190, 280), Size = new Size(420, 26) };
             chkYer = new CheckBox { Text = Dil.T("Göster", "Show", "Zeigen"), Location = new Point(624, 282), AutoSize = true };
@@ -5870,7 +5880,7 @@ namespace Technoscope
             for (int i = 0; i < Ayar.EnFazla; i++) { txtAd[i].Text = A.K[i].Ad; txtUnvan[i].Text = A.K[i].Unvan; chkGoster[i].Checked = A.K[i].Goster; }
             txtEtiket.Text = A.GundemEtiketi; txtBaslik.Text = A.Baslik; chkBaslikOrta.Checked = A.BaslikOrtada; txtKayan.Text = A.Kayan; nudSure.Value = Math.Max(5, Math.Min(300, A.KayanSure));
             txtUst.Text = A.UstEtiket; chkUst.Checked = A.UstGoster; txtCanli.Text = A.CanliEtiketi; chkCanli.Checked = A.CanliGoster;
-            chkSaat.Checked = A.SaatGoster; txtYer.Text = A.Yer; chkYer.Checked = A.YerGoster;
+            chkSaat.Checked = A.SaatGoster; cmbSaatDilimi.SelectedIndex = Math.Max(0, Math.Min(3, A.SaatDilimi)); txtYer.Text = A.Yer; chkYer.Checked = A.YerGoster;
             Func<int, int> ki = v => v >= 4 ? 2 : Math.Min(1, v);
             cmbUstYer.SelectedIndex = ki(A.UstKonum); cmbCanliYer.SelectedIndex = ki(A.CanliKonum); cmbSaatYer.SelectedIndex = ki(A.SaatKonum); cmbYerYer.SelectedIndex = ki(A.YerKonum);
             chkRss.Checked = A.KaynakRss; txtRss.Text = A.RssAdres; chkDoviz.Checked = A.KaynakDoviz;
@@ -5908,7 +5918,7 @@ namespace Technoscope
             for (int i = 0; i < Ayar.EnFazla; i++) { A.K[i].Ad = txtAd[i].Text.Trim(); A.K[i].Unvan = txtUnvan[i].Text.Trim(); A.K[i].Goster = chkGoster[i].Checked; }
             A.GundemEtiketi = txtEtiket.Text.Trim(); A.Baslik = txtBaslik.Text.Trim().Length == 0 ? "" : txtBaslik.Text.TrimEnd('\r', '\n'); /* v4.5: yazılan boşluklar korunur */ A.BaslikOrtada = chkBaslikOrta.Checked; A.Kayan = txtKayan.Text.Trim(); A.KayanSure = (int)nudSure.Value;
             A.UstEtiket = txtUst.Text.Trim(); A.UstGoster = chkUst.Checked; A.CanliEtiketi = txtCanli.Text.Trim(); A.CanliGoster = chkCanli.Checked;
-            A.SaatGoster = chkSaat.Checked; A.Yer = txtYer.Text.Trim(); A.YerGoster = chkYer.Checked;
+            A.SaatGoster = chkSaat.Checked; A.SaatDilimi = Math.Max(0, cmbSaatDilimi.SelectedIndex); A.Yer = txtYer.Text.Trim(); A.YerGoster = chkYer.Checked;
             Func<ComboBox, int> kd = c => c.SelectedIndex == 2 ? 4 : Math.Max(0, c.SelectedIndex);
             A.UstKonum = kd(cmbUstYer); A.CanliKonum = kd(cmbCanliYer); A.SaatKonum = 4; A.YerKonum = kd(cmbYerYer);
             A.KaynakRss = chkRss.Checked; A.RssAdres = txtRss.Text.Trim(); A.KaynakDoviz = chkDoviz.Checked;

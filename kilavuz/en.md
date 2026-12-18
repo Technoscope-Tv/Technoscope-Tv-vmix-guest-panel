@@ -51,7 +51,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 | Ticker speed | Seconds per pass. Smaller = faster. |
 | Top label | Label at the top right |
 | LIVE badge | Badge with red dot at the top left; text can be changed |
-| Clock and date | Bottom right (computer clock) |
+| Clock and date | Bottom right. From the list next to it: this computer's time, Turkey, Germany or both (TR and DE side by side; date for Turkey). Daylight saving is automatic. |
 | Location | Under the clock, e.g. LONDON or STUDIO 2 |
 
 - **Send to air (F5 or Ctrl+Enter)** sends the changes to vMix.

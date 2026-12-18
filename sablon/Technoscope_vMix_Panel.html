@@ -481,6 +481,11 @@
     text-shadow: 0 0 12px rgba(var(--accent-rgb), 0.45);
   }
 
+  /* v5.3: iki saat (TR + DE) */
+  .clock-time.iki { font-size: 28px; }
+  .clock-time .tz { font-size: 13px; font-weight: 600; color: var(--metallic); letter-spacing: 0.6px; margin-right: 6px; vertical-align: middle; }
+  .clock-time .tz2 { margin-left: 16px; }
+
   .clock-date {
     margin-top: 5px;
     font-size: 13px;
@@ -1099,10 +1104,28 @@
   }
   setInterval(kartDenetle, 250);
 
-  function saat() {
+  // v5.3: saat dilimi (yerel / tr / de / ikisi); yaz-kış saati tarayıcının saat dilimi bilgisinden
+  var DILIM = { tr: "Europe/Istanbul", de: "Europe/Berlin" };
+  function zaman(dilim) {
     var n = new Date();
-    yaz("clockTime", ("0" + n.getHours()).slice(-2) + ":" + ("0" + n.getMinutes()).slice(-2));
-    yaz("clockDate", ("0" + n.getDate()).slice(-2) + " " + ay[n.getMonth()] + " " + n.getFullYear());
+    if (dilim && window.Intl) {
+      try {
+        var p = {}, f = new Intl.DateTimeFormat("en-GB", { timeZone: dilim, hourCycle: "h23", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "numeric", year: "numeric" });
+        f.formatToParts(n).forEach(function (x) { p[x.type] = x.value; });
+        return { s: ("0" + (Number(p.hour) % 24)).slice(-2), d: p.minute, g: p.day, a: Number(p.month) - 1, y: p.year };
+      } catch (e) { }
+    }
+    return { s: ("0" + n.getHours()).slice(-2), d: ("0" + n.getMinutes()).slice(-2), g: ("0" + n.getDate()).slice(-2), a: n.getMonth(), y: n.getFullYear() };
+  }
+  var sonSaatHtml = "";
+  function saat() {
+    var sd = (sonCfg && sonCfg.saatDilimi) || "yerel", e = document.getElementById("clockTime");
+    var t = zaman(sd === "ikisi" ? DILIM.tr : DILIM[sd]);
+    var h = sd === "ikisi"
+      ? '<span class="tz">TR</span>' + t.s + ":" + t.d + '<span class="tz tz2">DE</span>' + (function (u) { return u.s + ":" + u.d; })(zaman(DILIM.de))
+      : t.s + ":" + t.d;
+    if (h !== sonSaatHtml) { sonSaatHtml = h; e.innerHTML = h; e.classList.toggle("iki", sd === "ikisi"); }
+    yaz("clockDate", t.g + " " + ay[t.a] + " " + t.y);
   }
 
   // ayarlar.js'i diskten saniyede bir taze oku; değişmediyse hiçbir şeye dokunma
