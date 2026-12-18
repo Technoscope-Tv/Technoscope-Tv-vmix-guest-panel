@@ -797,6 +797,9 @@
 
   function uygula(cfg) {
     if (surumKontrol(cfg)) return;
+    // v4.8: hazır çıkışın kendi unvan yeri (altta / sağda)
+    var sbu = SABIT && cfg.sabit && cfg.sabit[SABIT] ? (DSF ? cfg.sabit[SABIT].video : cfg.sabit[SABIT]) : null;
+    if (sbu && sbu.unvanYeri) cfg = Object.assign({}, cfg, { unvanYeri: sbu.unvanYeri });
     sonCfg = cfg; boyutKontrol();
     var ap = cfg.arkaPlan || {}, renk = function (h, y) { return /^#[0-9a-fA-F]{6}$/.test(h || "") ? h : y; };
     document.getElementById("arkaPlan").style.background =

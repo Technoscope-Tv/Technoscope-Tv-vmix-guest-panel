@@ -32,9 +32,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 
 - **Guests:** 1 to 6. Changing the number arranges the windows automatically.
 - **Preset:** save recurring shows (guests, topic, ticker, colours, logo, layout) under a name and load them again with one click. Details: [Presets](#hazir).
-- **Layout:** different arrangements for the same number (e.g. 5 guests: one row, 3 + 2 or 2 + 3). The small picture on the right shows the choice.
-- **Frames:** in one row (1–5 guests) they fill the screen; in two-row layouts they are always 16:9, matching the camera picture, so no cropping in vMix. Available layouts: 1–4 guests one row; 5: one row, 3 + 2 or 2 + 3; 6: 3 + 3.
-- **Window positions…** asks for each guest's camera resolution and gives the values to enter in vMix: on the graphic input's **Layers** tab select the layer and enter X, Y, Width, Height under **Move**; on the **Position** tab enable **Cropping** and enter Crop X1, Y1, X2, Y2. **Easiest: Copy for vMix.** Press the blue button in the guest's row, then in vMix on the graphic input's **Position** tab pick that camera's layer in the list at the top and press **Paste**; zoom, pan and crop arrive in one go. This works for 16:9 cameras (1920×1080, 3840×2160, 1280×720). Set a non-16:9 camera such as 4096×2160 to 3840×2160 in vMix, or enter the numbers one by one. Each number is a button: clicking it copies just that number, which you paste into the matching box in vMix (Ctrl+V). The camera fits the window exactly; the overflow is cropped equally from the edges.
+- **Layout, name strap position, name / title size and title position** are set per output on its own tab: [Outputs](#video). The Guests tab only has the number of guests, presets and the names.
 - The rows match the windows left to right, top to bottom.
 - **Name** and **title** appear exactly as typed (upper or lower case). **Title** is optional.
 - If name and title are empty, that guest's strap hides itself. To switch straps on and off one by one, use the [control panel](#companion).
@@ -71,15 +69,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 
 **Window frame:** colour ("Window frame" in the colour list), thickness (0 = no frame) and corner radius (0 = square); corner accents and glow can be switched off. The frame is drawn around the camera, so it stays visible even when the camera layer is on top; camera positions don't change.
 
-**Name strap** (under Window frame):
-
-- **Below the window:** the strap sits under the camera, outside the frame (as in earlier versions).
-- **Inside the frame:** the frame wraps camera and name strap together; the camera fills the upper part, the strap sits in the frame's bottom band. The camera never covers the strap: since the camera is on top of the graphic in vMix, the window ends right above the strap. Looks tidier with many guests.
-- **Automatic:** below with up to 4 guests, inside with 5 or more.
-- Because the camera windows change size, the program asks when you change this (or, in automatic mode, go from 4 to 5 guests): **Open the window positions now?** Use **Copy for vMix** there and paste the values into vMix again for each camera.
-- If you answer **No**, an orange note stays in the bottom line; sending to air does not clear it. Click it to open the window positions; it disappears when you press **Copy for vMix**. Loading a preset or importing settings shows the same note.
-
-**Fonts:** separate fonts for name and title; **Name size** scales the names, **Ticker size** the ticker in the bottom bar (60–150 %). Name and title show at the size you set; text too long for the strap is shortened with "…". **Title position:** below the name or right of the name (same line, with a thin divider; if both don't fit, the title is shortened with "…"). **Title size** scales the title line in the name strap (50–200 %); its colour is in the colour list on the left. **Topic size** scales the topic and the TOPIC label together (60–150 %). If topic and ticker don't fit the bottom bar together, both shrink proportionally.
+**Fonts:** separate fonts for name and title. **Ticker size** scales the ticker in the bottom bar (60–150 %). **Topic text** and **Topic label** scale the topic and the TOPIC label separately (60–250 %). If topic and ticker don't fit the bar together, both shrink proportionally. Name and title size and the strap and title position are set per output (Outputs tab); text too long for the strap is cut with "…".
 
 - Fonts in the list are loaded from the internet (Google Fonts) and support Turkish and German characters.
 - You can also type the name of an installed font (e.g. Segoe UI, Bahnschrift). No internet needed then; the font must be installed on the vMix computer.
@@ -147,7 +137,7 @@ A second graphic output for guests talking in small windows while a video plays 
 - Place the cameras and the video on this input as layers. The values are on the **Guests + Video** tab of the **Window positions…** window; the video area is at the end of the list. The normal layout's values are on the **Normal** tab of the same window.
 - The normal layout and its crops do not change.
 - **Preset outputs:** small tabs at the top: for 3, 4, 5 and 6 guests one output without and one with video (`&k=3`, `&video&k=3` …). Each has a preview, a layout choice, its vMix and network address (Copy) and **Camera positions…**. Add each as its own Web Browser input in vMix: the **Add to vMix** button does this for you and names the input (e.g. "5 guests + video"); the vMix address is on the **vMix** tab. With **Also send camera positions** ticked, vMix input 1 goes to Layer 1 (guest 1), input 2 to Layer 2 …; in video outputs the input after the last guest is the video. Position, size and crop follow the camera resolution (vMix 27 or later). If you later change the **Windows** format or the layout, the program finds the input with the same name in vMix (e.g. "4 guests + video") and updates the camera layers' position, size and crop without asking. Set the input's Width / Height as for the main input; the guest count is fixed per output. On air just switch inputs in vMix. The video layout now takes up to 6 guests; with "video left" the guest column lines up with the video.
-- **Name size / Title size (per output):** each preset output has its own name and title size (%), e.g. 100 for 3 guests, 85 for 4. The size on the Appearance tab is for the main output; preset outputs start with that value and are independent afterwards.
+- **Settings per output:** **Name size** and **Title size** (%, e.g. 100 for 3 guests, 85 for 4), **Title position** (below the name or to its right on the same line) and, in outputs without video, **Name strap** (below the window or inside the frame; inside, the frame wraps camera and strap together). Changing the strap position changes the camera windows; the program updates the camera layers of the vMix input with the same name itself. In video outputs the strap is always below the window.
 - Names, topic, ticker, clock, LIVE and logo are shared by both outputs.
 
 ## Remote control: phone, tablet, Stream Deck {#companion}
