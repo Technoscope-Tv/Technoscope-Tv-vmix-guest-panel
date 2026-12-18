@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("5.0.0.0")]
+[assembly: AssemblyVersion("5.1.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -87,12 +87,17 @@ namespace Technoscope
             {
                 if (File.Exists(dosya))
                     foreach (var s in File.ReadAllLines(dosya, Encoding.UTF8))
+                    {
                         if (s.StartsWith("AYAR|tema|")) Koyu = s.Substring(10) == "koyu";
+                        int o; if (s.StartsWith("AYAR|olcek|") && int.TryParse(s.Substring(11), out o)) Olcek = Math.Max(70, Math.Min(300, o));
+                    }
             }
             catch { }
         }
 
         public static string AyarSatiri() { return "AYAR|tema|" + (Koyu ? "koyu" : "acik"); }
+        // v5.1: ana pencerenin boyutu (%; kenardan çekince her şey orantılı büyür / küçülür)
+        public static int Olcek = 100;
 
         // Başlıktaki ☾ / ☀ düğmesi
         public static Button Dugmesi(Point konum, Action degisti)
@@ -706,7 +711,7 @@ namespace Technoscope
 
         public static void Kaydet(string dosya, Ayar a)
         {
-            var l = new List<string> { "AYAR|dil|" + Dil.Kodlar[Dil.K], Tema.AyarSatiri() };
+            var l = new List<string> { "AYAR|dil|" + Dil.Kodlar[Dil.K], Tema.AyarSatiri(), "AYAR|olcek|" + Tema.Olcek };
             l.AddRange(Satirlar(a, true));
             Directory.CreateDirectory(Path.GetDirectoryName(dosya));
             File.WriteAllLines(dosya, l.ToArray(), Encoding.UTF8);
@@ -3105,6 +3110,7 @@ namespace Technoscope
                 {
                     f.Show();
                     for (int i = 0; i < 30; i++) { Application.DoEvents(); Thread.Sleep(20); }
+                    int ol; if (a.Length > 6 && int.TryParse(a[6], out ol) && ol != 100) { f.OlcekAyarla(ol / 100f, true); for (int i = 0; i < 10; i++) { Application.DoEvents(); Thread.Sleep(20); } }
                     f.CizimeHazirla();
                     using (var tum = new Bitmap(f.Width, f.Height))
                     {
@@ -3210,8 +3216,9 @@ namespace Technoscope
         public AnaForm()
         {
             Text = Baslik + " v" + Assembly.GetExecutingAssembly().GetName().Version.ToString(2);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
-            MaximizeBox = false;
+            // v5.1: pencere kenardan çekilerek büyütülüp küçültülür; içerik orantılı ölçeklenir
+            FormBorderStyle = FormBorderStyle.Sizable;
+            MaximizeBox = true;
             if (Program.SonKonum.HasValue) { StartPosition = FormStartPosition.Manual; Location = Program.SonKonum.Value; }
             else StartPosition = FormStartPosition.CenterScreen;
             BackColor = Zemin;
@@ -3390,6 +3397,9 @@ namespace Technoscope
             cmbOran.SelectedIndexChanged += (o, e) => { if (yukleniyor) return; A.Oran = cmbOran.SelectedIndex; onizleme.Invalidate(); Degisti(); };
             chkOto.CheckedChanged += (o, e) => { A.Otomatik = chkOto.Checked; Kaydet(); if (chkOto.Checked && degisti) Gonder(); };
 
+            Shown += (o, e) => OlcekBaslat();
+            ResizeEnd += (o, e) => OlcekGuncelle();
+            SizeChanged += (o, e) => { if (WindowState != sonDurum) { sonDurum = WindowState; OlcekGuncelle(); } };
             FormClosing += (o, e) =>
             {
                 Topla(); Kaydet();
@@ -3402,6 +3412,62 @@ namespace Technoscope
                     else if (c == DialogResult.Yes) Gonder();
                 }
             };
+        }
+
+        // ---- v5.1: orantılı pencere boyutu ----
+        float olcek = 1f;
+        bool olcekleniyor;
+        Size bazIstemci;
+        FormWindowState sonDurum = FormWindowState.Normal;
+        Font bazFont;
+        readonly Dictionary<Control, Rectangle> bazYer = new Dictionary<Control, Rectangle>();
+        readonly Dictionary<Control, Font> bazYazi = new Dictionary<Control, Font>();
+
+        void OlcekBaslat()
+        {
+            if (bazIstemci.Width > 0) return;
+            bazIstemci = ClientSize; bazFont = Font;   // Windows ekran ölçeği uygulandıktan sonraki hali
+            Action<Control> gez = null;
+            gez = c => { foreach (Control x in c.Controls) { bazYer[x] = x.Bounds; if (!ReferenceEquals(x.Font, c.Font)) bazYazi[x] = x.Font; gez(x); } };
+            gez(this);
+            MinimumSize = SizeFromClientSize(new Size((int)(bazIstemci.Width * 0.7f), (int)(bazIstemci.Height * 0.7f)));
+            if (Tema.Olcek != 100) OlcekAyarla(Tema.Olcek / 100f, true);
+        }
+
+        void OlcekGuncelle()
+        {
+            if (bazIstemci.Width == 0 || olcekleniyor || WindowState == FormWindowState.Minimized) return;
+            float h = Math.Min(ClientSize.Width / (float)bazIstemci.Width, ClientSize.Height / (float)bazIstemci.Height);
+            OlcekAyarla(h, WindowState == FormWindowState.Normal);
+        }
+
+        public void OlcekAyarla(float hedef, bool pencereyiUydur)
+        {
+            if (bazIstemci.Width == 0) OlcekBaslat();
+            hedef = Math.Max(0.7f, Math.Min(3f, hedef));
+            olcekleniyor = true;
+            try
+            {
+                if (Math.Abs(hedef - olcek) > 0.005f)
+                {
+                    SuspendLayout();
+                    Font = new Font(bazFont.FontFamily, bazFont.Size * hedef, bazFont.Style);
+                    foreach (var kv in bazYazi) kv.Key.Font = new Font(kv.Value.FontFamily, kv.Value.Size * hedef, kv.Value.Style);
+                    foreach (var kv in bazYer)
+                    {
+                        var b = kv.Value; var c = kv.Key;
+                        var yer = new Point((int)Math.Round(b.X * hedef), (int)Math.Round(b.Y * hedef));
+                        if (c.AutoSize) c.Location = yer;
+                        else c.Bounds = new Rectangle(yer, new Size((int)Math.Round(b.Width * hedef), (int)Math.Round(b.Height * hedef)));
+                    }
+                    olcek = hedef;
+                    ResumeLayout(true);
+                    Invalidate(true);
+                }
+                if (pencereyiUydur) ClientSize = new Size((int)Math.Round(bazIstemci.Width * olcek), (int)Math.Round(bazIstemci.Height * olcek));
+                Tema.Olcek = (int)Math.Round(olcek * 100);
+            }
+            finally { olcekleniyor = false; }
         }
 
         void YenidenAc()
