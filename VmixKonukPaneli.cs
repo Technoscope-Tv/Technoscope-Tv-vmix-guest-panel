@@ -5128,11 +5128,11 @@ namespace Technoscope
                 Dil.T("İsim ve unvanın sol kenara uzaklığı (piksel, eklenir).", "Extra distance of name and title from the left edge (pixels).", "Zusätzlicher Abstand von Name und Funktion zum linken Rand (Pixel).") };
             int[] kayMin = { -30, -30, -30, -20 }, kayMax = { 30, 30, 30, 80 };
             var lblKay = new Label[4]; var nudKay = new NumericUpDown[4];
-            int[] kayX = { 440, 548, 666, 770 };
+            int[] kayX = { 440, 546, 668, 772 }, kayAra = { 46, 62, 46, 54 };
             for (int ki = 0; ki < 4; ki++)
             {
                 lblKay[ki] = new Label { Text = kayAd[ki], Location = new Point(kayX[ki], 336), AutoSize = true };
-                nudKay[ki] = new NumericUpDown { Location = new Point(kayX[ki] + (ki == 1 ? 58 : 48), 332), Size = new Size(50, 26), Minimum = kayMin[ki], Maximum = kayMax[ki], Increment = 1, Value = 0 };
+                nudKay[ki] = new NumericUpDown { Location = new Point(kayX[ki] + kayAra[ki], 332), Size = new Size(50, 26), Minimum = kayMin[ki], Maximum = kayMax[ki], Increment = 1, Value = 0 };
                 ipucu.SetToolTip(nudKay[ki], kayIpucu[ki] + Dil.T(" Unvan ismin altındayken.", " When the title is below the name.", " Wenn die Funktion unter dem Namen steht."));
                 p.Controls.Add(lblKay[ki]); p.Controls.Add(nudKay[ki]);
             }
