@@ -97,9 +97,9 @@ Die YouTube-Kommentare des Livestreams im Programm sehen, passende freigeben und
 1. Im Reiter **YouTube-Kommentare** den Stream-Link in **Livestream-Link** einfügen (z. B. `https://www.youtube.com/live/…` oder `https://www.youtube.com/watch?v=…`; der Link aus YouTube Studio geht auch).
 2. Einmal den **YouTube-API-Schlüssel** eingeben (siehe unten).
 3. **Kommentare holen** drücken. Kommentare kommen alle 10 Sekunden, die neuesten oben.
-4. Kommentar wählen und **Zur Fragenliste** drücken (oder Doppelklick, oder Enter). Zuerst öffnet sich **Korrigieren und senden** mit Korrekturvorschlag (geänderte Wörter gelb); auch von Hand bearbeitbar. Kommentare erscheinen nicht in der Laufschrift.
+4. Auf einen Kommentar klicken: Name und Text kommen in den Bereich **Fragekarte** rechts im selben Reiter, mit Vorschau der Karte. Bei Bedarf korrigieren, dann **Zeigen** drücken. **Entfernen** nimmt die Karte vom Bildschirm. Kommentare erscheinen nicht in der Laufschrift.
 
-- **Fragenliste:** die hinzugefügten Kommentare. **Bearbeiten** korrigiert Name oder Text, **Entfernen** nimmt ihn heraus, **Auf Karte zeigen** bringt den gewählten (korrigiert) auf die Fragekarte.
+- **Leere Karte** leert die Felder; eigene Frage eingeben und **Zeigen** drücken.
 - **Höchstens:** wie viele Kommentare in der Liste bleiben (1–20). Kommt ein neuer hinzu, fällt der älteste weg.
 - Die Laufschrift kann auch **RSS**-Schlagzeilen und **Wechselkurse** (TCMB: USD, EUR, GBP / TRY und EUR/USD) zeigen: Sendungsangaben → **Zur Laufschrift**. Tempoänderung startet die Laufschrift nicht mehr neu. **Position im Bild** (gleicher Reiter) setzt oberes Label, LIVE-Badge und Ort in die Ecke oben links oder oben rechts; Uhr und Datum stehen immer rechts in der unteren Leiste. **Zusatzlogo…** (Aussehen → Logo und Hintergrund) platziert ein eigenes Logo frei; das Leistenlogo bleibt.
 - **Aus Liste entfernen** (oder Entf) blendet einen unerwünschten Kommentar in der Eingangsliste aus.
@@ -118,13 +118,9 @@ Die YouTube-Kommentare des Livestreams im Programm sehen, passende freigeben und
 
 ## Fragekarte {#kart}
 
-![Fragekarte](../ekran/kart-de.png)
-
 Zeigt eine Zuschauerfrage oder eigenen Text in der unteren Leiste: solange die Karte an ist, ersetzt sie Thema und Laufschrift; Logo und Uhr bleiben. Die Karte ragt nicht in den Kamerabereich und liegt daher in vMix nicht unter den Kameras. Die Frage steht auf höchstens zwei Zeilen; lange Fragen werden automatisch kleiner. **Textgröße** (60–200 %) bestimmt die Größe des Kartentextes, in der unteren Leiste und im freien Platz des Video-Ausgangs; passt der Text nicht, wird er so weit verkleinert, bis er passt. Der Name erscheint in der Akzentfarbe, die Frage in der Farbe der Namensschrift. YouTube-Kommentare tragen das YouTube-Symbol, eigene Texte das Label **FRAGE**.
 
-- Im Reiter **YouTube-Kommentare** einen Kommentar wählen und **Auf Fragekarte zeigen** drücken; die Karte geht sofort auf Sendung.
-- Im Reiter **Fragekarte** Name und Frage selbst eingeben und **Anzeigen** drücken.
-- **Nächster freigegebener Kommentar** zeigt nacheinander die Kommentare aus der Fragenliste.
+- Die Fragekarte steht rechts im Reiter **YouTube-Kommentare** (kein eigener Reiter). Kommentar anklicken, korrigieren, **Zeigen** drücken. Für eine eigene Frage **Leere Karte**.
 - Nach Ablauf der **Anzeigedauer** schließt sich die Karte selbst (0 = bis **Karte entfernen**). Die Restzeit steht im Reiter.
 
 ## Gäste + Video {#video}
@@ -162,7 +158,7 @@ Drehregler (von links nach rechts; der Touch-Streifen zeigt die aktuelle Auswahl
 
 1. **Vorlage:** Drehen bewegt die Auswahl in der Vorlagenliste auf dem Reiter **Gäste** und zeigt ihren Namen; Drücken lädt die Vorlage und sendet sie. Solange die gewählte Vorlage noch nicht geladen ist, leuchten der Streifen und die Schaltfläche **Laden** im Programm orange.
 2. **Laufschrift-Tempo:** nach rechts schneller, nach links langsamer (2 Sekunden pro Klick). Der Streifen zeigt die Dauer eines Durchlaufs.
-3. **Frage:** Drehen blättert durch die Kommentare der Frageliste (z. B. **2/5 Ayşe**); Drücken zeigt den gewählten Kommentar auf der Fragekarte, erneutes Drücken bei sichtbarer Karte blendet sie aus.
+3. (leer: der Frage-Drehregler wurde in v5.4 entfernt)
 4. **Freier Platz:** wählt, was der freie Platz in der Video-Anordnung mit 5 Gästen zeigt: Fragekarte, Wechselkurse, RSS-Schlagzeilen, Logo oder nichts.
 
 Läuft das Programm auf einem anderen Rechner, in Companion unter **Connections → vMixPanel** `localhost` durch dessen IP-Adresse ersetzen. Öffnet sich Companion unter einer Netzwerkadresse (z. B. `http://192.168.1.10:8000`), diese Adresse im Feld **Companion-Adresse** des Programms eintragen, ohne Zusätze wie `/buttons/1`.
@@ -183,7 +179,6 @@ Läuft das Programm auf einem anderen Rechner, in Companion unter **Connections 
 | `hazir/1`, `hazir/Sonntagsrunde` | Vorlage (Nummer oder Name) laden und auf Sendung |
 | `hazir/sonraki`, `hazir/onceki`, `hazir/uygula` | Auswahl in der Vorlagenliste ändern / gewählte Vorlage senden |
 | `kayan/hizli`, `kayan/yavas` | Laufschrift 2 Sekunden schneller / langsamer |
-| `soru/sonraki`, `soru/onceki`, `soru/goster` | Auswahl in der Frageliste ändern / gewählten Kommentar auf der Karte zeigen |
 | `bosyer/sonraki`, `bosyer/onceki` | Ändern, was der freie Platz in der Video-Anordnung mit 5 Gästen zeigt |
 | `gonder` | Auf Sendung (F5) |
 
@@ -203,7 +198,7 @@ Läuft das Programm auf einem anderen Rechner, in Companion unter **Connections 
 | `ust` | Obere Zeile |
 | `yer` | Ort |
 | `saat` | Uhr |
-| `hazirAd`, `kayanSure`, `soruAd`, `bosYer` | Was die Drehregler auf dem Streifen zeigen |
+| `hazirAd`, `kayanSure`, `bosYer` | Was die Drehregler auf dem Streifen zeigen |
 | `nabiz` | Ob das Programm läuft (Tasten werden grau) |
 | `hazirBekliyor` | Gewählte Vorlage noch nicht geladen: 1, geladen: 0 (Streifen orange) |
 

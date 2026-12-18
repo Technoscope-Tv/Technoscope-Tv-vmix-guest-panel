@@ -96,15 +96,14 @@ Logo ve arka plan ayarları **Görünüm** sekmesinde, sağ üstteki **Logo ve a
 
 ![YouTube yorumları](../ekran/yorumlar-tr.png)
 
-Canlı yayındaki YouTube yorumlarını programda görür, beğendiklerinizi soru listesine ekler ve soru kartında gösterirsiniz. Yorumlar kayan yazıda gösterilmez. Onaylamadığınız hiçbir yorum ekrana çıkmaz.
+Canlı yayındaki YouTube yorumlarını programda görür, beğendiğinizi aynı sekmedeki **Soru kartı** bölümünde düzeltip ekrana verirsiniz. Yorumlar kayan yazıda gösterilmez. Sizin vermediğiniz hiçbir yorum ekrana çıkmaz.
 
 1. **YouTube yorumları** sekmesinde **Canlı yayın bağlantısı** kutusuna yayının bağlantısını yapıştırın (örn. `https://www.youtube.com/live/…` ya da `https://www.youtube.com/watch?v=…`; YouTube Studio'daki bağlantı da olur).
 2. **YouTube API anahtarı**'nı bir kez girin (aşağıda nasıl alınacağı yazıyor).
 3. **Yorumları al**'a basın. Yorumlar 10 saniyede bir gelir, en yenisi üstte durur.
-4. Bir yorumu seçip **Soru listesine ekle**'ye basın (çift tıklama ya da Enter da olur). Önce **Düzelt ve gönder** penceresi açılır: düzeltilmiş hali hazır gelir, değişen kelimeler sarıdır, elle de düzeltebilirsiniz.
+4. Bir yoruma tıklayın: isim ve yorum sağdaki **Soru kartı** bölümüne gelir, kartın ön izlemesi görünür. İsterseniz düzeltin, sonra **Ver**'e basın. **Kaldır** kartı ekrandan kaldırır.
 
-- **Soru listesi:** eklediğiniz yorumlar. **Düzenle** ile isim ya da metni düzeltin, **Kaldır** ile çıkarın, **Kartta göster** ile seçili soruyu (düzeltip) soru kartına çıkarın.
-- **En fazla:** listede en çok kaç yorum dursun (1–20). Yeni yorum eklenince en eskisi düşer.
+- **Boş kart** kutuları boşaltır; kendi sorunuzu yazıp **Ver**'e basın.
 - **Listeden çıkar** (ya da Delete) istemediğiniz yorumu gelen listesinden gizler.
 - Kayan yazı uzadıkça hızı aynı kalsın diye tur süresi kendiliğinden uzar.
 - Başka bir yayının bağlantısıyla **Yorumları al**'a basınca önceki yayından kalan onaylı yorumlar kayan yazıdan kendiliğinden kalkar.
@@ -121,13 +120,9 @@ Canlı yayındaki YouTube yorumlarını programda görür, beğendiklerinizi sor
 
 ## Soru kartı {#kart}
 
-![Soru kartı](../ekran/kart-tr.png)
-
 Bir izleyici sorusunu ya da kendi yazdığınız bir soruyu alt bantta gösterir: kart açıkken gündem başlığı ile kayan yazının yerini kaplar, logo ve saat yerinde kalır. Kart kamera alanına çıkmadığı için vMix'te kameraların altında kalmaz. Soru en fazla iki satır görünür; uzun sorularda yazı kendiliğinden küçülür. **Yazı boyutu** (60–200 %) kartın yazı boyutunu belirler; alt bantta ve videolu çıkışın boş yerinde geçerlidir. Sığmayan yazı sığacak kadar küçülür. Kartta isim vurgu renginde, soru isim yazısı renginde yazılır. YouTube yorumlarında YouTube simgesi, elle yazılanlarda **SORU** etiketi görünür.
 
-- **YouTube yorumları** sekmesinde bir yorumu seçip **Soru kartında göster**'e basın; kart hemen yayına çıkar.
-- **Soru kartı** sekmesinde isim ve soruyu kendiniz de yazabilirsiniz; **Ekranda göster** ile gösterin.
-- **Sıradaki onaylı yorum** soru listesindeki yorumları sırayla karta getirir.
+- Soru kartı **YouTube yorumları** sekmesinin sağındadır (ayrı sekmesi yok). Bir yoruma tıklayın, düzeltin, **Ver**'e basın. Kendi sorunuz için **Boş kart**.
 - **Ekranda kalma süresi** dolunca kart kendiliğinden kapanır (0 = siz **Kartı kaldır**'a basana kadar kalır). Kalan süre sekmede görünür.
 - Kart ekrandayken diğer değişiklikleri gönderseniz de süre sıfırlanmaz.
 
@@ -166,7 +161,7 @@ Döner düğmeler (soldan sağa; dokunmatik şeritte o anki seçim yazar):
 
 1. **Hazır ayar:** çevirince **Konuklar** sekmesindeki hazır ayar listesinde seçim ileri / geri gider, şeritte adı yazar; basınca o hazır ayar yüklenir ve yayına gider. Seçilen hazır ayar henüz yüklenmediyse şerit ve programdaki **Yükle** düğmesi turuncu yanar.
 2. **Kayan hız:** sağa çevirince kayan yazı hızlanır, sola çevirince yavaşlar (her tık 2 saniye). Şeritte bir turun süresi yazar.
-3. **Soru:** çevirince soru listesindeki yorumlar arasında gezer (şeritte **2/5 Ayşe** gibi); basınca seçili yorum soru kartında görünür, kart ekrandayken basınca kart kalkar.
+3. (boş: v5.4'te soru düğmesi kaldırıldı)
 4. **Boş yer:** 5 konuklu video düzenindeki boş yerde ne gösterileceğini seçer: soru kartı, döviz kurları, RSS başlıkları, logo ya da boş.
 
 Program başka bir bilgisayardaysa Companion'da **Connections → vMixPanel** bağlantısında `localhost` yerine o bilgisayarın IP adresini yazın. Companion başka bir ağ adresinde açılıyorsa (örn. `http://192.168.1.10:8000`), programdaki **Companion adresi** kutusuna bu adresi yazın; sonuna `/buttons/1` gibi bir şey eklemeyin.
@@ -187,7 +182,6 @@ Program başka bir bilgisayardaysa Companion'da **Connections → vMixPanel** ba
 | `hazir/1`, `hazir/Pazar sohbeti` | Hazır ayarı (sıra numarası ya da adıyla) yükle ve yayına gönder |
 | `hazir/sonraki`, `hazir/onceki`, `hazir/uygula` | Hazır ayar listesinde seçimi değiştir / seçiliyi yayına gönder |
 | `kayan/hizli`, `kayan/yavas` | Kayan yazıyı 2 saniye hızlandır / yavaşlat |
-| `soru/sonraki`, `soru/onceki`, `soru/goster` | Soru listesinde seçimi değiştir / seçili yorumu kartta göster |
 | `bosyer/sonraki`, `bosyer/onceki` | 5 konuklu video düzenindeki boş yerde gösterileni değiştir |
 | `gonder` | Yayına gönder (F5) |
 
@@ -207,7 +201,7 @@ Program başka bir bilgisayardaysa Companion'da **Connections → vMixPanel** ba
 | `ust` | Üst etiket |
 | `yer` | Yer bilgisi |
 | `saat` | Saat |
-| `hazirAd`, `kayanSure`, `soruAd`, `bosYer` | Döner düğmelerin şeritte gösterdiği seçim |
+| `hazirAd`, `kayanSure`, `bosYer` | Döner düğmelerin şeritte gösterdiği seçim |
 | `nabiz` | Program açık mı (tuşları griye çevirmek için) |
 | `hazirBekliyor` | Seçili hazır ayar henüz yüklenmedi: 1, yüklendi: 0 (şerit turuncu) |
 

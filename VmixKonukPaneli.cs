@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("5.3.0.0")]
+[assembly: AssemblyVersion("5.4.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -2064,7 +2064,7 @@ namespace Technoscope
         public static volatile string Durum = "";
         public static volatile bool Bagli;
 
-        public static readonly string[] Adlar = { "isimlik1", "isimlik2", "isimlik3", "isimlik4", "isimlik5", "isimlik6", "canli", "kayan", "yorumlar", "kart", "ust", "yer", "saat", "hazirAd", "kayanSure", "soruAd", "bosYer", "nabiz", "hazirBekliyor" };
+        public static readonly string[] Adlar = { "isimlik1", "isimlik2", "isimlik3", "isimlik4", "isimlik5", "isimlik6", "canli", "kayan", "yorumlar", "kart", "ust", "yer", "saat", "hazirAd", "kayanSure", "bosYer", "nabiz", "hazirBekliyor" };
 
         // 1 = ekranda / açık, 0 = kapalı
         // hazirAd / soruAd: programda seçili hazır ayar ve soru (döner düğmeler); nabiz: program açık mı (tuşlar griye döner)
@@ -2081,7 +2081,6 @@ namespace Technoscope
             d["saat"] = a.SaatGoster ? "1" : "0";
             d["hazirAd"] = hazirAd ?? "";
             d["kayanSure"] = a.KayanSure + Dil.T(" sn", " s", " s");
-            d["soruAd"] = soruAd ?? "";
             d["bosYer"] = Dsf.BosAdlar()[Math.Max(0, Math.Min(4, a.BosYer))];
             d["nabiz"] = nabiz.ToString();
             d["hazirBekliyor"] = hazirBekliyor ? "1" : "0";   // v4.2: döner düğmeyle seçilen hazır ayar henüz yüklenmedi
@@ -3294,8 +3293,10 @@ namespace Technoscope
             GorunumSayfasi(sayfalar[3]);
             LogoSayfasi(sayfalar[4]);
             YorumlarSayfasi(sayfalar[5]);
-            KartSayfasi(sayfalar[6]);
             KontrolSayfasi(sayfalar[7]);
+            // v5.4: "Soru kartı" sekmesi kalktı (kart YouTube yorumları sekmesinde); kalan 7 sekme genişler
+            sekmeler[6].Visible = false;
+            for (int i = 0, g = 0; i < sekmeler.Count; i++) { if (!sekmeler[i].Visible) continue; sekmeler[i].Location = new Point(12 + g * 137, 126); sekmeler[i].Size = new Size(134, 34); g++; }
 
             // ---- Gönder ----
             btnGonder = new Button { Text = Dil.T("▶  Yayına gönder   (F5)", "▶  Send to air   (F5)", "▶  Auf Sendung   (F5)"), Location = new Point(12, 602), Size = new Size(280, 44), FlatStyle = FlatStyle.Flat, BackColor = Mavi, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 11.5f), Tag = "sabit", Cursor = Cursors.Hand };
@@ -3488,6 +3489,7 @@ namespace Technoscope
         // ---- Sekme düğmeleri ----
         void SekmeSec(int i)
         {
+            if (i == 6) i = 5;   // v5.4: soru kartı YouTube yorumları sekmesinde
             sekme = Math.Max(0, Math.Min(sayfalar.Count - 1, i));
             for (int k = 0; k < sayfalar.Count; k++) sayfalar[k].Visible = k == sekme;
             if (sekme == 7) KompDurumYaz();
@@ -4045,39 +4047,79 @@ namespace Technoscope
 
         // ---- Sayfa 4: vMix ----
         // ---- Sayfa 6: Soru kartı ----
-        void KartSayfasi(Panel p)
-        {
-            p.Controls.Add(new Label { Text = Dil.T("Soru kartı", "Question card", "Fragekarte"), Location = new Point(12, 12), AutoSize = true, Font = new Font("Segoe UI Semibold", 10.5f) });
-            p.Controls.Add(Gri(Dil.T("Bir izleyici sorusunu ya da kendi yazdığınız soruyu alt bandın üstünde büyük bir kartla gösterir.", "Shows a viewer question or your own text as a large card above the bottom bar.", "Zeigt eine Zuschauerfrage oder eigenen Text als große Karte über der unteren Leiste."), 12, 38));
-            p.Controls.Add(new Label { Text = Dil.T("İsim", "Name", "Name"), Location = new Point(14, 75), AutoSize = true });
-            txtKartAd = new TextBox { Location = new Point(190, 72), Size = new Size(420, 26) };
-            p.Controls.Add(new Label { Text = Dil.T("Soru / yorum", "Question / comment", "Frage / Kommentar"), Location = new Point(14, 111), AutoSize = true });
-            txtKartMetin = new TextBox { Location = new Point(190, 108), Size = new Size(640, 84), Multiline = true, ScrollBars = ScrollBars.Vertical };
-            chkKartYt = new CheckBox { Text = Dil.T("YouTube yorumu (YouTube simgesiyle göster)", "YouTube comment (show with YouTube icon)", "YouTube-Kommentar (mit YouTube-Symbol)"), Location = new Point(190, 202), AutoSize = true };
-            p.Controls.Add(new Label { Text = Dil.T("Ekranda kalma süresi", "Time on screen", "Anzeigedauer"), Location = new Point(14, 240), AutoSize = true });
-            nudKartSure = new NumericUpDown { Location = new Point(190, 236), Size = new Size(70, 26), Minimum = 0, Maximum = 600, Value = 15 };
-            p.Controls.Add(Gri(Dil.T("saniye  (0 = ben kaldırana kadar)", "seconds  (0 = until I remove it)", "Sekunden  (0 = bis ich sie entferne)"), 268, 240));
-            nudKartSure.ValueChanged += (o, e) => { if (!yukleniyor) { A.KartSure = (int)nudKartSure.Value; Kaydet(); } };
-            // v3.10: soru kartı yazı boyutu; kart ya da boş yer kutusuna sığmazsa yazı sığacak kadar küçülür
-            p.Controls.Add(new Label { Text = Dil.T("Yazı boyutu", "Text size", "Textgröße"), Location = new Point(540, 240), AutoSize = true });
-            nudSoruBoyut = new NumericUpDown { Location = new Point(650, 236), Size = new Size(70, 26), Minimum = 60, Maximum = 200, Increment = 10, Value = 100 };
-            p.Controls.Add(Gri("%", 726, 240));
-            ipucu.SetToolTip(nudSoruBoyut, Dil.T("Soru kartının yazı boyutu (alt bant ve videolu çıkıştaki boş yer). Yazı sığmazsa sığacak kadar küçülür.", "Question card text size (bottom bar and the empty slot of the video output). Text that doesn't fit shrinks until it fits.", "Textgröße der Fragekarte (untere Leiste und freier Platz im Video-Ausgang). Passt der Text nicht, wird er so weit verkleinert, bis er passt."));
-            nudSoruBoyut.ValueChanged += (o, e) => { if (!yukleniyor) { A.SoruBoyutu = (int)nudSoruBoyut.Value; Degisti(); } };
+        // v5.4: soru kartı YouTube yorumları sekmesinin sağında: önizleme, düzenleme, Ver / Kaldır / Boş kart
+        Panel kartOnizleme;
+        string sonKartYorum = "";
+        bool yorumYenileniyor;
 
-            var btnGoster = new Button { Text = Dil.T("▣  Ekranda göster", "▣  Show on screen", "▣  Anzeigen"), Location = new Point(190, 280), Size = new Size(200, 34), FlatStyle = FlatStyle.Flat, BackColor = Mavi, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 10f), Tag = "sabit", Cursor = Cursors.Hand };
-            btnGoster.FlatAppearance.BorderSize = 0;
-            btnGoster.Click += (o, e) => KartGoster(txtKartAd.Text.Trim(), txtKartMetin.Text.Trim(), chkKartYt.Checked);
-            var btnKaldir = new Button { Text = Dil.T("Kartı kaldır", "Remove card", "Karte entfernen"), Location = new Point(398, 280), Size = new Size(150, 34), FlatStyle = FlatStyle.System };
-            btnKaldir.Click += (o, e) => KartKaldir();
-            var btnSonraki = new Button { Text = Dil.T("Sıradaki onaylı yorum", "Next approved comment", "Nächster freigegebener Kommentar"), Location = new Point(556, 280), Size = new Size(274, 34), FlatStyle = FlatStyle.System };
-            btnSonraki.Click += (o, e) => SiradakiKart();
-            lblKart = new Label { Location = new Point(190, 326), Size = new Size(740, 22), Tag = "sabit", ForeColor = Tema.Ikincil, AutoEllipsis = true };
-            p.Controls.Add(Gri(Dil.T("\"Sıradaki onaylı yorum\", YouTube sekmesinde kayan yazıya eklediğiniz yorumları sırayla karta getirir. YouTube sekmesindeki \"Soru kartında göster\" düğmesi seçili yorumu doğrudan gösterir. Kart değişikliği hemen yayına gider.",
-                                     "\"Next approved comment\" cycles through the comments you added to the ticker. \"Show on question card\" on the YouTube tab shows the selected comment directly. Card changes go to air immediately.",
-                                     "\"Nächster freigegebener Kommentar\" zeigt nacheinander die Kommentare aus der Laufschrift. \"Auf Fragekarte zeigen\" im YouTube-Reiter zeigt den gewählten Kommentar direkt. Kartenänderungen gehen sofort auf Sendung."), 190, 360, 740, 60));
-            p.Controls.AddRange(new Control[] { txtKartAd, txtKartMetin, chkKartYt, nudKartSure, btnGoster, btnKaldir, btnSonraki, lblKart, nudSoruBoyut });
+        void KartBolumu(Panel p)
+        {
+            p.Controls.Add(new Label { Text = Dil.T("Soru kartı", "Question card", "Fragekarte"), Location = new Point(604, 106), AutoSize = true, Font = new Font("Segoe UI Semibold", 10f) });
+            kartOnizleme = new Panel { Location = new Point(604, 130), Size = new Size(340, 96), BorderStyle = BorderStyle.FixedSingle, BackColor = Color.FromArgb(30, 36, 46) };
+            kartOnizleme.Paint += (o, e) => KartOnizlemeCiz(e.Graphics);
+            ipucu.SetToolTip(kartOnizleme, Dil.T("Kartın yaklaşık görünümü. Ekrana \"Ver\" ile gelir.", "Approximate look of the card. \"Show\" puts it on screen.", "Ungefähres Aussehen der Karte. \"Zeigen\" bringt sie auf den Bildschirm."));
+            p.Controls.Add(new Label { Text = Dil.T("İsim", "Name", "Name"), Location = new Point(604, 236), AutoSize = true });
+            txtKartAd = new TextBox { Location = new Point(660, 232), Size = new Size(284, 26) };
+            txtKartMetin = new TextBox { Location = new Point(604, 264), Size = new Size(340, 58), Multiline = true, ScrollBars = ScrollBars.Vertical };
+            ipucu.SetToolTip(txtKartMetin, Dil.T("Kartta görünecek soru / yorum. Vermeden önce düzeltebilirsiniz.", "Question / comment on the card. You can correct it before showing.", "Frage / Kommentar auf der Karte. Vor dem Zeigen korrigierbar."));
+            chkKartYt = new CheckBox { Text = Dil.T("YouTube simgesiyle", "With YouTube icon", "Mit YouTube-Symbol"), Location = new Point(604, 328), AutoSize = true };
+            p.Controls.Add(new Label { Text = Dil.T("Süre", "Time", "Dauer"), Location = new Point(604, 360), AutoSize = true });
+            nudKartSure = new NumericUpDown { Location = new Point(646, 356), Size = new Size(60, 26), Minimum = 0, Maximum = 600, Value = 15 };
+            p.Controls.Add(Gri(Dil.T("sn", "s", "s"), 710, 360));
+            ipucu.SetToolTip(nudKartSure, Dil.T("Ekranda kalma süresi (saniye). 0 = ben kaldırana kadar.", "Time on screen (seconds). 0 = until I remove it.", "Anzeigedauer (Sekunden). 0 = bis ich sie entferne."));
+            nudKartSure.ValueChanged += (o, e) => { if (!yukleniyor) { A.KartSure = (int)nudKartSure.Value; Kaydet(); } };
+            p.Controls.Add(new Label { Text = Dil.T("Yazı", "Text", "Text"), Location = new Point(752, 360), AutoSize = true });
+            nudSoruBoyut = new NumericUpDown { Location = new Point(794, 356), Size = new Size(60, 26), Minimum = 60, Maximum = 200, Increment = 10, Value = 100 };
+            p.Controls.Add(Gri("%", 858, 360));
+            ipucu.SetToolTip(nudSoruBoyut, Dil.T("Soru kartının yazı boyutu. Yazı sığmazsa sığacak kadar küçülür.", "Question card text size. Shrinks if it does not fit.", "Textgröße der Fragekarte. Wird kleiner, wenn er nicht passt."));
+            nudSoruBoyut.ValueChanged += (o, e) => { if (!yukleniyor) { A.SoruBoyutu = (int)nudSoruBoyut.Value; Degisti(); } };
+            var btnVer = new Button { Text = Dil.T("▣  Ver", "▣  Show", "▣  Zeigen"), Location = new Point(604, 392), Size = new Size(110, 34), FlatStyle = FlatStyle.Flat, BackColor = Mavi, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 9.5f), Tag = "sabit", Cursor = Cursors.Hand };
+            btnVer.FlatAppearance.BorderSize = 0;
+            btnVer.Click += (o, e) => KartGoster(txtKartAd.Text.Trim(), txtKartMetin.Text.Trim(), chkKartYt.Checked);
+            var btnKartKaldir = new Button { Text = Dil.T("Kaldır", "Remove", "Entfernen"), Location = new Point(720, 392), Size = new Size(100, 34), FlatStyle = FlatStyle.System };
+            btnKartKaldir.Click += (o, e) => KartKaldir();
+            var btnBos = new Button { Text = Dil.T("Boş kart", "Blank card", "Leere Karte"), Location = new Point(826, 392), Size = new Size(118, 34), FlatStyle = FlatStyle.System };
+            ipucu.SetToolTip(btnBos, Dil.T("Kendi sorunuzu yazmak için kutuları boşaltır", "Clears the boxes to type your own question", "Leert die Felder für eine eigene Frage"));
+            btnBos.Click += (o, e) => { sonKartYorum = ""; lvGelen.SelectedItems.Clear(); txtKartAd.Text = ""; txtKartMetin.Text = ""; chkKartYt.Checked = false; txtKartAd.Focus(); };
+            lblKart = new Label { Location = new Point(160, 398), Size = new Size(430, 22), Tag = "sabit", ForeColor = Tema.Ikincil, AutoEllipsis = true };
+            foreach (Control c in new Control[] { txtKartAd, txtKartMetin }) c.TextChanged += (o, e) => kartOnizleme.Invalidate();
+            chkKartYt.CheckedChanged += (o, e) => kartOnizleme.Invalidate();
+            p.Controls.AddRange(new Control[] { kartOnizleme, txtKartAd, txtKartMetin, chkKartYt, nudKartSure, nudSoruBoyut, btnVer, btnKartKaldir, btnBos, lblKart });
             KartDurumu();
+        }
+
+        // Gelen yorumlardan birine tıklanınca karta yükle (liste yenilenince yeniden seçilmesi yazılanı bozmaz)
+        void YorumuKartaYukle()
+        {
+            if (yorumYenileniyor || lvGelen.SelectedItems.Count == 0) return;
+            var y = (Yorum)lvGelen.SelectedItems[0].Tag;
+            if (y == null || y.Id == sonKartYorum) return;
+            sonKartYorum = y.Id;
+            txtKartAd.Text = y.Ad; txtKartMetin.Text = y.Metin; chkKartYt.Checked = true;
+        }
+
+        void KartOnizlemeCiz(Graphics g)
+        {
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            Func<int, Color> rk = i => { try { return ColorTranslator.FromHtml(A.Renk[i]); } catch { return ColorTranslator.FromHtml(Ayar.RenkVarsayilan[i]); } };
+            var r = new Rectangle(8, 8, kartOnizleme.ClientSize.Width - 16, kartOnizleme.ClientSize.Height - 16);
+            using (var b = new SolidBrush(rk(3))) g.FillRectangle(b, r);
+            using (var b = new SolidBrush(rk(4))) g.FillRectangle(b, r.X, r.Y, 4, r.Height);
+            using (var pn = new Pen(Color.FromArgb(120, rk(1)))) g.DrawRectangle(pn, r);
+            string ad = txtKartAd.Text.Trim(), metin = txtKartMetin.Text.Trim();
+            int x = r.X + 12;
+            if (chkKartYt.Checked)
+            {
+                using (var b = new SolidBrush(Color.FromArgb(255, 0, 0))) g.FillRectangle(b, x, r.Y + 9, 18, 13);
+                using (var b = new SolidBrush(Color.White)) g.FillPolygon(b, new[] { new Point(x + 7, r.Y + 12), new Point(x + 7, r.Y + 19), new Point(x + 13, r.Y + 15) });
+                x += 24;
+            }
+            using (var f = new Font("Segoe UI Semibold", 9f)) using (var b = new SolidBrush(rk(6)))
+                g.DrawString(ad == "" ? Dil.T("(isim yok)", "(no name)", "(kein Name)") : ad, f, b, new RectangleF(x, r.Y + 6, r.Right - x - 6, 18), new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap });
+            using (var f = new Font("Segoe UI", 9f)) using (var b = new SolidBrush(metin == "" ? Color.Gray : rk(5)))
+                g.DrawString(metin == "" ? Dil.T("Bir yoruma tıklayın ya da yazın", "Click a comment or type", "Kommentar anklicken oder tippen") : metin.Replace("\r", " ").Replace("\n", " "), f, b,
+                    new RectangleF(r.X + 12, r.Y + 28, r.Width - 20, r.Height - 32), new StringFormat { Trimming = StringTrimming.EllipsisWord });
         }
 
         static long SimdiMs() { return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds; }
@@ -4115,17 +4157,6 @@ namespace Technoscope
             KartDurumu();
         }
 
-        // Soru listesinde seçili yorum (Stream Deck şeridi için): "2/5 Ayşe"
-        string SoruAdi()
-        {
-            int n = A.Yorumlar.Count;
-            if (n == 0) return Dil.T("liste boş", "list empty", "Liste leer");
-            int i = lstOnayli != null && lstOnayli.SelectedIndex >= 0 && lstOnayli.SelectedIndex < n ? lstOnayli.SelectedIndex : 0;
-            string ad = A.Yorumlar[i].Ad != "" ? A.Yorumlar[i].Ad : A.Yorumlar[i].Metin;
-            if (ad.Length > 14) ad = ad.Substring(0, 13) + "…";
-            return (i + 1) + "/" + n + " " + ad;
-        }
-
         internal bool SiradakiKart()
         {
             if (A.Yorumlar.Count == 0) { Durum(Dil.T("Kayan yazıda onaylı yorum yok.", "No approved comments in the ticker.", "Keine freigegebenen Kommentare in der Laufschrift."), Turuncu); return false; }
@@ -4155,15 +4186,6 @@ namespace Technoscope
             {
                 yukleniyor = true; nudSure.Value = Math.Max(nudSure.Minimum, Math.Min(nudSure.Maximum, nudSure.Value + (p[1] == "hizli" ? -2 : 2))); yukleniyor = false;
                 Gonder(); return "OK";   // CANLI tuşu gibi: otomatik gönder kapalı olsa da hemen yayına
-            }
-            if (p.Length == 2 && p[0] == "soru" && (p[1] == "sonraki" || p[1] == "onceki" || p[1] == "goster"))
-            {
-                int n = A.Yorumlar.Count;
-                if (n == 0 || lstOnayli.Items.Count != n) return "yorum yok";
-                int i = lstOnayli.SelectedIndex < 0 ? 0 : lstOnayli.SelectedIndex;
-                if (p[1] == "goster") { lstOnayli.SelectedIndex = i; return KartGoster(A.Yorumlar[i].Ad, A.Yorumlar[i].Metin, true) ? "OK" : "metin yok"; }
-                lstOnayli.SelectedIndex = lstOnayli.SelectedIndex < 0 ? 0 : (i + (p[1] == "sonraki" ? 1 : n - 1)) % n;
-                return "OK";
             }
             if (p.Length == 2 && p[0] == "bosyer" && (p[1] == "sonraki" || p[1] == "onceki"))
             {
@@ -4861,63 +4883,18 @@ namespace Technoscope
             lvGelen.Columns.Add(Dil.T("Saat", "Time", "Zeit"), 56);
             lvGelen.Columns.Add(Dil.T("Kim", "From", "Von"), 140);
             lvGelen.Columns.Add(Dil.T("Yorum", "Comment", "Kommentar"), 356);
-            lvGelen.DoubleClick += (o, e) => YorumOnayla();
-            lvGelen.KeyDown += (o, e) =>
-            {
-                if (e.KeyCode == Keys.Enter && !e.Control) { e.Handled = true; e.SuppressKeyPress = true; YorumOnayla(); }
-                else if (e.KeyCode == Keys.Delete) { e.Handled = true; YorumGizle(); }
-            };
-            var btnOnay = new Button { Text = Dil.T("✓  Soru listesine ekle", "✓  Add to question list", "✓  Zur Fragenliste"), Location = new Point(12, 390), Size = new Size(190, 32), FlatStyle = FlatStyle.Flat, BackColor = Tema.Yesil, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 9.5f), Tag = "sabit", Cursor = Cursors.Hand };
-            btnOnay.FlatAppearance.BorderSize = 0;
-            btnOnay.Click += (o, e) => YorumOnayla();
+            // v5.4: yoruma tıklayınca sağdaki karta yüklenir (soru listesi kalktı)
+            lvGelen.SelectedIndexChanged += (o, e) => YorumuKartaYukle();
+            lvGelen.KeyDown += (o, e) => { if (e.KeyCode == Keys.Delete) { e.Handled = true; YorumGizle(); } };
             var btnGizle = new Button { Text = Dil.T("Listeden çıkar", "Remove from list", "Aus Liste entfernen"), Location = new Point(208, 390), Size = new Size(140, 32), FlatStyle = FlatStyle.System };
             btnGizle.Click += (o, e) => YorumGizle();
-            var btnKartta = new Button { Text = Dil.T("▣  Soru kartında göster", "▣  Show on question card", "▣  Auf Fragekarte zeigen"), Location = new Point(354, 390), Size = new Size(234, 32), FlatStyle = FlatStyle.System };
-            btnKartta.Click += (o, e) =>
-            {
-                if (lvGelen.SelectedItems.Count == 0) return;
-                var y = DuzeltPenceresi((Yorum)lvGelen.SelectedItems[0].Tag, Dil.T("Soru kartında göster", "Show on question card", "Auf Fragekarte zeigen"));
-                if (y != null) KartGoster(y.Ad, y.Metin, true);
-            };
-            ipucu.SetToolTip(lvGelen, Dil.T("Çift tıklama ya da Enter: soru listesine ekle", "Double-click or Enter: add to question list", "Doppelklick oder Enter: zur Fragenliste"));
-            p.Controls.Add(btnKartta);
-
-            p.Controls.Add(new Label { Text = Dil.T("Soru listesi", "Question list", "Fragenliste"), Location = new Point(604, 106), AutoSize = true, Font = new Font("Segoe UI Semibold", 10f) });
-            lstOnayli = new ListBox { Location = new Point(604, 130), Size = new Size(340, 186), IntegralHeight = false, HorizontalScrollbar = true };
-            lstOnayli.DoubleClick += (o, e) => OnayliDuzenle();
-            lstOnayli.KeyDown += (o, e) => { if (e.KeyCode == Keys.Delete) { e.Handled = true; OnayliKaldir(false); } };
-            var btnDuzenle = new Button { Text = Dil.T("Düzenle", "Edit", "Bearbeiten"), Location = new Point(604, 322), Size = new Size(96, 30), FlatStyle = FlatStyle.System };
-            btnDuzenle.Click += (o, e) => OnayliDuzenle();
-            var btnKaldir = new Button { Text = Dil.T("Kaldır", "Remove", "Entfernen"), Location = new Point(706, 322), Size = new Size(96, 30), FlatStyle = FlatStyle.System };
-            btnKaldir.Click += (o, e) => OnayliKaldir(false);
-            var btnHepsi = new Button { Text = Dil.T("Tümünü kaldır", "Remove all", "Alle entfernen"), Location = new Point(808, 322), Size = new Size(136, 30), FlatStyle = FlatStyle.System };
-            btnHepsi.Click += (o, e) => OnayliKaldir(true);
-            // v3.0: yorumlar kayan yazıda gösterilmez; liste yalnızca soru kartı içindir (chkYorumGoster forma eklenmez)
+            ipucu.SetToolTip(lvGelen, Dil.T("Tıklayın: yorum sağdaki karta gelir, düzeltip \"Ver\" ile ekrana verin. Delete: listeden çıkar.", "Click: the comment goes to the card on the right; correct it and \"Show\". Delete: remove from list.", "Klicken: Kommentar kommt auf die Karte rechts; korrigieren und \"Zeigen\". Entf: aus der Liste entfernen."));
+            // v5.4: soru listesi ve "Kartta göster" kalktı; liste nesneleri eski komutlar için gizli durur
+            lstOnayli = new ListBox();
             chkYorumGoster = new CheckBox { Visible = false };
-            var btnListeKart = new Button { Text = Dil.T("▣  Kartta göster", "▣  Show on card", "▣  Auf Karte zeigen"), Location = new Point(604, 358), Size = new Size(170, 30), FlatStyle = FlatStyle.System };
-            ipucu.SetToolTip(btnListeKart, Dil.T("Seçili soruyu düzeltip soru kartında göster", "Correct the selected question and show it on the card", "Gewählte Frage korrigieren und auf der Karte zeigen"));
-            btnListeKart.Click += (o, e) =>
-            {
-                int si = lstOnayli.SelectedIndex;
-                if (si < 0 || si >= A.Yorumlar.Count) return;
-                var y = DuzeltPenceresi(A.Yorumlar[si], Dil.T("Soru kartında göster", "Show on question card", "Auf Fragekarte zeigen"));
-                if (y == null) return;
-                A.Yorumlar[si].Ad = y.Ad; A.Yorumlar[si].Metin = y.Metin; OnayliYenile(); Kaydet();
-                KartGoster(y.Ad, y.Metin, true);
-            };
-            p.Controls.Add(btnListeKart);
-            p.Controls.Add(new Label { Text = Dil.T("En fazla", "At most", "Höchstens"), Location = new Point(790, 364), AutoSize = true });
-            nudYorumSayisi = new NumericUpDown { Location = new Point(870, 361), Size = new Size(56, 26), Minimum = 1, Maximum = 20, Value = 5 };
-            nudYorumSayisi.ValueChanged += (o, e) =>
-            {
-                if (yukleniyor) return;
-                A.YorumSayisi = (int)nudYorumSayisi.Value;
-                if (A.Yorumlar.Count > A.YorumSayisi) { A.Yorumlar.RemoveRange(0, A.Yorumlar.Count - A.YorumSayisi); OnayliYenile(); }
-                Degisti();
-            };
-            p.Controls.Add(Gri(Dil.T("Listedekiler \"Sıradaki soru\" ile sırayla karta gelir.", "\"Next question\" brings them to the card in turn.", "\"Nächste Frage\" zeigt sie der Reihe nach."), 604, 398));
-
-            p.Controls.AddRange(new Control[] { txtYtAdres, btnYtBaslat, txtYtAnahtar, lnkAnahtar, lblYtDurum, lvGelen, btnOnay, btnGizle, lstOnayli, btnDuzenle, btnKaldir, btnHepsi, nudYorumSayisi });
+            nudYorumSayisi = new NumericUpDown { Minimum = 1, Maximum = 20, Value = 5 };
+            p.Controls.AddRange(new Control[] { txtYtAdres, btnYtBaslat, txtYtAnahtar, lnkAnahtar, lblYtDurum, lvGelen, btnGizle });
+            KartBolumu(p);
 
             yorumSaati = new System.Windows.Forms.Timer { Interval = 500 };
             yorumSaati.Tick += (o, e) =>
@@ -4925,7 +4902,7 @@ namespace Technoscope
                 if (yorumSurum != YorumIzleyici.Surum) YorumlariYenile();
                 KartDurumu();
                 if (!yukleniyor && yukluHazir != null) { Topla(); GuncelleBoya(); }
-                if (!Demo && !Guncelleme.TestModu()) CompanionDurum.Bildir(A, KartAcik(), SeciliHazir() != null ? SeciliHazir().Ad : "", SoruAdi(), SimdiMs() / 5000 * 5, HazirBekliyor());
+                if (!Demo && !Guncelleme.TestModu()) CompanionDurum.Bildir(A, KartAcik(), SeciliHazir() != null ? SeciliHazir().Ad : "", "", SimdiMs() / 5000 * 5, HazirBekliyor());
             };
             yorumSaati.Start();
             FormClosed += (o, e) => yorumSaati.Stop();
@@ -5559,6 +5536,7 @@ namespace Technoscope
             var onayli = new HashSet<string>(A.Yorumlar.Select(x => x.Id).Where(x => x != ""));
             var l = YorumIzleyici.Liste();
             l.Reverse();
+            yorumYenileniyor = true;
             lvGelen.BeginUpdate();
             lvGelen.Items.Clear();
             foreach (var y in l)
@@ -5570,6 +5548,7 @@ namespace Technoscope
                 lvGelen.Items.Add(it);
             }
             lvGelen.EndUpdate();
+            yorumYenileniyor = false;
         }
 
         void YorumOnayla()

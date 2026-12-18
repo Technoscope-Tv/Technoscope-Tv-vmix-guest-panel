@@ -97,9 +97,9 @@ See the YouTube comments of your live stream in the program, approve the ones yo
 1. On the **YouTube comments** tab paste the stream link into **Live stream link** (e.g. `https://www.youtube.com/live/…` or `https://www.youtube.com/watch?v=…`; the YouTube Studio link works too).
 2. Enter the **YouTube API key** once (see below).
 3. Press **Get comments**. Comments arrive every 10 seconds, newest on top.
-4. Select a comment and press **Add to question list** (or double-click, or Enter). The **Correct and send** window opens first with a suggested correction (changed words in yellow); you can also edit by hand. Comments are not shown in the ticker.
+4. Click a comment: the name and text go to the **Question card** section on the right of the same tab, with a preview of the card. Correct it if needed, then press **Show**. **Remove** takes the card off screen. Comments are not shown in the ticker.
 
-- **Question list:** the comments you added. **Edit** fixes the name or text, **Remove** takes it off, **Show on card** (corrects and) puts the selected one on the question card.
+- **Blank card** clears the boxes; type your own question and press **Show**.
 - **At most:** how many comments stay in the list (1–20). When a new one is added the oldest drops out.
 - The ticker can also show **RSS** headlines and **exchange rates** (CBRT: USD, EUR, GBP / TRY and EUR/USD): Broadcast details → **Add to ticker**. Changing the ticker speed no longer restarts it. **Position on screen** (same tab) moves the top label, LIVE badge and location to the top left or top right corner; the clock and date always sit in the bottom bar, on the right. **Extra logo…** (Appearance → Logo and background) places your own logo anywhere; the bar logo stays.
 - **Remove from list** (or Delete) hides an unwanted comment from the incoming list.
@@ -118,13 +118,9 @@ See the YouTube comments of your live stream in the program, approve the ones yo
 
 ## Question card {#kart}
 
-![Question card](../ekran/kart-en.png)
-
 Shows a viewer question or your own text in the bottom bar: while the card is on, it takes the place of the topic and the ticker; logo and clock stay. The card never enters the camera area, so it is not hidden under the cameras in vMix. The question shows on up to two lines; long questions get a smaller font automatically. **Text size** (60–200 %) sets the size of the card text, at the bottom bar and in the empty slot of the video output; text that doesn't fit shrinks until it fits. The name appears in the accent colour, the question in the name text colour. YouTube comments carry the YouTube icon, your own texts a **QUESTION** label.
 
-- On the **YouTube comments** tab select a comment and press **Show on question card**; the card goes to air at once.
-- On the **Question card** tab you can type a name and question yourself and press **Show on screen**.
-- **Next approved comment** cycles through the comments in the question list.
+- The question card is on the right of the **YouTube comments** tab (no tab of its own). Click a comment, correct it, press **Show**. For your own question use **Blank card**.
 - When **Time on screen** runs out the card closes by itself (0 = stays until you press **Remove card**). The remaining time is shown on the tab.
 
 ## Guests + Video {#video}
@@ -162,7 +158,7 @@ Dials (left to right; the touch strip shows the current choice):
 
 1. **Preset:** turning moves the selection in the preset list on the **Guests** tab and shows its name; pressing loads that preset and sends it to air. While the selected preset is not loaded yet, the strip and the **Load** button in the program light up orange.
 2. **Ticker speed:** turn right for faster, left for slower (2 seconds per click). The strip shows the duration of one pass.
-3. **Question:** turning steps through the comments in the question list (e.g. **2/5 Ayşe**); pressing shows the selected comment on the question card, pressing again while the card is on screen removes it.
+3. (empty: the question dial was removed in v5.4)
 4. **Empty space:** picks what the empty space in the 5-guest video layout shows: question card, exchange rates, RSS headlines, logo or nothing.
 
 If the program runs on another computer, replace `localhost` with that computer's IP address in Companion under **Connections → vMixPanel**. If Companion opens on a network address (e.g. `http://192.168.1.10:8000`), enter that address in the program's **Companion address** box, without anything like `/buttons/1` at the end.
@@ -183,7 +179,6 @@ If the program runs on another computer, replace `localhost` with that computer'
 | `hazir/1`, `hazir/Sunday talk` | Load a preset (by number or name) and send to air |
 | `hazir/sonraki`, `hazir/onceki`, `hazir/uygula` | Move the selection in the preset list / send the selected preset to air |
 | `kayan/hizli`, `kayan/yavas` | Ticker 2 seconds faster / slower |
-| `soru/sonraki`, `soru/onceki`, `soru/goster` | Move the selection in the question list / show the selected comment on the card |
 | `bosyer/sonraki`, `bosyer/onceki` | Change what the empty space in the 5-guest video layout shows |
 | `gonder` | Send to air (F5) |
 
@@ -203,7 +198,7 @@ If the program runs on another computer, replace `localhost` with that computer'
 | `ust` | Top label |
 | `yer` | Location |
 | `saat` | Clock |
-| `hazirAd`, `kayanSure`, `soruAd`, `bosYer` | What the dials show on the strip |
+| `hazirAd`, `kayanSure`, `bosYer` | What the dials show on the strip |
 | `nabiz` | Whether the program is running (turns buttons grey) |
 | `hazirBekliyor` | Selected preset not loaded yet: 1, loaded: 0 (strip turns orange) |
 
