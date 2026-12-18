@@ -235,6 +235,9 @@
   }
   .kj-card.icerde.hidden { transform: none; }
 
+  /* v4.9: unvan ismin altındayken isim biraz aşağıda (büyük harf noktaları üst kenara değmesin) */
+  .kj-card:not(.unvan-sag):not(.bos) { padding-top: calc(var(--kh) * 0.14); }
+
   /* Unvan ismin sağında, aynı satırda (ince ayraçla); ikisi sığmazsa unvan "…" ile kısalır */
   .kj-card.unvan-sag { flex-direction: row; align-items: center; justify-content: flex-start; }
   .kj-card.unvan-sag .kj-name { flex: 0 0 auto; max-width: 72%; }
