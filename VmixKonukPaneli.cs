@@ -4163,7 +4163,7 @@ namespace Technoscope
             var btnBos = new Button { Text = Dil.T("Boş kart", "Blank card", "Leere Karte"), Location = new Point(826, 392), Size = new Size(118, 34), FlatStyle = FlatStyle.System };
             ipucu.SetToolTip(btnBos, Dil.T("Kendi sorunuzu yazmak için kutuları boşaltır", "Clears the boxes to type your own question", "Leert die Felder für eine eigene Frage"));
             btnBos.Click += (o, e) => { sonKartYorum = ""; lvGelen.SelectedItems.Clear(); txtKartAd.Text = ""; txtKartMetin.Text = ""; chkKartYt.Checked = false; txtKartAd.Focus(); };
-            lblKart = new Label { Location = new Point(160, 398), Size = new Size(430, 22), Tag = "sabit", ForeColor = Tema.Ikincil, AutoEllipsis = true };
+            lblKart = new Label { Location = new Point(162, 398), Size = new Size(426, 22), Tag = "sabit", ForeColor = Tema.Ikincil, AutoEllipsis = true };
             foreach (Control c in new Control[] { txtKartAd, txtKartMetin }) c.TextChanged += (o, e) => kartOnizleme.Invalidate();
             chkKartYt.CheckedChanged += (o, e) => kartOnizleme.Invalidate();
             p.Controls.AddRange(new Control[] { kartOnizleme, txtKartAd, txtKartMetin, chkKartYt, nudKartSure, nudSoruBoyut, btnVer, btnKartKaldir, btnBos, lblKart });
@@ -4968,7 +4968,7 @@ namespace Technoscope
             // v5.4: yoruma tıklayınca sağdaki karta yüklenir (soru listesi kalktı)
             lvGelen.SelectedIndexChanged += (o, e) => YorumuKartaYukle();
             lvGelen.KeyDown += (o, e) => { if (e.KeyCode == Keys.Delete) { e.Handled = true; YorumGizle(); } };
-            var btnGizle = new Button { Text = Dil.T("Listeden çıkar", "Remove from list", "Aus Liste entfernen"), Location = new Point(208, 390), Size = new Size(140, 32), FlatStyle = FlatStyle.System };
+            var btnGizle = new Button { Text = Dil.T("Listeden çıkar", "Remove from list", "Aus Liste entfernen"), Location = new Point(12, 390), Size = new Size(140, 32), FlatStyle = FlatStyle.System };
             btnGizle.Click += (o, e) => YorumGizle();
             ipucu.SetToolTip(lvGelen, Dil.T("Tıklayın: yorum sağdaki karta gelir, düzeltip \"Ver\" ile ekrana verin. Delete: listeden çıkar.", "Click: the comment goes to the card on the right; correct it and \"Show\". Delete: remove from list.", "Klicken: Kommentar kommt auf die Karte rechts; korrigieren und \"Zeigen\". Entf: aus der Liste entfernen."));
             // v5.4: soru listesi ve "Kartta göster" kalktı; liste nesneleri eski komutlar için gizli durur
