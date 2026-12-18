@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("5.1.0.0")]
+[assembly: AssemblyVersion("5.2.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -5122,11 +5122,12 @@ namespace Technoscope
             // v5.1: unvan alttayken isim / unvan / aralık / soldan boşluk (piksel), bu çıkışa özel
             var kayAd = new[] { Dil.T("İsim ↕", "Name ↕", "Name ↕"), Dil.T("Unvan ↕", "Title ↕", "Funktion ↕"), Dil.T("Aralık", "Gap", "Abstand"), Dil.T("Soldan", "Left", "Links") };
             var kayIpucu = new[] {
-                Dil.T("Sadece ismi taşır (piksel). Artı aşağı, eksi yukarı.", "Moves only the name (pixels). Plus down, minus up.", "Verschiebt nur den Namen (Pixel). Plus nach unten, minus nach oben."),
-                Dil.T("Sadece unvanı taşır (piksel). Artı aşağı, eksi yukarı.", "Moves only the title (pixels). Plus down, minus up.", "Verschiebt nur die Funktion (Pixel). Plus nach unten, minus nach oben."),
+                Dil.T("Sadece ismi taşır (piksel). Artı yukarı, eksi aşağı.", "Moves only the name (pixels). Plus up, minus down.", "Verschiebt nur den Namen (Pixel). Plus nach oben, minus nach unten."),
+                Dil.T("Sadece unvanı taşır (piksel). Artı yukarı, eksi aşağı.", "Moves only the title (pixels). Plus up, minus down.", "Verschiebt nur die Funktion (Pixel). Plus nach oben, minus nach unten."),
                 Dil.T("İsimle unvan arasındaki boşluk (piksel). Artı açar, eksi daraltır.", "Space between name and title (pixels). Plus wider, minus closer.", "Abstand zwischen Name und Funktion (Pixel). Plus weiter, minus enger."),
                 Dil.T("İsim ve unvanın sol kenara uzaklığı (piksel, eklenir).", "Extra distance of name and title from the left edge (pixels).", "Zusätzlicher Abstand von Name und Funktion zum linken Rand (Pixel).") };
             int[] kayMin = { -30, -30, -30, -20 }, kayMax = { 30, 30, 30, 80 };
+            int[] kayIsaret = { -1, -1, 1, 1 };   // v5.2 (Kamil): isim / unvan kutusunda artı yukarı; kayıtta ve şablonda artı aşağı kalır
             var lblKay = new Label[4]; var nudKay = new NumericUpDown[4];
             int[] kayX = { 440, 546, 668, 772 }, kayAra = { 46, 62, 46, 54 };
             for (int ki = 0; ki < 4; ki++)
@@ -5205,7 +5206,7 @@ namespace Technoscope
                 nudIsim.Value = Math.Max(50, Math.Min(200, A.SabitIsim[secili])); nudUnvan.Value = Math.Max(50, Math.Min(200, A.SabitUnvan[secili]));
                 lblIsimlikC.Visible = cmbIsimlikC.Visible = !vid();
                 cmbIsimlikC.SelectedIndex = Math.Max(0, Math.Min(1, A.SabitIsimlik[n - 3])); cmbUnvanYeriC.SelectedIndex = Math.Max(0, Math.Min(1, A.SabitUnvanYeri[secili]));
-                for (int ki = 0; ki < 4; ki++) nudKay[ki].Value = Math.Max(nudKay[ki].Minimum, Math.Min(nudKay[ki].Maximum, kayDizi()[ki][secili]));
+                for (int ki = 0; ki < 4; ki++) nudKay[ki].Value = Math.Max(nudKay[ki].Minimum, Math.Min(nudKay[ki].Maximum, kayIsaret[ki] * kayDizi()[ki][secili]));
                 kayEtkin(cmbUnvanYeriC.SelectedIndex == 0);
                 if (vid()) { if (n >= 4) { cmb.Items.AddRange(Dsf.BicimAdlari(n)); cmb.SelectedIndex = Dsf.Bicim(A, n); } }
                 else { foreach (var sx in Yerlesim.Secenekler(n)) cmb.Items.Add(Yerlesim.Ad(sx)); cmb.SelectedIndex = Math.Max(0, Math.Min(cmb.Items.Count - 1, A.SabitDuzen[n - 3])); }
@@ -5235,7 +5236,7 @@ namespace Technoscope
                 konumGuncelle();
             };
             cmbUnvanYeriC.SelectedIndexChanged += (o, e) => { kayEtkin(cmbUnvanYeriC.SelectedIndex == 0); if (dolduruluyor || cmbUnvanYeriC.SelectedIndex < 0) return; A.SabitUnvanYeri[secili] = cmbUnvanYeriC.SelectedIndex; Degisti(); };
-            for (int ki = 0; ki < 4; ki++) { int kk = ki; nudKay[kk].ValueChanged += (o, e) => { if (dolduruluyor) return; kayDizi()[kk][secili] = (int)nudKay[kk].Value; Degisti(); }; }
+            for (int ki = 0; ki < 4; ki++) { int kk = ki; nudKay[kk].ValueChanged += (o, e) => { if (dolduruluyor) return; kayDizi()[kk][secili] = kayIsaret[kk] * (int)nudKay[kk].Value; Degisti(); }; }
             nudIsim.ValueChanged += (o, e) => { if (dolduruluyor) return; A.SabitIsim[secili] = (int)nudIsim.Value; Degisti(); };
             nudUnvan.ValueChanged += (o, e) => { if (dolduruluyor) return; A.SabitUnvan[secili] = (int)nudUnvan.Value; Degisti(); };
             cmb2.SelectedIndexChanged += (o, e) =>
