@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("5.4.0.0")]
+[assembly: AssemblyVersion("5.5.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -3365,7 +3365,7 @@ namespace Technoscope
             KontrolSayfasi(sayfalar[7]);
             // v5.4: "Soru kartı" sekmesi kalktı (kart YouTube yorumları sekmesinde); kalan 7 sekme genişler
             sekmeler[6].Visible = false;
-            for (int i = 0, g = 0; i < sekmeler.Count; i++) { if (!sekmeler[i].Visible) continue; sekmeler[i].Location = new Point(12 + g * 137, 126); sekmeler[i].Size = new Size(134, 34); g++; }
+            for (int i = 0, g = 0; i < sekmeler.Count; i++) { if (i == 6) continue; /* Visible form açılmadan hep false */ sekmeler[i].Location = new Point(12 + g * 137, 126); sekmeler[i].Size = new Size(134, 34); g++; }
 
             // ---- Gönder ----
             btnGonder = new Button { Text = Dil.T("▶  Yayına gönder   (F5)", "▶  Send to air   (F5)", "▶  Auf Sendung   (F5)"), Location = new Point(12, 602), Size = new Size(280, 44), FlatStyle = FlatStyle.Flat, BackColor = Mavi, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 11.5f), Tag = "sabit", Cursor = Cursors.Hand };
