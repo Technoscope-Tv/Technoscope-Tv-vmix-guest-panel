@@ -86,8 +86,14 @@ jobs:
             $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\$($s[0])-tr.png","tr","acik",$s[1],$s[2] -Wait -PassThru
             "$($s[0])-tr.png: $($p.ExitCode)"
           }
+      - name: GEÇİCİ ölçek görüntüsü
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\olcek150-tr.png","tr","acik","1","0","150" -Wait -PassThru
+          "olcek150: $($p.ExitCode)"
       - name: Ekran görüntülerini repoya kaydet
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/project-thread-8uu0ba'
         shell: pwsh
         continue-on-error: true
         run: |

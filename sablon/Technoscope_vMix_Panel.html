@@ -235,8 +235,10 @@
   }
   .kj-card.icerde.hidden { transform: none; }
 
-  /* v5.0: unvan ismin altındayken isim + unvan programdaki "İsim aşağı" kadar kayar (piksel, çıkışa göre) */
-  .kj-card:not(.unvan-sag):not(.bos) > .kj-name, .kj-card:not(.unvan-sag):not(.bos) > .kj-title { transform: translateY(var(--isim-kaydir, 0px)); }
+  /* v5.1: unvan ismin altındayken isim ↕, unvan ↕, aralık ve soldan boşluk programdan (piksel, çıkışa göre) */
+  .kj-card:not(.unvan-sag):not(.bos) { padding-left: calc(var(--kh) * 0.22 + var(--sol-bosluk, 0px)); }
+  .kj-card:not(.unvan-sag):not(.bos) > .kj-name { transform: translateY(calc(var(--isim-kaydir, 0px) - var(--aralik, 0px) / 2)); }
+  .kj-card:not(.unvan-sag):not(.bos) > .kj-title { transform: translateY(calc(var(--unvan-kaydir, 0px) + var(--aralik, 0px) / 2)); }
 
   /* Unvan ismin sağında, aynı satırda (ince ayraçla); ikisi sığmazsa unvan "…" ile kısalır */
   .kj-card.unvan-sag { flex-direction: row; align-items: center; justify-content: flex-start; }
@@ -803,7 +805,11 @@
     // v4.8: hazır çıkışın kendi unvan yeri (altta / sağda)
     var sbu = SABIT && cfg.sabit && cfg.sabit[SABIT] ? (DSF ? cfg.sabit[SABIT].video : cfg.sabit[SABIT]) : null;
     if (sbu && sbu.unvanYeri) cfg = Object.assign({}, cfg, { unvanYeri: sbu.unvanYeri });
-    degisken("--isim-kaydir", (sbu ? Math.max(-20, Math.min(30, Number(sbu.isimKaydir) || 0)) : 0) + "px");
+    var px = function (v, en, ey) { return (sbu ? Math.max(en, Math.min(ey, Number(v) || 0)) : 0) + "px"; };
+    degisken("--isim-kaydir", px(sbu && sbu.isimKaydir, -30, 30));
+    degisken("--unvan-kaydir", px(sbu && sbu.unvanKaydir, -30, 30));
+    degisken("--aralik", px(sbu && sbu.aralik, -30, 30));
+    degisken("--sol-bosluk", px(sbu && sbu.solBosluk, -20, 80));
     sonCfg = cfg; boyutKontrol();
     var ap = cfg.arkaPlan || {}, renk = function (h, y) { return /^#[0-9a-fA-F]{6}$/.test(h || "") ? h : y; };
     document.getElementById("arkaPlan").style.background =
