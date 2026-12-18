@@ -91,7 +91,7 @@ jobs:
         continue-on-error: true
         run: |
           $p = Start-Process -FilePath ".\$env:EXE" -ArgumentList "--ekran","ekran\olcek150-tr.png","tr","acik","1","0","150" -Wait -PassThru
-          "olcek150: $($p.ExitCode)"
+          "olcek80: $($p.ExitCode)"
       - name: Ekran görüntülerini repoya kaydet
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/claude/project-thread-8uu0ba'
         shell: pwsh
