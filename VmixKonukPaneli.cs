@@ -2995,7 +2995,7 @@ namespace Technoscope
                 var bzJs = Cikti.AyarlarJs(bz, null, null, null);
                 var bzEski = Depo.Satirlar(new Ayar { IsimBoyutu = 130, UnvanBoyutu = 90 }, false).Where(x => !x.Contains("sabitIsim") && !x.Contains("sabitUnvan")).ToList();
                 var bzOku = Depo.Coz(bzEski); var bzGeri = Depo.Coz(Depo.Satirlar(bz, false));
-                kontrol(bzJs.Contains("\"isimBoyutu\": 85, \"unvanBoyutu\": 100, \"pencereler\"") && bzJs.Contains("\"video\": { \"isimBoyutu\": 100, \"unvanBoyutu\": 70,") && bzOku.SabitIsim[7] == 130 && bzOku.SabitUnvan[0] == 90 && bzGeri.SabitIsim[1] == 85 && bzGeri.SabitUnvan[5] == 70, "v4.7 çıkışa göre isim / unvan boyutu");
+                kontrol(bzJs.Contains("\"isimBoyutu\": 85, \"unvanBoyutu\": 100, \"pencereler\"") && bzJs.Contains("\"isimBoyutu\": 100, \"unvanBoyutu\": 70, \"duzen\"") && bzOku.SabitIsim[7] == 130 && bzOku.SabitUnvan[0] == 90 && bzGeri.SabitIsim[1] == 85 && bzGeri.SabitUnvan[5] == 70, "v4.7 çıkışa göre isim / unvan boyutu");
                 // v4.8: hazır çıkışlara ayrı isimlik yeri ve unvan yeri; kayıtta yoksa genel ayardan
                 var iy = new Ayar(); iy.SabitIsimlik[2] = 1; iy.SabitUnvanYeri[1] = 1; iy.SabitUnvanYeri[7] = 1;
                 var iyJs = Cikti.AyarlarJs(iy, null, null, null);
