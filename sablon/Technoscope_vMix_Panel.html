@@ -1104,27 +1104,31 @@
   }
   setInterval(kartDenetle, 250);
 
-  // v5.3: saat dilimi (yerel / tr / de / ikisi); yaz-kış saati tarayıcının saat dilimi bilgisinden
-  var DILIM = { tr: "Europe/Istanbul", de: "Europe/Berlin" };
-  function zaman(dilim) {
+  // v5.4: 1. ve 2. saat: { etiket, dilim } (ülke; yaz-kış saati tarayıcının saat dilimi bilgisinden) ya da { etiket, fark } (elle, GMT farkı dakika); null = bu bilgisayar / yok
+  var ESKI = { tr: { etiket: "TR", dilim: "Europe/Istanbul" }, de: { etiket: "DE", dilim: "Europe/Berlin" } };
+  function zaman(z) {
     var n = new Date();
-    if (dilim && window.Intl) {
+    if (z && typeof z.fark === "number") {
+      var u = new Date(n.getTime() + z.fark * 60000);
+      return { s: ("0" + u.getUTCHours()).slice(-2), d: ("0" + u.getUTCMinutes()).slice(-2), g: ("0" + u.getUTCDate()).slice(-2), a: u.getUTCMonth(), y: u.getUTCFullYear() };
+    }
+    if (z && z.dilim && window.Intl) {
       try {
-        var p = {}, f = new Intl.DateTimeFormat("en-GB", { timeZone: dilim, hourCycle: "h23", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "numeric", year: "numeric" });
+        var p = {}, f = new Intl.DateTimeFormat("en-GB", { timeZone: z.dilim, hourCycle: "h23", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "numeric", year: "numeric" });
         f.formatToParts(n).forEach(function (x) { p[x.type] = x.value; });
         return { s: ("0" + (Number(p.hour) % 24)).slice(-2), d: p.minute, g: p.day, a: Number(p.month) - 1, y: p.year };
       } catch (e) { }
     }
     return { s: ("0" + n.getHours()).slice(-2), d: ("0" + n.getMinutes()).slice(-2), g: ("0" + n.getDate()).slice(-2), a: n.getMonth(), y: n.getFullYear() };
   }
+  function etk(z, sinif) { return z && z.etiket ? '<span class="' + sinif + '">' + String(z.etiket).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }) + '</span>' : ""; }
   var sonSaatHtml = "";
   function saat() {
-    var sd = (sonCfg && sonCfg.saatDilimi) || "yerel", e = document.getElementById("clockTime");
-    var t = zaman(sd === "ikisi" ? DILIM.tr : DILIM[sd]);
-    var h = sd === "ikisi"
-      ? '<span class="tz">TR</span>' + t.s + ":" + t.d + '<span class="tz tz2">DE</span>' + (function (u) { return u.s + ":" + u.d; })(zaman(DILIM.de))
-      : t.s + ":" + t.d;
-    if (h !== sonSaatHtml) { sonSaatHtml = h; e.innerHTML = h; e.classList.toggle("iki", sd === "ikisi"); }
+    var cfg = sonCfg || {}, e = document.getElementById("clockTime"), z1 = cfg.saat1, z2 = cfg.saat2;
+    if (z1 === undefined) { var sd = cfg.saatDilimi || "yerel"; z1 = sd === "ikisi" ? ESKI.tr : ESKI[sd] || null; z2 = sd === "ikisi" ? ESKI.de : null; }   // v5.3 ayarı
+    var t = zaman(z1), h = t.s + ":" + t.d;
+    if (z2) { var t2 = zaman(z2); h = etk(z1, "tz") + h + etk(z2, "tz tz2") + t2.s + ":" + t2.d; }
+    if (h !== sonSaatHtml) { sonSaatHtml = h; e.innerHTML = h; e.classList.toggle("iki", !!z2); }
     yaz("clockDate", t.g + " " + ay[t.a] + " " + t.y);
   }
 

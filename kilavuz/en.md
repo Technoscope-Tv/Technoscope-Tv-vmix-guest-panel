@@ -51,7 +51,7 @@ The graphic is added to vMix as a **Web Browser** input. You type everything in 
 | Ticker speed | Seconds per pass. Smaller = faster. |
 | Top label | Label at the top right |
 | LIVE badge | Badge with red dot at the top left; text can be changed |
-| Clock and date | Bottom right. From the list next to it: this computer's time, Turkey, Germany or both (TR and DE side by side; date for Turkey). Daylight saving is automatic. |
+| Clock and date | Bottom right. From the two lists next to it: **1st clock** (this computer or one of 30 countries) and **2nd clock** (none or a country). With two clocks the codes show side by side (e.g. TR 21:00  DE 19:00); the date follows the 1st clock. Daylight saving is automatic. For a place not in the list choose **Custom…**: type a name and pick the GMT offset (no automatic daylight saving there). |
 | Location | Under the clock, e.g. LONDON or STUDIO 2 |
 
 - **Send to air (F5 or Ctrl+Enter)** sends the changes to vMix.

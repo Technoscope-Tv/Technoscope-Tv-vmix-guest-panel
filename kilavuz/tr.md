@@ -51,7 +51,7 @@ Grafik vMix'e **Web Browser** girişi olarak eklenir. Bütün yazıları program
 | Kayan yazı hızı | Bir turun kaç saniye sürdüğü. Küçük sayı = hızlı. Değiştirince yazı baştan başlamaz, kaldığı yerden yeni hızla sürer. |
 | Üst etiket | Sağ üstteki etiket |
 | CANLI rozeti | Sol üstteki kırmızı noktalı rozet; yazısı değiştirilebilir |
-| Saat ve tarih | Sağ alttaki saat ve tarih. Yanındaki listeden: bu bilgisayarın saati, Türkiye, Almanya ya da ikisi birden (TR ve DE yan yana; tarih Türkiye'ye göre). Yaz / kış saati kendiliğinden. |
+| Saat ve tarih | Sağ alttaki saat ve tarih. Yanındaki iki listeden: **1. saat** (bu bilgisayar ya da 30 ülkeden biri) ve **2. saat** (yok ya da bir ülke). İki saat varken kısaltmalar yan yana görünür (örn. TR 21:00  DE 19:00); tarih 1. saate göredir. Yaz / kış saati kendiliğinden. Listede olmayan yer için **Elle…**: adı yazıp GMT farkını seçin (bu seçenekte yaz / kış saati kendiliğinden değişmez). |
 | Yer bilgisi | Saatin altında, örn. İSTANBUL ya da STÜDYO 2 |
 | Kayan yazıya ekle | **RSS** (adresini yazın; başlıklar 10 dakikada bir okunur) ve **Döviz kurları** (TCMB: USD, EUR, GBP / TL ve EUR/USD paritesi). Okunanlar kayan yazının sonuna eklenir; yeni veri turun sonunda gelir. |
 
