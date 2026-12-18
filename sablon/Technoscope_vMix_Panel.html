@@ -812,8 +812,11 @@
     degisken("--font-title", fontAdi(cfg.unvanYaziTipi, "'Inter', sans-serif"));
     var yeniOlcek = Math.max(0.6, Math.min(2, (Number(cfg.soruBoyutu) || 100) / 100));
     if (yeniOlcek !== soruOlcek) { soruOlcek = yeniOlcek; degisken("--soru-scale", soruOlcek); kartSigdir(); }
-    degisken("--name-scale", Math.max(0.5, Math.min(2, (Number(cfg.isimBoyutu) || 100) / 100)));
-    degisken("--title-scale", Math.max(0.5, Math.min(2, (Number(cfg.unvanBoyutu) || 100) / 100)));
+    // v4.7: hazır çıkışın (&k=…, videolu &video&k=…) kendi isim / unvan boyutu varsa o kullanılır
+    var sbb = SABIT && cfg.sabit && cfg.sabit[SABIT] ? (DSF ? cfg.sabit[SABIT].video : cfg.sabit[SABIT]) : null;
+    var ib = sbb && Number(sbb.isimBoyutu) ? sbb.isimBoyutu : cfg.isimBoyutu, ub = sbb && Number(sbb.unvanBoyutu) ? sbb.unvanBoyutu : cfg.unvanBoyutu;
+    degisken("--name-scale", Math.max(0.5, Math.min(2, (Number(ib) || 100) / 100)));
+    degisken("--title-scale", Math.max(0.5, Math.min(2, (Number(ub) || 100) / 100)));
     // Gündem başlığı + kayan yazı alt banda (112 px) sığmazsa ikisi de orantılı küçülür
     // v3.0: GÜNDEM etiketi (ps) ve gündem yazısı (gs) ayrı ayrı, %60–250
     var gs = Math.max(0.6, Math.min(2.5, (Number(cfg.gundemBoyutu) || 100) / 100));
