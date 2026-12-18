@@ -838,7 +838,8 @@ namespace Technoscope
                 a.Saat1 = kod("saat1"); a.Saat2 = kod("saat2"); a.Saat1Ad = al("saat1Ad", ""); a.Saat2Ad = al("saat2Ad", "");
                 a.Saat1Fark = sayi("saat1Fark", 0, -720, 840); a.Saat2Fark = sayi("saat2Fark", 0, -720, 840);
             }
-            else { a.Saat1 = new[] { "", "TR", "DE", "TR" }[a.SaatDilimi]; a.Saat2 = a.SaatDilimi == 3 ? "DE" : ""; }   // v5.3 ayarı a.Yer = al("yer", ""); a.YerGoster = ev("yerGoster", true);
+            else { a.Saat1 = new[] { "", "TR", "DE", "TR" }[a.SaatDilimi]; a.Saat2 = a.SaatDilimi == 3 ? "DE" : ""; }   /* v5.3 ayarı */
+            a.Yer = al("yer", ""); a.YerGoster = ev("yerGoster", true);
             a.Logo = sayi("logo", 0, 0, 2); a.OzelLogo = al("ozelLogo", ""); a.EkLogo = al("ekLogo", ""); a.EkLogoGoster = ev("ekLogoGoster", false); a.EkLogoKonum = sayi("ekLogoKonum", 1, 0, 3); a.EkLogoX = sayi("ekLogoX", 40, -1920, 1920); a.EkLogoY = sayi("ekLogoY", 100, -1080, 1080); a.EkLogoW = sayi("ekLogoW", 220, 20, 1920); a.OzelSekil = sayi("ozelSekil", 0, 0, 1);
             a.Cozunurluk = sayi("cozunurluk", 0, 0, 1);
             for (int i = 0; i < Ayar.RenkAnahtar.Length; i++) a.Renk[i] = Cikti.Hex(al("renk_" + Ayar.RenkAnahtar[i], ""), Ayar.RenkVarsayilan[i]);
