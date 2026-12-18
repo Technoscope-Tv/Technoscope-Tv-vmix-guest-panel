@@ -22,7 +22,7 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("4.9.0.0")]
+[assembly: AssemblyVersion("5.0.0.0")]
 [assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace Technoscope
@@ -287,6 +287,8 @@ namespace Technoscope
         public int[] SabitIsim = { 100, 100, 100, 100, 100, 100, 100, 100 }, SabitUnvan = { 100, 100, 100, 100, 100, 100, 100, 100 };
         // v4.8: hazır çıkışlara ayrı isimlik yeri (0 altta, 1 içeride; yalnızca videosuz 3–6) ve unvan yeri (0 altta, 1 sağda; 8 çıkış)
         public int[] SabitIsimlik = new int[4], SabitUnvanYeri = new int[8];
+        // v5.0: unvan ismin altındayken isim + unvan kaç piksel aşağı (1080p; eksi = yukarı), çıkışa göre
+        public int[] SabitIsimKaydir = new int[8];
         public int CanliKonum = 0, UstKonum = 1, SaatKonum = 4, YerKonum = 4;
         public bool KaynakRss, KaynakDoviz;   // kayan yazıya dış kaynak: RSS başlıkları, TCMB döviz kurları
         public string RssAdres = "";
@@ -605,7 +607,7 @@ namespace Technoscope
             n("isimFont", a.IsimFont); n("unvanFont", a.UnvanFont); n("isimBoyutu", a.IsimBoyutu); n("unvanBoyutu", a.UnvanBoyutu); n("unvanYeri", a.UnvanYeri); n("arkaPlan", a.ArkaPlan); n("arkaRenk1", a.ArkaRenk1); n("arkaRenk2", a.ArkaRenk2); n("arkaResim", a.ArkaResim); n("kayanBoyutu", a.KayanBoyutu); n("kayanGoster", a.KayanGoster ? 1 : 0); n("kartSure", a.KartSure); n("soruBoyutu", a.SoruBoyutu);
             n("isimlikYeri", a.IsimlikYeri); n("gundemBoyutu", a.GundemBoyutu); n("etiketBoyutu", a.EtiketBoyutu);
             for (int i = 0; i < 4; i++) { n("sabitDuzen" + (i + 3), a.SabitDuzen[i]); n("sabitVideo" + (i + 3), a.SabitVideo[i]); }
-            for (int i = 0; i < 8; i++) { n("sabitIsim" + i, a.SabitIsim[i]); n("sabitUnvan" + i, a.SabitUnvan[i]); n("sabitUnvanYeri" + i, a.SabitUnvanYeri[i]); }
+            for (int i = 0; i < 8; i++) { n("sabitIsim" + i, a.SabitIsim[i]); n("sabitUnvan" + i, a.SabitUnvan[i]); n("sabitUnvanYeri" + i, a.SabitUnvanYeri[i]); n("sabitIsimKaydir" + i, a.SabitIsimKaydir[i]); }
             for (int i = 0; i < 4; i++) n("sabitIsimlik" + i, a.SabitIsimlik[i]);
             n("canliKonum", a.CanliKonum); n("ustKonum", a.UstKonum); n("saatKonum", a.SaatKonum); n("yerKonum", a.YerKonum);
             n("kaynakRss", a.KaynakRss ? 1 : 0); n("rssAdres", a.RssAdres); n("kaynakDoviz", a.KaynakDoviz ? 1 : 0);
@@ -785,7 +787,7 @@ namespace Technoscope
             a.IsimlikYeri = sayi("isimlikYeri", 0, 0, 2); a.GundemBoyutu = sayi("gundemBoyutu", 100, 60, 250); a.EtiketBoyutu = sayi("etiketBoyutu", a.GundemBoyutu, 60, 250);
             for (int i = 0; i < 4; i++) { a.SabitDuzen[i] = sayi("sabitDuzen" + (i + 3), 0, 0, 2); a.SabitVideo[i] = sayi("sabitVideo" + (i + 3), 0, 0, 2); }
             // v4.7: kayıtta yoksa genel isim / unvan boyutu alınır
-            for (int i = 0; i < 8; i++) { a.SabitIsim[i] = sayi("sabitIsim" + i, a.IsimBoyutu, 50, 200); a.SabitUnvan[i] = sayi("sabitUnvan" + i, a.UnvanBoyutu, 50, 200); a.SabitUnvanYeri[i] = sayi("sabitUnvanYeri" + i, a.UnvanYeri, 0, 1); }
+            for (int i = 0; i < 8; i++) { a.SabitIsim[i] = sayi("sabitIsim" + i, a.IsimBoyutu, 50, 200); a.SabitUnvan[i] = sayi("sabitUnvan" + i, a.UnvanBoyutu, 50, 200); a.SabitUnvanYeri[i] = sayi("sabitUnvanYeri" + i, a.UnvanYeri, 0, 1); a.SabitIsimKaydir[i] = sayi("sabitIsimKaydir" + i, 0, -20, 30); }
             // v4.8: kayıtta yoksa genel isimlik yeri (otomatik: 5+ konukta içeride)
             for (int i = 0; i < 4; i++) a.SabitIsimlik[i] = sayi("sabitIsimlik" + i, Yerlesim.Icerde(a.IsimlikYeri, i + 3) ? 1 : 0, 0, 1);
             a.CanliKonum = sayi("canliKonum", 0, 0, 3); a.UstKonum = sayi("ustKonum", 1, 0, 3); a.SaatKonum = sayi("saatKonum", 4, 0, 4); a.YerKonum = sayi("yerKonum", 4, 0, 4);
@@ -990,8 +992,8 @@ namespace Technoscope
             {
                 int n = Yerlesim.SabitSayilar[i]; Pencere sv; Pencere? sbos;
                 var sd = Dsf.Hesapla(a, n, out sv, out sbos);
-                sb.Append(i > 0 ? "," : "").Append("\n    \"").Append(n).Append("\": { \"icerde\": ").Append(B(a.SabitIsimlik[i] == 1)).Append(", \"unvanYeri\": ").Append(Js(a.SabitUnvanYeri[i] == 1 ? "sag" : "alt")).Append(", \"isimBoyutu\": ").Append(a.SabitIsim[i]).Append(", \"unvanBoyutu\": ").Append(a.SabitUnvan[i]).Append(", \"pencereler\": ").Append(pl(Yerlesim.Sabit(a, n)))
-                  .Append(", \"video\": { \"unvanYeri\": ").Append(Js(a.SabitUnvanYeri[i + 4] == 1 ? "sag" : "alt")).Append(", \"isimBoyutu\": ").Append(a.SabitIsim[i + 4]).Append(", \"unvanBoyutu\": ").Append(a.SabitUnvan[i + 4]).Append(", \"duzen\": ").Append(Js(Dsf.Kod(n))).Append(", \"bos\": ").Append(kutu(sbos)).Append(", \"video\": { \"x\": ").Append(D(sv.X)).Append(", \"y\": ").Append(D(sv.Y)).Append(", \"w\": ").Append(D(sv.W)).Append(", \"h\": ").Append(D(sv.H)).Append(" }, \"pencereler\": ").Append(pl(sd)).Append(" } }");
+                sb.Append(i > 0 ? "," : "").Append("\n    \"").Append(n).Append("\": { \"icerde\": ").Append(B(a.SabitIsimlik[i] == 1)).Append(", \"unvanYeri\": ").Append(Js(a.SabitUnvanYeri[i] == 1 ? "sag" : "alt")).Append(", \"isimKaydir\": ").Append(a.SabitIsimKaydir[i]).Append(", \"isimBoyutu\": ").Append(a.SabitIsim[i]).Append(", \"unvanBoyutu\": ").Append(a.SabitUnvan[i]).Append(", \"pencereler\": ").Append(pl(Yerlesim.Sabit(a, n)))
+                  .Append(", \"video\": { \"unvanYeri\": ").Append(Js(a.SabitUnvanYeri[i + 4] == 1 ? "sag" : "alt")).Append(", \"isimKaydir\": ").Append(a.SabitIsimKaydir[i + 4]).Append(", \"isimBoyutu\": ").Append(a.SabitIsim[i + 4]).Append(", \"unvanBoyutu\": ").Append(a.SabitUnvan[i + 4]).Append(", \"duzen\": ").Append(Js(Dsf.Kod(n))).Append(", \"bos\": ").Append(kutu(sbos)).Append(", \"video\": { \"x\": ").Append(D(sv.X)).Append(", \"y\": ").Append(D(sv.Y)).Append(", \"w\": ").Append(D(sv.W)).Append(", \"h\": ").Append(D(sv.H)).Append(" }, \"pencereler\": ").Append(pl(sd)).Append(" } }");
             }
             sb.Append("\n  },\n");
             sb.Append("  \"gundemEtiketi\": ").Append(Js(a.GundemEtiketi)).Append(",\n");
@@ -3004,6 +3006,11 @@ namespace Technoscope
                 kontrol(iyJs.Contains("\"5\": { \"icerde\": true, \"unvanYeri\": \"alt\"") && iyJs.Contains("\"4\": { \"icerde\": false, \"unvanYeri\": \"sag\"") && iyJs.Contains("\"video\": { \"unvanYeri\": \"sag\"")
                     && Yerlesim.Sabit(iy, 5)[0].Kg == 0 && Yerlesim.Sabit(iy, 4)[0].Kg > 0 && iyEski.SabitIsimlik[2] == 1 && iyEski.SabitIsimlik[1] == 0 && iyEski.SabitUnvanYeri[4] == 1
                     && iyGeri.SabitIsimlik[2] == 1 && iyGeri.SabitUnvanYeri[7] == 1 && iyGeri.SabitUnvanYeri[0] == 0 && Cikti.Sablon().Contains("sbu.unvanYeri"), "v4.8 çıkışa göre isimlik yeri / unvan yeri");
+                // v5.0: unvan alttayken isim kaydırma, çıkışa göre
+                var ik = new Ayar(); ik.SabitIsimKaydir[1] = 7; ik.SabitIsimKaydir[6] = -3;
+                var ikJs = Cikti.AyarlarJs(ik, null, null, null); var ikGeri = Depo.Coz(Depo.Satirlar(ik, false));
+                kontrol(ikJs.Contains("\"unvanYeri\": \"alt\", \"isimKaydir\": 7,") && ikJs.Contains("\"isimKaydir\": -3,") && ikGeri.SabitIsimKaydir[1] == 7 && ikGeri.SabitIsimKaydir[6] == -3 && ikGeri.SabitIsimKaydir[0] == 0
+                    && Cikti.Sablon().Contains("--isim-kaydir"), "v5.0 unvan alttayken isim kaydırma");
                 var v3js = Cikti.AyarlarJs(new Ayar { Sayi = 2, EkLogoGoster = true, CanliKonum = 3, YerKonum = 0, GundemBoyutu = 220, EtiketBoyutu = 180 }, null, null, "ek_logo.png?v=1");
                 kontrol(v3js.Contains("\"sabit\": {") && v3js.Contains("\"6\": {") && v3js.Contains("\"konuklarSabit\": [") && v3js.Contains("\"ekLogo\": { \"goster\": true, \"yol\": \"ek_logo.png?v=1\"") && v3js.Contains("\"canli\": \"sag-alt\"") && v3js.Contains("\"yer\": \"sol-ust\"") && v3js.Contains("\"etiketBoyutu\": 180") && v3js.Contains("\"gundemBoyutu\": 220"), "v3.0 ayarlar.js: hazır çıkışlar, ek logo, rozetler, gündem boyutları");
                 kontrol(Cikti.Sablon().Contains("[?&]k=([3-6])") && Cikti.Sablon().Contains("koseSagAlt") && Cikti.Sablon().Contains("hizDegistir") && Cikti.Sablon().Contains("id=\"ekLogo\""), "v3.0 şablon: hazır çıkış, köşeler, hız, ek logo");
@@ -5045,7 +5052,12 @@ namespace Technoscope
             var cmbIsimlikC = new ComboBox { Location = new Point(110, 136), Size = new Size(320, 26), DropDownStyle = ComboBoxStyle.DropDownList };
             cmbIsimlikC.Items.AddRange(new object[] { Dil.T("Pencerenin altında", "Below the window", "Unter dem Fenster"), Dil.T("Çerçevenin içinde", "Inside the frame", "Im Rahmen") });
             var lblUnvanYeriC = new Label { Text = Dil.T("Unvan yeri", "Title position", "Funktion"), Location = new Point(14, 180), AutoSize = true };
-            var cmbUnvanYeriC = new ComboBox { Location = new Point(110, 176), Size = new Size(320, 26), DropDownStyle = ComboBoxStyle.DropDownList };
+            var cmbUnvanYeriC = new ComboBox { Location = new Point(110, 176), Size = new Size(180, 26), DropDownStyle = ComboBoxStyle.DropDownList, DropDownWidth = 260 };
+            // v5.0: unvan alttayken ismi aşağı / yukarı kaydırma (piksel)
+            var lblKaydir = new Label { Text = Dil.T("İsim aşağı", "Name down", "Name tiefer"), Location = new Point(298, 180), AutoSize = true };
+            var nudKaydir = new NumericUpDown { Location = new Point(374, 176), Size = new Size(56, 26), Minimum = -20, Maximum = 30, Increment = 1, Value = 0 };
+            ipucu.SetToolTip(nudKaydir, Dil.T("Unvan ismin altındayken isim ve unvan kaç piksel aşağı insin (eksi: yukarı). Unvan sağdayken etkisi yok.", "How many pixels name and title move down when the title is below the name (minus: up). No effect when the title is on the right.", "Um wie viele Pixel Name und Funktion nach unten rücken, wenn die Funktion unter dem Namen steht (minus: nach oben). Ohne Wirkung, wenn die Funktion rechts steht."));
+            p.Controls.AddRange(new Control[] { lblKaydir, nudKaydir });
             cmbUnvanYeriC.Items.AddRange(new object[] { Dil.T("İsmin altında", "Below the name", "Unter dem Namen"), Dil.T("İsmin sağında (aynı satır)", "Right of the name (same line)", "Rechts vom Namen (eine Zeile)") });
             p.Controls.AddRange(new Control[] { lblIsimlikC, cmbIsimlikC, lblUnvanYeriC, cmbUnvanYeriC });
             p.Controls.Add(new Label { Text = Dil.T("vMix adresi", "vMix address", "vMix-Adresse"), Location = new Point(14, 224), AutoSize = true, Font = new Font("Segoe UI Semibold", 9.5f) });
@@ -5113,6 +5125,7 @@ namespace Technoscope
                 nudIsim.Value = Math.Max(50, Math.Min(200, A.SabitIsim[secili])); nudUnvan.Value = Math.Max(50, Math.Min(200, A.SabitUnvan[secili]));
                 lblIsimlikC.Visible = cmbIsimlikC.Visible = !vid();
                 cmbIsimlikC.SelectedIndex = Math.Max(0, Math.Min(1, A.SabitIsimlik[n - 3])); cmbUnvanYeriC.SelectedIndex = Math.Max(0, Math.Min(1, A.SabitUnvanYeri[secili]));
+                nudKaydir.Value = Math.Max(-20, Math.Min(30, A.SabitIsimKaydir[secili])); nudKaydir.Enabled = lblKaydir.Enabled = cmbUnvanYeriC.SelectedIndex == 0;
                 if (vid()) { if (n >= 4) { cmb.Items.AddRange(Dsf.BicimAdlari(n)); cmb.SelectedIndex = Dsf.Bicim(A, n); } }
                 else { foreach (var sx in Yerlesim.Secenekler(n)) cmb.Items.Add(Yerlesim.Ad(sx)); cmb.SelectedIndex = Math.Max(0, Math.Min(cmb.Items.Count - 1, A.SabitDuzen[n - 3])); }
                 bool tek = cmb.Visible && cmb.Items.Count <= 1;
@@ -5140,7 +5153,8 @@ namespace Technoscope
                 onizleme.Invalidate(); Degisti();
                 konumGuncelle();
             };
-            cmbUnvanYeriC.SelectedIndexChanged += (o, e) => { if (dolduruluyor || cmbUnvanYeriC.SelectedIndex < 0) return; A.SabitUnvanYeri[secili] = cmbUnvanYeriC.SelectedIndex; Degisti(); };
+            cmbUnvanYeriC.SelectedIndexChanged += (o, e) => { nudKaydir.Enabled = lblKaydir.Enabled = cmbUnvanYeriC.SelectedIndex == 0; if (dolduruluyor || cmbUnvanYeriC.SelectedIndex < 0) return; A.SabitUnvanYeri[secili] = cmbUnvanYeriC.SelectedIndex; Degisti(); };
+            nudKaydir.ValueChanged += (o, e) => { if (dolduruluyor) return; A.SabitIsimKaydir[secili] = (int)nudKaydir.Value; Degisti(); };
             nudIsim.ValueChanged += (o, e) => { if (dolduruluyor) return; A.SabitIsim[secili] = (int)nudIsim.Value; Degisti(); };
             nudUnvan.ValueChanged += (o, e) => { if (dolduruluyor) return; A.SabitUnvan[secili] = (int)nudUnvan.Value; Degisti(); };
             cmb2.SelectedIndexChanged += (o, e) =>

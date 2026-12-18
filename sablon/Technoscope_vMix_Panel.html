@@ -235,8 +235,8 @@
   }
   .kj-card.icerde.hidden { transform: none; }
 
-  /* v4.9: unvan ismin altındayken isim biraz aşağıda (büyük harf noktaları üst kenara değmesin) */
-  .kj-card:not(.unvan-sag):not(.bos) { padding-top: calc(var(--kh) * 0.14); }
+  /* v5.0: unvan ismin altındayken isim + unvan programdaki "İsim aşağı" kadar kayar (piksel, çıkışa göre) */
+  .kj-card:not(.unvan-sag):not(.bos) > .kj-name, .kj-card:not(.unvan-sag):not(.bos) > .kj-title { transform: translateY(var(--isim-kaydir, 0px)); }
 
   /* Unvan ismin sağında, aynı satırda (ince ayraçla); ikisi sığmazsa unvan "…" ile kısalır */
   .kj-card.unvan-sag { flex-direction: row; align-items: center; justify-content: flex-start; }
@@ -803,6 +803,7 @@
     // v4.8: hazır çıkışın kendi unvan yeri (altta / sağda)
     var sbu = SABIT && cfg.sabit && cfg.sabit[SABIT] ? (DSF ? cfg.sabit[SABIT].video : cfg.sabit[SABIT]) : null;
     if (sbu && sbu.unvanYeri) cfg = Object.assign({}, cfg, { unvanYeri: sbu.unvanYeri });
+    degisken("--isim-kaydir", (sbu ? Math.max(-20, Math.min(30, Number(sbu.isimKaydir) || 0)) : 0) + "px");
     sonCfg = cfg; boyutKontrol();
     var ap = cfg.arkaPlan || {}, renk = function (h, y) { return /^#[0-9a-fA-F]{6}$/.test(h || "") ? h : y; };
     document.getElementById("arkaPlan").style.background =
