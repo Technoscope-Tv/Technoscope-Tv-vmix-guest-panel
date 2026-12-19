@@ -983,11 +983,20 @@
   // Soru kartı: bitis (ms) geçince kendiliğinden kapanır; 0 = süresiz
   var kart = null;
   var SORU = { tr: "SORU", en: "QUESTION", de: "FRAGE" };
+  // v5.6: YouTube yüz emojileri (:face-blue-smiling:) programdan gelen çizimlerle gösterilir
+  function emojiYaz(el, metin, harita) {
+    el.textContent = "";
+    String(metin || "").split(/(:[A-Za-z][A-Za-z0-9_-]*:)/).forEach(function (p) {
+      var a = harita && harita[p.slice(1, -1).toLowerCase()];
+      if (!a || p.charAt(0) !== ":") { if (p) el.appendChild(document.createTextNode(p)); return; }
+      var i = document.createElement("img"); i.src = a; i.alt = ""; i.style.cssText = "display:inline-block;width:1.15em;height:1.15em;vertical-align:-0.22em;margin:0 .06em"; el.appendChild(i);
+    });
+  }
   function kartKur(k, dil) {
     kart = k;
     if (k && k.goster && k.metin) {
-      document.getElementById("soruAd").textContent = k.ad || "";
-      document.getElementById("soruMetin").textContent = k.metin;
+      emojiYaz(document.getElementById("soruAd"), k.ad, sonCfg && sonCfg.emojiler);
+      emojiYaz(document.getElementById("soruMetin"), k.metin, sonCfg && sonCfg.emojiler);
       document.getElementById("soruYt").style.display = k.youtube ? "" : "none";
       document.getElementById("soruEtiket").style.display = k.youtube ? "none" : "";
       document.getElementById("soruEtiket").textContent = SORU[dil] || SORU.tr;
@@ -1021,8 +1030,8 @@
           var bs = document.createElement("div"); bs.className = "bos-baslik"; bs.style.fontSize = Math.round(17 * soruOlcek) + "px";
           if (kart.youtube) bs.innerHTML = document.getElementById("soruYt").outerHTML.replace(' id="soruYt"', "").replace(/style="[^"]*"/, "");
           var et = document.createElement("span"); et.textContent = SORU[sonCfg && sonCfg.dil] || SORU.tr; bs.appendChild(et);
-          if (kart.ad) { var ad = document.createElement("span"); ad.className = "bos-ad"; ad.textContent = kart.ad; bs.appendChild(ad); }
-          var m = document.createElement("div"); m.className = "bos-metin"; m.textContent = kart.metin;
+          if (kart.ad) { var ad = document.createElement("span"); ad.className = "bos-ad"; emojiYaz(ad, kart.ad, sonCfg && sonCfg.emojiler); bs.appendChild(ad); }
+          var m = document.createElement("div"); m.className = "bos-metin"; emojiYaz(m, kart.metin, sonCfg && sonCfg.emojiler);
           b.appendChild(bs); b.appendChild(m);
           bosSigdir(b, m, soruOlcek);
         }

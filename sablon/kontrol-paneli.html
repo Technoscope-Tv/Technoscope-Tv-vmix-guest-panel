@@ -149,7 +149,7 @@
   <label id="dzOneriE"></label><div class="oneri" id="dzOneri"></div>
   <label id="dzMetinE"></label><textarea id="dzMetin"></textarea>
   <div class="bos" id="dzNot"></div>
-  <div class="tuslar"><button class="kucuk yesil" id="dzGonder"></button><button class="kucuk" id="dzAsilGonder"></button><button class="kucuk gri" id="dzIptal"></button></div>
+  <div class="tuslar"><button class="kucuk yesil" id="dzGonder"></button><button class="kucuk" id="dzUygula"></button><button class="kucuk gri" id="dzIptal"></button></div>
 </div></div>
 <script>
 var T = /*T*/{};
@@ -274,6 +274,16 @@ function kucuk(cls, yazi, komut) {
   if (komut) b.onclick = function () { yorumKomut(komut, b); };
   return b;
 }
+// v5.6: YouTube yüz emojileri (:face-blue-smiling:) programdan gelen çizimlerle gösterilir
+function emojiYaz(el, metin, harita) {
+  el.textContent = "";
+  String(metin || "").split(/(:[A-Za-z][A-Za-z0-9_-]*:)/).forEach(function (p) {
+    var a = harita && harita[p.slice(1, -1).toLowerCase()];
+    if (!a || p.charAt(0) !== ":") { if (p) el.appendChild(document.createTextNode(p)); return; }
+    var i = document.createElement("img"); i.src = a; i.alt = ""; i.style.cssText = "display:inline-block;width:1.15em;height:1.15em;vertical-align:-0.22em;margin:0 .06em"; el.appendChild(i);
+  });
+}
+var emojiler = {};
 function yorumKarti(y, tuslar) {
   var d = document.createElement("div"); d.className = "yorum" + (y.onayli ? " onayli" : "");
   var u = document.createElement("div"); u.className = "ust";
@@ -281,7 +291,7 @@ function yorumKarti(y, tuslar) {
   if (y.saat) { var s = document.createElement("span"); s.textContent = y.saat; u.appendChild(s); }
   if (y.tutar) { var t = document.createElement("span"); t.textContent = "★ " + y.tutar; u.appendChild(t); }
   d.appendChild(u);
-  var m = document.createElement("div"); m.className = "metin"; m.textContent = y.metin; d.appendChild(m);
+  var m = document.createElement("div"); m.className = "metin"; emojiYaz(m, y.metin, emojiler); d.appendChild(m);
   var tt = document.createElement("div"); tt.className = "tuslar"; tuslar.forEach(function (b) { tt.appendChild(b); }); d.appendChild(tt);
   return d;
 }
@@ -298,12 +308,12 @@ document.getElementById("ytBaslat").onclick = function () {
 };
 document.getElementById("ytAz").onclick = function () { if (ytSon && ytSon.enFazla > 1) yorumKomut("yorum/sayi?n=" + (ytSon.enFazla - 1), this); };
 document.getElementById("ytCok").onclick = function () { if (ytSon && ytSon.enFazla < 20) yorumKomut("yorum/sayi?n=" + (ytSon.enFazla + 1), this); };
-// Yorum yayına çıkmadan önce: düzeltme önerisi gelir, değişen kelimeler sarı; elle de düzeltilebilir
+// Yorum yayına çıkmadan önce: aslı hazır gelir, düzeltme önerisi ayrıca görünür (değişen kelimeler sarı)
 document.getElementById("dzAdE").textContent = T.dzAd;
 document.getElementById("dzAsilE").textContent = T.dzAsil;
 document.getElementById("dzOneriE").textContent = T.dzOneri;
 document.getElementById("dzMetinE").textContent = T.dzMetin;
-document.getElementById("dzAsilGonder").textContent = T.dzAsilGonder;
+document.getElementById("dzUygula").textContent = T.dzUygula;
 document.getElementById("dzIptal").textContent = T.dzIptal;
 function duzeltKapat() { document.getElementById("duzelt").style.display = "none"; mesgul = false; }
 document.getElementById("dzIptal").onclick = duzeltKapat;
@@ -319,8 +329,8 @@ function duzeltAc(komut, id, gonderYazi, b) {
     });
     on.appendChild(document.createTextNode(o.metin.substring(son)));
     document.getElementById("dzAd").value = o.ad;
-    document.getElementById("dzAsil").textContent = o.asil;
-    document.getElementById("dzMetin").value = o.metin;
+    emojiYaz(document.getElementById("dzAsil"), o.asil, emojiler);
+    document.getElementById("dzMetin").value = o.asil;   // v5.6: yorumun aslı hazır gelir, düzeltme istenirse uygulanır
     document.getElementById("dzNot").textContent = !o.denetci ? T.dzDenetciYok : (o.metin === o.asil ? T.dzDegisiklikYok : T.dzSari);
     var g = document.getElementById("dzGonder"); g.textContent = gonderYazi;
     var gonder = function (metin) {
@@ -328,7 +338,8 @@ function duzeltAc(komut, id, gonderYazi, b) {
       yorumKomut(komut + "?" + new URLSearchParams({ id: id, ad: document.getElementById("dzAd").value.trim(), metin: metin }).toString(), b);
     };
     g.onclick = function () { var m2 = document.getElementById("dzMetin").value.trim(); if (m2) gonder(m2); };
-    document.getElementById("dzAsilGonder").onclick = function () { gonder(o.asil); };
+    var uy = document.getElementById("dzUygula"); uy.style.display = o.metin === o.asil ? "none" : "";
+    uy.onclick = function () { document.getElementById("dzMetin").value = o.metin; };
     document.getElementById("duzelt").style.display = "flex";
     document.getElementById("dzMetin").focus();
   }).catch(function () { b.classList.remove("bekle"); mesgul = false; });
@@ -339,7 +350,7 @@ function yorumDuzenle(y, i, b) {
   yorumKomut("yorum/duzenle?" + new URLSearchParams({ no: String(i + 1), metin: m.trim() }).toString(), b);
 }
 function yorumCiz(d) {
-  ytSon = d;
+  ytSon = d; emojiler = d.emojiler || {};
   var yb = document.getElementById("ytBaslat"), ya = document.getElementById("ytAdres");
   yb.textContent = d.calisiyor ? T.ytDurdur : T.ytBaslat;
   yb.className = "kucuk" + (d.calisiyor ? " kirmizi" : "");

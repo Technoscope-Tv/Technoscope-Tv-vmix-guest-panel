@@ -103,6 +103,8 @@ See the YouTube comments of your live stream in the program, approve the ones yo
 - **At most:** how many comments stay in the list (1–20). When a new one is added the oldest drops out.
 - The ticker can also show **RSS** headlines and **exchange rates** (CBRT: USD, EUR, GBP / TRY and EUR/USD): Broadcast details → **Add to ticker**. Changing the ticker speed no longer restarts it. **Position on screen** (same tab) moves the top label, LIVE badge and location to the top left or top right corner; the clock and date always sit in the bottom bar, on the right. **Extra logo…** (Appearance → Logo and background) places your own logo anywhere; the bar logo stays.
 - **Remove from list** (or Delete) hides an unwanted comment from the incoming list.
+- Emojis are shown in colour in the list and the preview; the edit box shows them in black and white. YouTube's coloured faces are shown with the program's own drawings in the same colour; the edit box keeps their code (`:face-blue-smiling:`), leave it as is. Other YouTube emojis are replaced by a similar emoji; those without a match are removed.
+- When sending from the control panel the original comment is filled in; press **Apply correction** to use the spelling suggestion.
 - The longer the ticker, the longer a pass, so the speed stays the same.
 - Pressing **Get comments** with a different stream's link removes the approved comments of the previous stream from the ticker.
 - When the stream ends the program says so and stops. Changing language or theme does not stop it.

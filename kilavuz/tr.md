@@ -105,6 +105,8 @@ Canlı yayındaki YouTube yorumlarını programda görür, beğendiğinizi aynı
 
 - **Boş kart** kutuları boşaltır; kendi sorunuzu yazıp **Ver**'e basın.
 - **Listeden çıkar** (ya da Delete) istemediğiniz yorumu gelen listesinden gizler.
+- Emojiler listede ve ön izlemede renkli görünür; düzeltme kutusunda siyah beyazdır. YouTube'un renkli yüzleri programın kendi çizimleriyle aynı renkte görünür; düzeltme kutusunda kodu (`:face-blue-smiling:`) durur, koda dokunmayın. Diğer YouTube emojileri benzer emojiye çevrilir, karşılığı olmayanlar çıkarılır.
+- Kontrol panelinden gönderirken yorumun aslı hazır gelir; yazım önerisini kullanmak için **Düzeltmeyi uygula**'ya basın.
 - Kayan yazı uzadıkça hızı aynı kalsın diye tur süresi kendiliğinden uzar.
 - Başka bir yayının bağlantısıyla **Yorumları al**'a basınca önceki yayından kalan onaylı yorumlar kayan yazıdan kendiliğinden kalkar.
 - Yayın bitince program bunu yazar ve durur. Dil ya da tema değişince yorum alma devam eder.

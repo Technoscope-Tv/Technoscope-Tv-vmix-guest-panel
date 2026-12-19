@@ -103,6 +103,8 @@ Die YouTube-Kommentare des Livestreams im Programm sehen, passende freigeben und
 - **Höchstens:** wie viele Kommentare in der Liste bleiben (1–20). Kommt ein neuer hinzu, fällt der älteste weg.
 - Die Laufschrift kann auch **RSS**-Schlagzeilen und **Wechselkurse** (TCMB: USD, EUR, GBP / TRY und EUR/USD) zeigen: Sendungsangaben → **Zur Laufschrift**. Tempoänderung startet die Laufschrift nicht mehr neu. **Position im Bild** (gleicher Reiter) setzt oberes Label, LIVE-Badge und Ort in die Ecke oben links oder oben rechts; Uhr und Datum stehen immer rechts in der unteren Leiste. **Zusatzlogo…** (Aussehen → Logo und Hintergrund) platziert ein eigenes Logo frei; das Leistenlogo bleibt.
 - **Aus Liste entfernen** (oder Entf) blendet einen unerwünschten Kommentar in der Eingangsliste aus.
+- Emojis erscheinen in der Liste und in der Vorschau farbig, im Textfeld schwarz-weiß. Die farbigen YouTube-Gesichter erscheinen als eigene Zeichnungen des Programms in derselben Farbe; im Textfeld steht ihr Code (`:face-blue-smiling:`), bitte nicht ändern. Andere YouTube-Emojis werden durch ein ähnliches Emoji ersetzt; solche ohne Entsprechung werden entfernt.
+- Beim Senden vom Steuerpanel steht der Originalkommentar bereit; **Korrektur übernehmen** verwendet den Rechtschreibvorschlag.
 - Je länger die Laufschrift, desto länger ein Durchlauf; das Tempo bleibt gleich.
 - Wird **Kommentare holen** mit dem Link eines anderen Streams gedrückt, verschwinden die freigegebenen Kommentare des vorherigen Streams aus der Laufschrift.
 - Endet der Stream, meldet das Programm es und stoppt. Sprach- oder Themenwechsel unterbricht nichts.

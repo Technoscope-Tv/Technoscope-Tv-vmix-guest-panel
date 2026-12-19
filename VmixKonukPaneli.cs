@@ -22,8 +22,8 @@ using System.Windows.Forms;
 [assembly: AssemblyCompany("Kamil Özgen · Technoscope")]
 [assembly: AssemblyCopyright("© 2026 Kamil Özgen · Technoscope")]
 [assembly: AssemblyDescription("1-6 konuklu vMix yayın grafiği kontrol programı")]
-[assembly: AssemblyVersion("5.5.0.0")]
-[assembly: AssemblyFileVersion("1.12.0.0")]
+[assembly: AssemblyVersion("5.6.0.0")]
+[assembly: AssemblyFileVersion("5.6.0.0")]
 
 namespace Technoscope
 {
@@ -175,6 +175,7 @@ namespace Technoscope
         static void ListeBasligi(ListView lv)
         {
             if (!Koyu) return;
+            bool kendiCizer = lv.OwnerDraw;   // EmojiCizim.Listeye hücreleri zaten çiziyor
             lv.OwnerDraw = true;
             lv.DrawColumnHeader += (o, e) =>
             {
@@ -183,8 +184,11 @@ namespace Technoscope
                 TextRenderer.DrawText(e.Graphics, e.Header.Text, lv.Font, new Rectangle(e.Bounds.X + 6, e.Bounds.Y, e.Bounds.Width - 8, e.Bounds.Height), Metin,
                     TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
             };
-            lv.DrawItem += (o, e) => e.DrawDefault = true;
-            lv.DrawSubItem += (o, e) => e.DrawDefault = true;
+            if (!kendiCizer)
+            {
+                lv.DrawItem += (o, e) => e.DrawDefault = true;
+                lv.DrawSubItem += (o, e) => e.DrawDefault = true;
+            }
             // Son sütun listenin sonuna kadar uzar: başlığın sağında boyanmamış beyaz kutu kalmaz
             EventHandler doldur = (o, e) =>
             {
@@ -1069,6 +1073,7 @@ namespace Technoscope
             sb.Append("  \"soruKarti\": { \"goster\": ").Append(a.KartGoster && a.KartMetin != "" ? "true" : "false")
               .Append(", \"ad\": ").Append(Js(a.KartAd)).Append(", \"metin\": ").Append(Js(a.KartMetin))
               .Append(", \"youtube\": ").Append(a.KartYoutube ? "true" : "false").Append(", \"bitis\": ").Append(a.KartBitis).Append(" },\n");
+            sb.Append("  \"emojiler\": ").Append(EmojiYuz.Js(new[] { a.KartAd, a.KartMetin })).Append(",\n");
             // v3.0: YouTube yorumları kayan yazıya gitmez (yalnızca soru kartı). Kayan yazıya dış kaynaklar eklenir.
             var ek = Kaynak.Ogeler(a);
             sb.Append("  \"kayanEk\": [");
@@ -1592,6 +1597,7 @@ namespace Technoscope
 
         static string IlkHarfBuyuk(string s)
         {
+            if (EmojiKod.Desen.Match(s).Index == 0 && s.StartsWith(":")) return s;   // emoji koduyla başlıyor
             for (int i = 0; i < s.Length; i++)
                 if (char.IsLetter(s[i])) { return s.Substring(0, i) + s[i].ToString().ToUpper(new System.Globalization.CultureInfo(Dil.K == 0 ? "tr-TR" : Dil.K == 2 ? "de-DE" : "en-US")) + s.Substring(i + 1); }
                 else if (!char.IsWhiteSpace(s[i]) && !char.IsPunctuation(s[i])) return s;
@@ -1614,7 +1620,7 @@ namespace Technoscope
                     while (en.Next(out h) == 0 && h != null)
                     {
                         int bas = (int)h.StartIndex, uz = (int)h.Length;
-                        if (bas < 0 || uz <= 0 || bas + uz > s.Length) continue;
+                        if (bas < 0 || uz <= 0 || bas + uz > s.Length || EmojiKod.Desen.Matches(s).Cast<Match>().Any(m => bas < m.Index + m.Length && m.Index < bas + uz)) continue;
                         string yeni = null;
                         if (h.CorrectiveAction == 2) yeni = h.Replacement;          // değiştir
                         else if (h.CorrectiveAction == 1) yeni = IlkOneri(d, s.Substring(bas, uz));
@@ -1647,6 +1653,285 @@ namespace Technoscope
             var e = d.Suggest(kelime);
             var a = new string[1];
             return e != null && e.Next(1, a, IntPtr.Zero) == 0 && !string.IsNullOrEmpty(a[0]) ? a[0] : null;
+        }
+    }
+
+    // ================= Emoji =================
+    // v5.6: YouTube'un kendi emojileri API'den resim değil ad olarak gelir (:face-blue-smiling:). Benzer standart emojiye çevrilir,
+    // karşılığı olmayanlar (üye emojileri vb.) silinir. Yüzler (face-renk-ifade) kod olarak kalır ve kendi çizimlerimizle gösterilir.
+    static class EmojiYuz
+    {
+        public const int Kare = 72;
+        static readonly List<string[]> renkler = new List<string[]>(), ifadeler = new List<string[]>();
+        static Bitmap resim;
+
+        static EmojiYuz()
+        {
+            try
+            {
+                using (var st = Assembly.GetExecutingAssembly().GetManifestResourceStream("yuzler.txt"))
+                using (var o = new StreamReader(st, Encoding.UTF8))
+                    for (string l; (l = o.ReadLine()) != null;)
+                    {
+                        var p = l.Split(new[] { '|' }, 4);
+                        if (p[0] == "renk" && p.Length == 4) renkler.Add(p); else if (p[0] == "ifade") ifadeler.Add(l.Split(new[] { '|' }, 3));
+                    }
+                using (var st = Assembly.GetExecutingAssembly().GetManifestResourceStream("yuzler.png")) resim = new Bitmap(st);
+            }
+            catch { renkler.Clear(); }
+        }
+
+        static bool Bul(string kod, out int renk, out int ifade)
+        {
+            string k = (kod ?? "").Trim(':').ToLowerInvariant(); renk = ifade = -1;
+            if (!k.StartsWith("face-") && !k.StartsWith("eyes-")) return false;
+            if (k.StartsWith("eyes-")) k = k.Replace("heart-shape", "heart-eyes");
+            k = k.Replace("turqouise", "turquoise");
+            renk = renkler.FindIndex(x => k.Contains("-" + x[1] + "-")); ifade = ifadeler.FindIndex(x => k.Contains("-" + x[1]));
+            return renk >= 0 && ifade >= 0;
+        }
+
+        public static bool Var(string kod) { int r, i; return Bul(kod, out r, out i); }
+
+        public static string Svg(string kod)
+        {
+            int r, i; if (!Bul(kod, out r, out i)) return "";
+            return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\">" + ifadeler[i][2].Replace("{C}", renkler[r][2]).Replace("{D}", renkler[r][3]) + "</svg>";
+        }
+
+        public static void Ciz(Graphics g, string kod, RectangleF h)
+        {
+            int r, i; if (!Bul(kod, out r, out i)) return;
+            var eski = g.InterpolationMode; g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.DrawImage(resim, h, new RectangleF(i * Kare, r * Kare, Kare, Kare), GraphicsUnit.Pixel);
+            g.InterpolationMode = eski;
+        }
+
+        // Metinlerde geçen yüzler: {"face-blue-smiling":"data:image/svg+xml;base64,…"} (vMix grafiği ve kontrol paneli için)
+        public static string Js(IEnumerable<string> metinler)
+        {
+            var d = new Dictionary<string, string>();
+            foreach (var t in metinler)
+                foreach (Match m in EmojiKod.Desen.Matches(t ?? ""))
+                { string k = m.Groups[1].Value.ToLowerInvariant(); if (!d.ContainsKey(k) && Var(k)) d[k] = "data:image/svg+xml;base64," + Convert.ToBase64String(Encoding.UTF8.GetBytes(Svg(k))); }
+            return "{" + string.Join(",", d.Select(x => Cikti.Js(x.Key) + ":" + Cikti.Js(x.Value))) + "}";
+        }
+    }
+
+    static class EmojiKod
+    {
+        public static Regex Desen { get { return desen; } }
+        // Yalnızca düz yazı gösterilebilen yerler ve yedek çizim için: yüz kodları da benzer standart emojiye döner
+        public static string Duz(string s) { return Cevir(s, false); }
+
+        static readonly Regex desen = new Regex(@":(_?[A-Za-z][A-Za-z0-9_\-]*):", RegexOptions.CultureInvariant);
+
+        // Tam adlar
+        static readonly Dictionary<string, string> tam = new Dictionary<string, string>
+        {
+            { "yt", "▶️" }, { "oops", "😬" }, { "buffering", "⏳" }, { "stayhome", "🏠" }, { "dothefive", "🖐️" }, { "elbowbump", "💪" }, { "goodvibes", "✌️" },
+            { "thanksdoc", "🧑‍⚕️" }, { "videocall", "💻" }, { "virtualhug", "🤗" }, { "washhands", "🧼" }, { "socialdist", "↔️" }, { "hydrate", "🥤" }, { "chillwcat", "🐱" },
+            { "chillwdog", "🐶" }, { "elbowcough", "🤧" }, { "learning", "📚" }, { "shelterin", "🏠" }, { "fish-orange-wide-eyes", "🐟" }, { "text-green-game-over", "🎮" },
+            { "smile", "😄" }, { "smiley", "😃" }, { "grinning", "😀" }, { "joy", "😂" }, { "rofl", "🤣" }, { "wink", "😉" }, { "blush", "😊" }, { "sob", "😭" }, { "cry", "😢" },
+            { "thinking", "🤔" }, { "sunglasses", "😎" }, { "heart", "❤️" }, { "red_heart", "❤️" }, { "heart_eyes", "😍" }, { "kissing_heart", "😘" }, { "fire", "🔥" }, { "clap", "👏" },
+            { "wave", "👋" }, { "pray", "🙏" }, { "thumbsup", "👍" }, { "thumbs_up", "👍" }, { "thumbsdown", "👎" }, { "ok_hand", "👌" }, { "muscle", "💪" }, { "tada", "🎉" }, { "rocket", "🚀" }, { "eyes", "👀" }
+        };
+
+        // YouTube adlarında geçen sözcükler (renk adları önemsiz); ilk uyan geçerli
+        static readonly string[][] sozcuk =
+        {
+            new[] { "heart-eyes", "😍" }, new[] { "star-eyes", "🤩" }, new[] { "heart-shape", "❤️" }, new[] { "poop", "💩" }, new[] { "three-eyes", "👽" },
+            new[] { "smiling-tears", "😂" }, new[] { "crying", "😭" }, new[] { "tears", "😢" }, new[] { "fangs", "😈" }, new[] { "sweating", "😅" },
+            new[] { "covering-eyes", "🙈" }, new[] { "biting-nails", "😰" }, new[] { "raised-eyebrow", "🤨" }, new[] { "tongue-out", "😛" }, new[] { "question-mark", "🤔" },
+            new[] { "drinking", "☕" }, new[] { "coffee", "☕" }, new[] { "droopy-eyes", "😴" }, new[] { "frowning", "🙁" }, new[] { "waving", "👋" }, new[] { "raised-arms", "🙌" },
+            new[] { "crystal-ball", "🔮" }, new[] { "peace", "✌️" }, new[] { "trophy", "🏆" }, new[] { "planet", "🪐" }, new[] { "goat", "🐐" }, new[] { "cat-", "🐱" },
+            new[] { "glasses", "😎" }, new[] { "headphone", "🎧" }, new[] { "microphone", "🎤" }, new[] { "wide-eyes", "😳" }, new[] { "smiling", "😊" }
+        };
+
+        static string Karsilik(string ad)
+        {
+            string v, k = ad.ToLowerInvariant();
+            if (k[0] == '_') return "";                       // kanal üyelerinin özel emojisi
+            if (tam.TryGetValue(k, out v)) return v;
+            if (k.IndexOf('-') < 0) return null;              // emoji adı değil: metne dokunma
+            foreach (var s in sozcuk) if (k.Contains(s[0])) return s[1];
+            return "";
+        }
+
+        public static string Cevir(string s, bool yuzKalsin = true)
+        {
+            if (string.IsNullOrEmpty(s) || s.IndexOf(':') < 0) return s ?? "";
+            string y = desen.Replace(s, m => yuzKalsin && EmojiYuz.Var(m.Value) ? m.Value.ToLowerInvariant() : Karsilik(m.Groups[1].Value) ?? m.Value);
+            if (y == s) return s;
+            y = Regex.Replace(y, @"\s+", " ").Trim();
+            return y == "" ? "(emoji)" : y;
+        }
+    }
+
+    // v5.6: GDI emojileri renksiz çizer; Direct2D / DirectWrite (Windows 8.1+) renkli çizer. Olmazsa false döner, çağıran eski yolla çizer.
+    static class EmojiCizim
+    {
+        [DllImport("d2d1.dll")] static extern int D2D1CreateFactory(int tur, ref Guid iid, IntPtr secenek, out IntPtr f);
+        [DllImport("dwrite.dll")] static extern int DWriteCreateFactory(int tur, ref Guid iid, out IntPtr f);
+
+        [StructLayout(LayoutKind.Sequential)] struct HedefOzellik { public int Tur, Bicim, Alfa; public float DpiX, DpiY; public int Kullanim, EnAz; }
+        [StructLayout(LayoutKind.Sequential)] struct Renk4 { public float R, G, B, A; public Renk4(Color c) { R = c.R / 255f; G = c.G / 255f; B = c.B / 255f; A = 1; } }
+        [StructLayout(LayoutKind.Sequential)] struct DikF { public float Sol, Ust, Sag, Alt; }
+        [StructLayout(LayoutKind.Sequential)] struct DikI { public int Sol, Ust, Sag, Alt; }
+        [StructLayout(LayoutKind.Sequential)] struct Kirpma { public int Olcu, Ayrac, Sayi; }
+
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int HedefYarat(IntPtr t, ref HedefOzellik o, out IntPtr h);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int FircaYarat(IntPtr t, ref Renk4 r, IntPtr o, out IntPtr f);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void YaziCiz(IntPtr t, [MarshalAs(UnmanagedType.LPWStr)] string s, int n, IntPtr bicim, ref DikF r, IntPtr firca, int secenek, int olcum);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void Doldur(IntPtr t, ref Renk4 r);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate void Basla(IntPtr t);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int Bitir(IntPtr t, IntPtr a, IntPtr b);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int DcBagla(IntPtr t, IntPtr dc, ref DikI r);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int BicimYarat(IntPtr t, [MarshalAs(UnmanagedType.LPWStr)] string aile, IntPtr koleksiyon, int kalinlik, int stil, int genislik, float boy, [MarshalAs(UnmanagedType.LPWStr)] string dil, out IntPtr b);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int Ayarla(IntPtr t, int v);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int IsaretYarat(IntPtr t, IntPtr bicim, out IntPtr i);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int KirpmaAyarla(IntPtr t, ref Kirpma k, IntPtr isaret);
+
+        [StructLayout(LayoutKind.Sequential)] struct Yer { public int Bas, Uzunluk; public float Sol, Ust, En, Boy; public int Yon, Yazi, Kirpik; }
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int DuzenYarat(IntPtr t, [MarshalAs(UnmanagedType.LPWStr)] string s, int n, IntPtr bicim, float en, float boy, out IntPtr d);
+        [UnmanagedFunctionPointer(CallingConvention.StdCall)] delegate int YerBul(IntPtr t, int konum, int son, out float x, out float y, out Yer yer);
+
+        static IntPtr hedef, yazi;
+        static bool denendi;
+
+        // COM nesnesinin sanal tablosundaki n. yöntem
+        static T Y<T>(IntPtr o, int n) where T : class
+        {
+            return (T)(object)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(Marshal.ReadIntPtr(o), n * IntPtr.Size), typeof(T));
+        }
+
+        static void Birak(ref IntPtr p) { if (p != IntPtr.Zero) { Marshal.Release(p); p = IntPtr.Zero; } }
+
+        static bool Hazirla()
+        {
+            if (hedef != IntPtr.Zero) return true;
+            if (denendi) return false;
+            denendi = true;
+            IntPtr d2 = IntPtr.Zero;
+            try
+            {
+                var g1 = new Guid("06152247-6f50-465a-9245-118bfd3b6007"); var g2 = new Guid("b859ee5a-d838-4b5b-a2e8-1adc7d93db48");
+                if (D2D1CreateFactory(0, ref g1, IntPtr.Zero, out d2) != 0 || DWriteCreateFactory(0, ref g2, out yazi) != 0) return false;
+                return HedefAc(d2);
+            }
+            catch { hedef = IntPtr.Zero; return false; }
+            finally { Birak(ref d2); }
+        }
+
+        static bool HedefAc(IntPtr d2)
+        {
+            var o = new HedefOzellik { Bicim = 87, Alfa = 3, DpiX = 96, DpiY = 96 };   // B8G8R8A8, alfa yok sayılır
+            return Y<HedefYarat>(d2, 16)(d2, ref o, out hedef) == 0;
+        }
+
+        public static bool Var(string s)
+        {
+            foreach (Match m in EmojiKod.Desen.Matches(s ?? "")) if (EmojiYuz.Var(m.Value)) return true;
+            foreach (char c in s ?? "")
+                if ((c >= '\uD83C' && c <= '\uD83E') || (c >= '\u2600' && c <= '\u27BF') || c == '\uFE0F' || (c >= '\u231A' && c <= '\u23FF') || (c >= '\u2B00' && c <= '\u2BFF')) return true;
+            return false;
+        }
+
+        // Düz zemin üzerine yazar (r'nin tamamı zeminle boyanır)
+        public static bool Yaz(Graphics g, string s, Font f, Rectangle r, Color on, Color zemin, bool tekSatir)
+        {
+            if (r.Width <= 0 || r.Height <= 0) return true;
+            IntPtr bicim = IntPtr.Zero, firca = IntPtr.Zero, isaret = IntPtr.Zero;
+            float boy = f.SizeInPoints * g.DpiY / 72f;
+            // Yüz kodlarının yerine aynı genişlikte bir emoji dizilir, sonra üzerine kendi çizimimiz konur
+            const string yerTutan = "😊";
+            var yuzler = new List<KeyValuePair<int, string>>(); var yerler = new List<KeyValuePair<string, RectangleF>>(); int kayma = 0;
+            s = EmojiKod.Desen.Replace(s, m =>
+            {
+                if (!EmojiYuz.Var(m.Value)) return m.Value;
+                yuzler.Add(new KeyValuePair<int, string>(m.Index + kayma, m.Value)); kayma += yerTutan.Length - m.Length;
+                return yerTutan;
+            });
+            bool tamam = false;
+            var dc = IntPtr.Zero;
+            try
+            {
+                if (!Hazirla()) return false;
+                string aile = f.Name; int kalin = f.Bold ? 700 : 400;
+                if (aile.EndsWith(" Semibold")) { aile = aile.Substring(0, aile.Length - 9); kalin = 600; }
+                if (Y<BicimYarat>(yazi, 15)(yazi, aile, IntPtr.Zero, kalin, 0, 5, boy, "tr-TR", out bicim) != 0) return false;
+                Y<Ayarla>(bicim, 5)(bicim, tekSatir ? 1 : 0);
+                if (tekSatir) Y<Ayarla>(bicim, 4)(bicim, 2);   // dikeyde ortala
+                var k = new Kirpma { Olcu = 1 };
+                if (Y<IsaretYarat>(yazi, 20)(yazi, bicim, out isaret) == 0) Y<KirpmaAyarla>(bicim, 9)(bicim, ref k, isaret);
+                if (yuzler.Count > 0)
+                {
+                    IntPtr duzen;
+                    if (Y<DuzenYarat>(yazi, 18)(yazi, s, s.Length, bicim, r.Width, r.Height, out duzen) != 0) return false;
+                    try
+                    {
+                        foreach (var z in yuzler)
+                        {
+                            float x, y; Yer yer;
+                            if (Y<YerBul>(duzen, 65)(duzen, z.Key, 0, out x, out y, out yer) != 0) return false;
+                            if (yer.Kirpik != 0) continue;
+                            float en = Math.Min(yer.En, yer.Boy);
+                            yerler.Add(new KeyValuePair<string, RectangleF>(z.Value, new RectangleF(r.X + yer.Sol, r.Y + yer.Ust + (yer.Boy - en) / 2, yer.En, en)));
+                        }
+                    }
+                    finally { Birak(ref duzen); }
+                }
+                var bag = new DikI { Sol = r.Left, Ust = r.Top, Sag = r.Right, Alt = r.Bottom };
+                dc = g.GetHdc();
+                if (Y<DcBagla>(hedef, 57)(hedef, dc, ref bag) != 0) return false;
+                var ro = new Renk4(on); var rz = new Renk4(zemin);
+                if (Y<FircaYarat>(hedef, 8)(hedef, ref ro, IntPtr.Zero, out firca) != 0) return false;
+                var ic = new DikF { Sag = r.Width, Alt = r.Height };
+                Y<Basla>(hedef, 48)(hedef);
+                Y<Doldur>(hedef, 47)(hedef, ref rz);
+                Y<YaziCiz>(hedef, 27)(hedef, s, s.Length, bicim, ref ic, firca, 2 | 4, 0);   // kırp + renkli yazı tipi
+                if (Y<Bitir>(hedef, 49)(hedef, IntPtr.Zero, IntPtr.Zero) == 0) { tamam = true; return true; }
+                Birak(ref firca); Birak(ref hedef); Birak(ref yazi); denendi = false;   // ekran kartı sıfırlandı: sonraki çizimde yeniden kur
+                return false;
+            }
+            catch { return false; }
+            finally
+            {
+                if (dc != IntPtr.Zero) g.ReleaseHdc(dc);
+                Birak(ref firca); Birak(ref isaret); Birak(ref bicim);
+                if (tamam && yerler.Count > 0)
+                {
+                    var durum = g.Save(); g.SetClip(r, System.Drawing.Drawing2D.CombineMode.Intersect);
+                    foreach (var z in yerler)
+                    {
+                        using (var b = new SolidBrush(zemin)) g.FillRectangle(b, RectangleF.Inflate(z.Value, 0, 2));
+                        EmojiYuz.Ciz(g, z.Key, new RectangleF(z.Value.X + (z.Value.Width - z.Value.Height) / 2, z.Value.Y, z.Value.Height, z.Value.Height));
+                    }
+                    g.Restore(durum);
+                }
+            }
+        }
+
+        // Ayrıntı görünümündeki listede emojili hücreleri (ve seçili satırı) program çizer
+        public static void Listeye(ListView lv)
+        {
+            lv.OwnerDraw = true;
+            typeof(Control).GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(lv, true, null);
+            lv.DrawColumnHeader += (o, e) => { if (!Tema.Koyu) e.DrawDefault = true; };
+            lv.DrawSubItem += (o, e) =>
+            {
+                bool secili = e.Item.Selected; string s = e.SubItem.Text;
+                if (!secili && !Var(s)) { e.DrawDefault = true; return; }
+                var r = e.Bounds;
+                if (e.ColumnIndex == 0) r.Width = lv.Columns[0].Width;   // 0. sütunda Bounds bütün satırdır
+                bool etkin = secili && lv.Focused;
+                Color zemin = !secili ? lv.BackColor : Tema.Koyu ? (etkin ? Color.FromArgb(0, 84, 153) : Color.FromArgb(70, 76, 86)) : etkin ? SystemColors.Highlight : SystemColors.Control;
+                Color on = !secili ? e.Item.ForeColor : Tema.Koyu ? Color.White : etkin ? SystemColors.HighlightText : SystemColors.ControlText;
+                using (var b = new SolidBrush(zemin)) e.Graphics.FillRectangle(b, r);
+                var ic = new Rectangle(r.X + (e.ColumnIndex == 0 ? 4 : 6), r.Y, r.Width - 8, r.Height);
+                if (Var(s) && Yaz(e.Graphics, s, lv.Font, ic, on, zemin, true)) return;
+                TextRenderer.DrawText(e.Graphics, EmojiKod.Duz(s), lv.Font, ic, on, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+            };
         }
     }
 
@@ -1750,7 +2035,7 @@ namespace Technoscope
                 string tip = Json.Yazi(it, "snippet.type") ?? "";
                 if (tip != "textMessageEvent" && tip != "superChatEvent") continue;
                 string metin = tip == "superChatEvent" ? (Json.Yazi(it, "snippet.superChatDetails.userComment") ?? "") : (Json.Yazi(it, "snippet.displayMessage") ?? Json.Yazi(it, "snippet.textMessageDetails.messageText") ?? "");
-                metin = Regex.Replace(metin.Replace('\n', ' ').Replace('\r', ' '), @"\s+", " ").Trim();
+                metin = EmojiKod.Cevir(Regex.Replace(metin.Replace('\n', ' ').Replace('\r', ' '), @"\s+", " ").Trim());
                 if (metin == "") continue;
                 DateTime z;
                 if (!DateTime.TryParse(Json.Yazi(it, "snippet.publishedAt") ?? "", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal, out z)) z = DateTime.UtcNow;
@@ -3036,6 +3321,20 @@ namespace Technoscope
                 kontrol(mj.Count == 2 && mj[0].Id == "m1" && mj[0].Ad == "ahmet" && mj[0].Metin == "Merhaba \"dünya\" çok güzel 👏" && mj[0].Zaman.Year == 2026
                     && mj[1].Ad == "Zeynep" && mj[1].Metin == "Teşekkürler" && mj[1].Tutar == "€5,00" && syf == "SAYFA2" && bek == 3000 && !bitti
                     && Json.Yazi(Json.Coz(ornekJson), "sayi") == "-150", "YouTube canlı sohbet yanıtı okunur");
+                kontrol(EmojiKod.Cevir("Merhaba :face-blue-smiling: selam") == "Merhaba :face-blue-smiling: selam" && EmojiKod.Duz("Merhaba :face-blue-smiling: selam") == "Merhaba 😊 selam" && EmojiKod.Cevir(":hand-pink-waving::face-fuchsia-poop-shape:") == "👋💩"
+                    && EmojiKod.Cevir("selam :_uyeEmojisi: x") == "selam x" && EmojiKod.Cevir(":_uye:") == "(emoji)" && EmojiKod.Cevir(":renk-bilinmeyen-sey: a") == "a"
+                    && EmojiKod.Cevir("saat 20:30:45, not:sonuc:iyi :) 👏 http://a.b:80/") == "saat 20:30:45, not:sonuc:iyi :) 👏 http://a.b:80/", "v5.6: YouTube emoji kodları");
+                string ej = EmojiYuz.Js(new[] { "a :face-blue-smiling: :face-blue-smiling: :hand-pink-waving:" });
+                kontrol(ej.StartsWith("{\"face-blue-smiling\":\"data:image/svg+xml;base64,") && ej.Split(new[] { "data:" }, StringSplitOptions.None).Length == 2 && EmojiYuz.Js(new[] { "x" }) == "{}"
+                    && new[] { "face-red-droopy-eyes", "face-purple-crying", "face-orange-frowning", "face-fuchsia-tongue-out", "eyes-pink-heart-shape", "face-turquoise-drinking-coffee" }.All(EmojiYuz.Var)
+                    && Cikti.AyarlarJs(new Ayar { KartMetin = ":face-blue-smiling:" }, null).Contains("\"emojiler\": {\"face-blue-smiling\""), "v5.6: kendi yüz çizimlerimiz");
+                kontrol(Yazim.Duzelt(":face-blue-smiling: slm", out yzYer).StartsWith(":face-blue-smiling: "), "v5.6: yazım önerisi emoji kodunu bozmaz");
+                using (var eb = new Bitmap(60, 30)) using (var eg = Graphics.FromImage(eb)) using (var ef = new Font("Segoe UI", 14f))
+                {
+                    bool cizdi = EmojiCizim.Yaz(eg, "😂", ef, new Rectangle(0, 0, 60, 30), Color.White, Color.Black, true); int renkli = 0;
+                    for (int ex = 0; ex < 60; ex++) for (int ey = 0; ey < 30; ey++) { var c = eb.GetPixel(ex, ey); if (c.R - c.B > 80) renkli++; }
+                    kontrol(!cizdi || renkli > 20, "v5.6: renkli emoji çizimi (" + (cizdi ? renkli + " renkli nokta" : "bu Windows'ta yok") + ")");
+                }
                 YouTube.MesajlariOku(Json.Coz("{\"offlineAt\":\"2026-12-04T20:00:00Z\",\"items\":[]}"), ref syf, out bek, out bitti);
                 kontrol(bitti && syf == "SAYFA2", "Yayın bitince durur");
                 kontrol(YouTube.HataMetni("quotaExceeded", "x") != "x" && YouTube.HataMetni("baskaBirSey", "mesaj") == "mesaj", "YouTube hata metinleri");
@@ -4199,9 +4498,11 @@ namespace Technoscope
                 x += 24;
             }
             using (var f = new Font("Segoe UI Semibold", 9f)) using (var b = new SolidBrush(rk(6)))
-                g.DrawString(ad == "" ? Dil.T("(isim yok)", "(no name)", "(kein Name)") : ad, f, b, new RectangleF(x, r.Y + 6, r.Right - x - 6, 18), new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap });
+                if (!EmojiCizim.Var(ad) || !EmojiCizim.Yaz(g, ad, f, new Rectangle(x + 2, r.Y + 6, r.Right - x - 8, 18), rk(6), rk(3), true))
+                g.DrawString(ad == "" ? Dil.T("(isim yok)", "(no name)", "(kein Name)") : EmojiKod.Duz(ad), f, b, new RectangleF(x, r.Y + 6, r.Right - x - 6, 18), new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap });
             using (var f = new Font("Segoe UI", 9f)) using (var b = new SolidBrush(metin == "" ? Color.Gray : rk(5)))
-                g.DrawString(metin == "" ? Dil.T("Bir yoruma tıklayın ya da yazın", "Click a comment or type", "Kommentar anklicken oder tippen") : metin.Replace("\r", " ").Replace("\n", " "), f, b,
+                if (!EmojiCizim.Var(metin) || !EmojiCizim.Yaz(g, metin.Replace("\r", " ").Replace("\n", " "), f, new Rectangle(r.X + 14, r.Y + 28, r.Width - 22, r.Height - 32), rk(5), rk(3), false))
+                g.DrawString(metin == "" ? Dil.T("Bir yoruma tıklayın ya da yazın", "Click a comment or type", "Kommentar anklicken oder tippen") : EmojiKod.Duz(metin.Replace("\r", " ").Replace("\n", " ")), f, b,
                     new RectangleF(r.X + 12, r.Y + 28, r.Width - 20, r.Height - 32), new StringFormat { Trimming = StringTrimming.EllipsisWord });
         }
 
@@ -4214,7 +4515,7 @@ namespace Technoscope
             if (lblKart == null) return;
             if (!KartAcik()) { lblKart.Text = Dil.T("Kart ekranda değil.", "The card is not on screen.", "Die Karte ist nicht auf dem Bildschirm."); lblKart.ForeColor = Tema.Ikincil; return; }
             string kalan = A.KartBitis == 0 ? "" : "  ·  " + Math.Max(0, (A.KartBitis - SimdiMs() + 999) / 1000) + Dil.T(" sn kaldı", " s left", " s übrig");
-            lblKart.Text = "● " + Dil.T("Ekranda: ", "On screen: ", "Auf Sendung: ") + (A.KartAd != "" ? A.KartAd + ": " : "") + A.KartMetin.Replace("\r", " ").Replace("\n", " ") + kalan;
+            lblKart.Text = "● " + Dil.T("Ekranda: ", "On screen: ", "Auf Sendung: ") + (A.KartAd != "" ? A.KartAd + ": " : "") + EmojiKod.Duz(A.KartMetin.Replace("\r", " ").Replace("\n", " ")) + kalan;
             lblKart.ForeColor = Tema.Yesil;
         }
 
@@ -4421,7 +4722,7 @@ namespace Technoscope
             sb.Append("],\"onayli\":[");
             for (int i = 0; i < A.Yorumlar.Count; i++)
                 sb.Append(i > 0 ? "," : "").Append("{\"ad\":").Append(Cikti.Js(A.Yorumlar[i].Ad)).Append(",\"metin\":").Append(Cikti.Js(A.Yorumlar[i].Metin)).Append("}");
-            return sb.Append("]}").ToString();
+            return sb.Append("],\"emojiler\":").Append(EmojiYuz.Js(l.Concat(A.Yorumlar).Select(x => x.Metin))).Append("}").ToString();
         }
 
         // Kontrol panelinin her saniye okuduğu durum (Companion'ın eski "durum" alanları da korunur)
@@ -4521,9 +4822,9 @@ namespace Technoscope
                 new[] { "dzAsil", "Gelen yorum", "Original", "Original" },
                 new[] { "dzOneri", "Düzeltme önerisi", "Suggested correction", "Korrekturvorschlag" },
                 new[] { "dzMetin", "Yayına gidecek (elle değiştirebilirsiniz)", "Goes on air (you can edit it)", "Geht auf Sendung (bearbeitbar)" },
-                new[] { "dzAsilGonder", "Olduğu gibi gönder", "Send as is", "Unverändert senden" },
+                new[] { "dzUygula", "Düzeltmeyi uygula", "Apply correction", "Korrektur übernehmen" },
                 new[] { "dzIptal", "İptal", "Cancel", "Abbrechen" },
-                new[] { "dzSari", "Sarı kelimeler otomatik düzeltildi.", "Yellow words were corrected automatically.", "Gelbe Wörter wurden automatisch korrigiert." },
+                new[] { "dzSari", "Sarı kelimeler yalnızca öneridir. Kullanmak için \"Düzeltmeyi uygula\"ya basın.", "Yellow words are only suggestions. Press \"Apply correction\" to use them.", "Gelbe Wörter sind nur Vorschläge. Zum Übernehmen \"Korrektur übernehmen\" drücken." },
                 new[] { "dzDegisiklikYok", "Düzeltilecek bir şey bulunamadı.", "Nothing to correct.", "Nichts zu korrigieren." },
                 new[] { "dzDenetciYok", "Windows yazım denetleyicisi bu dil için yüklü değil; yalnızca basit düzeltmeler yapıldı.", "Windows spell checker is not installed for this language; only simple fixes were made.", "Die Windows-Rechtschreibprüfung ist für diese Sprache nicht installiert; nur einfache Korrekturen." },
             };
@@ -4968,6 +5269,7 @@ namespace Technoscope
             lvGelen.Columns.Add(Dil.T("Yorum", "Comment", "Kommentar"), 356);
             // v5.4: yoruma tıklayınca sağdaki karta yüklenir (soru listesi kalktı)
             lvGelen.SelectedIndexChanged += (o, e) => YorumuKartaYukle();
+            EmojiCizim.Listeye(lvGelen);
             lvGelen.KeyDown += (o, e) => { if (e.KeyCode == Keys.Delete) { e.Handled = true; YorumGizle(); } };
             var btnGizle = new Button { Text = Dil.T("Listeden çıkar", "Remove from list", "Aus Liste entfernen"), Location = new Point(12, 390), Size = new Size(140, 32), FlatStyle = FlatStyle.System };
             btnGizle.Click += (o, e) => YorumGizle();
@@ -6226,7 +6528,7 @@ namespace Technoscope
             {
                 new[] { "Ahmet Yılmaz", Dil.T("Harika yayın, Dante ile ilgili soruma da değinir misiniz?", "Great stream, could you also cover my Dante question?", "Toller Stream, könnt ihr auch meine Dante-Frage beantworten?") },
                 new[] { "Zeynep K.", Dil.T("PTP grandmaster olarak ne öneriyorsunuz?", "What do you recommend as a PTP grandmaster?", "Was empfehlt ihr als PTP-Grandmaster?") },
-                new[] { "BroadcastFan", Dil.T("Almanya'dan selamlar!", "Greetings from Germany!", "Grüße aus Deutschland!") },
+                new[] { "BroadcastFan", Dil.T("Almanya'dan selamlar! 😍 :face-blue-smiling:", "Greetings from Germany! 😍 :face-blue-smiling:", "Grüße aus Deutschland! 😍 :face-blue-smiling:") },
                 new[] { "Murat Ç.", Dil.T("ST 2110 ile NDI farkını anlatır mısınız?", "Can you explain ST 2110 vs NDI?", "Könnt ihr ST 2110 vs. NDI erklären?") },
                 new[] { "Elif", Dil.T("Ses çok net, tebrikler 👏", "The audio is very clear, congrats 👏", "Der Ton ist sehr klar, Glückwunsch 👏") },
                 new[] { "Kerem Aydın", Dil.T("vMix'te kaç kamera kullanıyorsunuz?", "How many cameras do you use in vMix?", "Wie viele Kameras nutzt ihr in vMix?") }
